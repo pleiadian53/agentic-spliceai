@@ -42,6 +42,8 @@ rate, so a coordinate/build regression cannot pass silently.
 | 02 | `02_characterize_corpus.py` | `output/meta_layer/m4_labels/{corpus_report.md, corpus_stats.json}` | distribution, sign balance, per-RBP, KD∩eCLIP reconciliation |
 | 03 | `03_build_site_features.py` | `data/mane/GRCh38/m4_labels/site_features.parquet` + `output/meta_layer/m4_labels/site_features_report.json` | feature vector per event site, computed from contiguous base predictions; no site dropped |
 | 04 | `04_build_regulator_features.py` | `data/mane/GRCh38/m4_labels/regulator_site_features.parquet` | the knocked-down RBP's own eCLIP binding near each event site (HepG2 peaks preferred) |
+| 05 | `05_extract_kd_junctions.py` | `data/mane/GRCh38/m4_junctions/<experiment>_<file>.parquet` + `manifest.json` | position-level M4: junction read counts from ENCODE GRCh38 BAMs, streamed and deleted. `--targets all` = every HepG2 knockdown (232 + 26 controls, 516 BAMs, ~5 h on a pod) |
+| 06 | `06_pilot_junction_usage.py` | `data/mane/GRCh38/m4_junctions/pilot_report.json` (or `--report`) | label QC per knockdown: read quality, agreement with rMATS, replicate agreement, induced sites and their excess over a control-vs-control noise floor. `--workers` for all knockdowns |
 
 ## Final label set (consumed by M4 training)
 

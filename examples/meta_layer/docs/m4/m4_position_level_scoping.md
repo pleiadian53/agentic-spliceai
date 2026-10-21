@@ -159,4 +159,25 @@ Most induced sites for U2AF1/U2AF2 are in no annotation (595 of 938 and 733 of 1
 - **Labels need statistics, not thresholds.** A naive usage rule produces 39–347 "induced" sites between replicates of the same control. Labels and evaluation must use the read counts (beta-binomial likelihood, replicate consistency), as section 6 already proposed.
 - **No excess of induced sites was detected for TARDBP (or SF3B1) under these criteria.** That is a non-detection in this pilot, not evidence that TDP-43 cannot induce cryptic splicing: knockdown efficiency, whether TDP-43 targets are expressed in HepG2, nonsense-mediated decay of cryptic transcripts, read depth, and the threshold rule could each hide a real effect. Neuronal knockdown data is the natural place to test the ALS-relevant behaviour.
 
-**Next (P1):** all HepG2 knockdowns. At the pilot's rate (20 BAMs in 25 minutes with 6 workers) the roughly 570 BAMs take about 12 hours with 6 workers, less with more parallel downloads.
+## 11. P1: junction counts and label QC for every HepG2 knockdown (2026-10-20)
+
+**Counts.** All 232 HepG2 knockdowns with a released ENCODE experiment and their 26 shared control experiments: 516 BAMs, all counted, none failed (about 4.8 hours with 12 parallel workers). Every BAM has 99.9% of junction reads on a canonical motif. 181 of the 185 regulators in the event-level corpus are included; HNRNPF, IGF2BP1, RPLP0 and SRSF7 no longer have a released experiment.
+
+**Agreement with rMATS** (181 corpus regulators): median r = 0.73 between junction-only and rMATS ΔPSI, median sign agreement 0.90 on significant events. Two outliers to inspect before use: PRPF4 (r = 0.15) and DAZAP1 (r = 0.43).
+
+**Replicate agreement** on changed sites: median r = 0.49 (the pilot's core 3′ splice-site factors were 0.55–0.73).
+
+**Excess of induced sites over the noise floor** (`06_pilot_junction_usage.py`, step 5):
+
+| Excess over the control-vs-control floor | Regulators (of 232) |
+|---|---:|
+| ≥ 1.5× | 138 |
+| ≥ 2× | 76 |
+| ≥ 3× | 26 |
+| ≥ 5× | 4 |
+
+Median 1.66×; the lowest tenth are at about 1.0×. Excess correlates with replicate agreement (r = 0.42), as it should if both measure real knockdown effects.
+
+**The ratio depends on how the floor is estimated.** Each batch's floor comes from one pair of control replicates, so it rests on two numbers, and it ranges from 46.5 to 312.5 induced sites across the 26 batches. The batch with the lowest floor holds 8 of the 26 regulators at ≥ 3×; U2AF2 sits in the batch with the highest floor and scores 2.8×. Against a single genome-wide floor (the median over batches, 90.5) U2AF2 scores 9.7×, and 88 regulators clear 2× instead of 76. The strongest regulators lead under both floors: U2AF1, U2AF2, MAGOH, HNRNPC, EIF4A3, SRSF1, HNRNPK. Borderline regulators move between categories depending on the choice.
+
+**Decision.** P1 labels are usable, but choosing which regulators to train on needs a better noise model than one control pair per batch. Next: a depth-matched null (subsample knockdown and control to equal junction-read depth; use every control pair across batches to estimate the floor's spread), then select regulators by an excess that carries an uncertainty. Inspect PRPF4 and DAZAP1 before including them.
