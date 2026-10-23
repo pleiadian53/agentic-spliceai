@@ -38,10 +38,10 @@ Two things can be new at prediction time: the **regulator** (has M4 seen this kn
 
 | | Genes seen (events profiled under other knockdowns) | Genes unseen (no knockdown measured on them) |
 |---|---|---|
-| **Regulator seen** | S0: in-sample fit, not a test | **S1**: a known regulator on new targets |
+| **Regulator seen** | S0: warm start, a held-out cell whose event and regulator both appear elsewhere | **S1**: a known regulator on new targets |
 | **Regulator unseen** | **S2**: a new regulator on profiled targets | **S3**: a new regulator on new targets |
 
-The benchmark runs **S2 and S3**, because M4's purpose is to predict regulators it has not seen. S1 (predict a known regulator's effect on new genes) is a useful but easier question and is not implemented yet. There is no S4.
+The benchmark runs **S2 and S3**, because M4's purpose is to predict regulators it has not seen. S1 (predict a known regulator's effect on new genes) is a useful but easier question and is not implemented yet; neither is S0. There is no S4. The exact definitions, the implementation contract and the modeling assumptions are in [Evaluation settings and modeling assumptions](evaluation_settings.md).
 
 In both S2 and S3, every method is scored on the same rows: **the held-out regulator's events in test genes**. The settings differ only in what the methods may use about those test genes.
 
