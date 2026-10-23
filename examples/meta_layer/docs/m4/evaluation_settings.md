@@ -73,10 +73,12 @@ Verified in `examples/meta_layer/m4/01_m4_fewshot_benchmark.py` (`--setting S2|S
 
 ## 6. Position-level
 
-The same four settings apply with rows redefined: a row is one **junction side** (a junction scored as acceptor choice at its donor, or donor choice at its acceptor) and the response is the change in its partner-relative usage. Genes are split with the same chromosome preset so the two tracks can be compared. Assumptions A1–A6 and A9–A10 carry over; A7 and A8 change:
+The position-level task asks: given a genomic region, a perturbation and permitted biological context, at which nucleotide positions does donor or acceptor usage change, and by how much? A target is no longer one cell per event but a per-position profile over the region, and **no candidate sites are supplied**: every position is scored, so a site outside any rMATS event can be found.
 
-- **A7:** labels keep per-replicate read counts, so uncertainty can be modelled directly; a row is masked (unknown) when its usage denominator is below 20 reads in either condition.
-- **A8:** candidates are supplied from pre-outcome evidence only (annotation, GTEx, HepG2 control libraries). Whether candidates are supplied or discovered is a second axis, independent of S0–S3; discovery is a later stage.
+The same four settings apply, with "event" read as "position in a gene": S1 predicts a known regulator's profile on held-out chromosomes, S3 a new regulator's profile on held-out chromosomes with no response labels from those genes. Genes are split with the same chromosome preset so the two tracks can be compared. Assumptions A1–A6, A9 and A10 carry over; A7 and A8 change:
+
+- **A7:** labels are changes in site usage computed from junction counts, with per-replicate counts kept so uncertainty can be modelled. A position whose partner sites have fewer than 20 reads in either condition is masked (unknown); a position with no junction reads counts as unchanged only where coverage was sufficient to observe it.
+- **A8:** nothing is supplied as a candidate. Annotation, GTEx and control junctions may enter only as input features, and discovery is evaluated by ranking all positions of held-out regions.
 
 The first position-level experiment uses S1, the cheapest setting in which regulator information can show its value.
 
