@@ -54,7 +54,7 @@ Agentic Validation (literature + experimental)
 Novel Isoform Catalog
 ```
 
-**Potential Coverage**: 1,218+ splice sites per gene (Ensembl-level + novel discoveries)
+**Potential Coverage**: annotated alternative sites plus novel discoveries. For BRCA1, MANE has 44 distinct splice sites and Ensembl has 71 (each site counted once, across 41 transcripts)
 
 ---
 

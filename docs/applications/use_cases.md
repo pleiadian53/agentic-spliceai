@@ -4,9 +4,7 @@ This page is the biology- and translational-impact narrative for
 Agentic-SpliceAI. For the application ledger (what currently exists,
 maturity, driving examples), see [README.md](README.md).
 
-The content below was the original `docs/applications/README.md`
-(April 2026) and is preserved here verbatim as the translational-pathway
-reference.
+The content below was the original `docs/applications/README.md` (April 2026), kept here as the translational-pathway reference. The splice-site counts and the target claim were corrected in December 2026.
 
 ---
 
@@ -30,18 +28,20 @@ Druggable Targets (~3,000)
 Approved Drugs (~1,500 targets)
 ```
 
-**Bottleneck**: 90% of splice sites are non-canonical. Current annotations capture only the most common isoforms, leaving the vast majority of biologically active splice variants undiscovered.
+**Bottleneck**: MANE describes one representative transcript for most protein-coding genes, so it leaves out many annotated splice sites. Of the 619,007 distinct splice sites in the Ensembl GRCh38 annotation used here, 365,411 (59%) are also in MANE; the other 41% are alternative sites and sites in genes outside MANE. Neither annotation is complete for sites that appear only in a particular tissue, disease or perturbation.
 
-### Expanding the Druggable Genome
+### Beyond One Transcript per Gene
 
-Agentic-SpliceAI discovers context-specific isoforms to expand the therapeutic space. Consider **BRCA1** as a concrete example:
+Agentic-SpliceAI aims to find context-specific isoforms that a single representative transcript misses. Consider **BRCA1** as a concrete example:
 
-| Scope | Splice Sites | Isoforms | Targeting Strategy |
-|-------|-------------|----------|-------------------|
-| Canonical (MANE) | 44 | 1-2 main | Target "BRCA1" broadly |
-| Full potential (Ensembl + Discovery) | 1,218+ (27x more) | 100+ (tissue/disease-specific) | Target tumor-specific isoforms selectively |
+| Annotation | Distinct splice sites | Transcripts |
+|------------|----------------------:|------------:|
+| MANE | 44 | 1 |
+| Ensembl | 71 (1.6x) | 41 |
 
-By moving beyond canonical annotations, we unlock 10-100x more therapeutic targets with the potential for reduced toxicity through isoform-selective drug design.
+Each site is counted once, even when many transcripts share it. The extra sites combine into many more transcripts than sites, which is why the isoform is the more useful unit.
+
+A splice site or isoform is not a drug target by itself. A candidate becomes a target only with further evidence: that the transcript is present in the disease, that it changes the protein or its amount, that the gene matters to the disease, and that the site can be modulated safely. Today the pipeline predicts splice sites; gathering this further evidence is planned or needs experiments.
 
 ---
 
@@ -163,4 +163,4 @@ agentic-spliceai validate --isoforms output/biomarker_candidates.parquet \
 
 ---
 
-Last Updated: April 2026
+Last Updated: December 2026
