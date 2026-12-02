@@ -20,7 +20,7 @@ Agentic-SpliceAI's applications serve a hierarchy of goals:
 
 1. **Adaptive splice prediction** — going beyond canonical annotations
    with context-aware models
-2. **Novel isoform discovery** — identifying the 90% of splice sites
+2. **Novel isoform discovery** — identifying splice sites
    outside MANE/RefSeq
 3. **Drug target identification** — translating isoform discoveries into
    therapeutically actionable targets

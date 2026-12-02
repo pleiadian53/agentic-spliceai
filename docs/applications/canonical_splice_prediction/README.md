@@ -155,7 +155,7 @@ taken — but there is no active push to promote.
   SpliceBERT-classifier → GRCh38/MANE). Cross-predictor comparisons must
   respect these constraints; the registry surfaces them explicitly but
   does not translate coordinates between builds.
-- Base layer alone captures only ~10% of biologically active splice sites (motivation for meta layer)
+- The base layer is trained on canonical annotations and misses many alternative splice sites (motivation for meta layer)
 
 ## Related
 

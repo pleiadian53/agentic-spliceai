@@ -69,7 +69,7 @@ graph TB
 
         RESOURCES --> RUNNER
 
-        OUTPUT3["<b>✅ OUTPUT</b><br/>Per-Nucleotide Scores<br/>Canonical Baseline (~10%)"]:::output
+        OUTPUT3["<b>✅ OUTPUT</b><br/>Per-Nucleotide Scores<br/>Canonical Baseline"]:::output
         SA --> OUTPUT3
         OSA --> OUTPUT3
         EXT --> OUTPUT3
@@ -100,7 +100,7 @@ graph TB
 
 | Layer | Purpose | Output | Status |
 |-------|---------|--------|--------|
-| **Base Layer** | Canonical splice prediction (MANE) | Baseline scores for ~10% of sites | Done |
+| **Base Layer** | Canonical splice prediction (MANE) | Baseline per-nucleotide scores | Done |
 | **Feature Engineering** | Multimodal evidence fusion | 9-modality, 100-column enriched features | Done |
 | **Foundation Models** | Evo2/SpliceBERT splice classification | Per-nucleotide embeddings + classifiers | Experimental |
 | **Meta Layer** | Context-aware adaptive prediction (M1-M4) | Novel sites (90% beyond MANE) | Active |
@@ -142,8 +142,8 @@ if delta_score > 0.3:  # High confidence
     # -> Validate with RNA-seq, literature, conservation
 ```
 
-- **Base layer** (SpliceAI/OpenSpliceAI): Trained on canonical annotations, detects ~10% of sites
-- **Meta layer** (Context-aware): Learns from variants, disease, tissue context, detects the other 90%
+- **Base layer** (SpliceAI/OpenSpliceAI): Trained on canonical annotations, strongest on canonical sites
+- **Meta layer** (Context-aware): Uses sequence and multimodal context to go beyond canonical sites
 - **Delta score** = Confidence that this is a real novel isoform, not noise
 
 ---

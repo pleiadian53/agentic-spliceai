@@ -135,7 +135,7 @@ graph TD
 
 ### The Ultimate Goal: Novel Isoform Discovery
 
-**The Challenge**: Current gene annotations (MANE, RefSeq) only capture ~10% of biologically active splice sites. The remaining **90% includes**:
+**The Challenge**: Current gene annotations (MANE, RefSeq) are incomplete. What they miss **includes**:
 - 🦠 **Disease-specific isoforms** (cancer, neurological, cardiac)
 - 🧬 **Variant-induced splicing** (pathogenic mutations, VUS)
 - 🧪 **Tissue-specific isoforms** (brain, immune, developmental)
@@ -147,7 +147,7 @@ graph TD
 %%{init: {'theme':'base', 'themeVariables': { 'primaryColor':'#1e3a8a','primaryTextColor':'#fff','lineColor':'#3b82f6','fontSize':'15px','fontFamily':'ui-sans-serif, system-ui, sans-serif'}}}%%
 
 graph LR
-    A["<b>📊 Annotations</b><br/>MANE/RefSeq<br/><i>~10% of sites</i>"]:::canonical
+    A["<b>📊 Annotations</b><br/>MANE/RefSeq<br/><i>incomplete</i>"]:::canonical
     B["<b>🧬 Base Layer</b><br/>SpliceAI • OpenSpliceAI<br/>Evo2 • SpliceBERT"]:::foundation
     C["<b>🎯 Meta Layer</b><br/>10-Modality Fusion<br/>M1-M4 Models"]:::metalayer
     D["<b>🔍 Discovery</b><br/>Delta Scoring<br/>Isoform Assembly"]:::discovery
@@ -280,7 +280,7 @@ its output satisfies the **per-nucleotide 3-class scoring protocol**
 
 | Layer | Purpose | Output | Status |
 |-------|---------|--------|--------|
-| **Base Layer** | Canonical splice prediction (MANE) | Baseline scores for ~10% of sites | ✅ Complete |
+| **Base Layer** | Canonical splice prediction (MANE) | Baseline per-nucleotide scores | ✅ Complete |
 | **Feature Engineering** | Multimodal evidence fusion | 106 feature columns (9 active modalities; 114 with FM) | ✅ Complete |
 | **Foundation Models** | Evo2/SpliceBERT classification | Per-nucleotide embeddings | 🔬 Experimental |
 | **Meta Layer** | Context-aware prediction (M1-M4) | Novel sites (90% beyond MANE) | 🔄 Active |

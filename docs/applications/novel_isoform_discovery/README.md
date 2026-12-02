@@ -10,10 +10,9 @@
 
 ## Problem
 
-Canonical annotations (MANE, RefSeq) capture only ~10% of biologically
-active splice sites. The remaining ~90% include disease-specific,
-tissue-specific, and variant-induced isoforms — the targets of greatest
-scientific and therapeutic interest. The M3 task is to identify these
+Canonical annotations (MANE, RefSeq) are incomplete. What they miss
+includes disease-specific, tissue-specific, and variant-induced
+isoforms, which are of great scientific and therapeutic interest. The M3 task is to identify these
 **novel splice sites** that are absent from canonical annotations but
 supported by orthogonal evidence (cross-species conservation, RNA-seq
 junction reads, chromatin features).
