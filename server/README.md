@@ -1,5 +1,7 @@
 # Chart Agent FastAPI Service
 
+> **Removed.** `chart_service.py` was deleted from this repository: it imported a `chart_agent` package that is not here and could not start. The other chart-agent files in this folder are leftovers. The services that work here are `bio/` (port 8005) and `splice_service.py` (port 8004).
+
 REST API for generative visualization with reflection and insight generation.
 
 ## Overview

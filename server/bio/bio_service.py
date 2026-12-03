@@ -1,7 +1,7 @@
 """AgenticSpliceAI Lab — FastAPI service for bioinformatics UI.
 
 Gene browsing, metrics visualization, and splice site analysis.
-Serves on port 8005 alongside chart_service (8003) and splice_service (8004).
+Serves on port 8005 alongside splice_service (8004).
 """
 
 import asyncio

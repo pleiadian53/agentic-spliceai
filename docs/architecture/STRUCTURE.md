@@ -87,8 +87,7 @@ agentic-spliceai/
 │
 ├── server/                          # 🌐 Standalone FastAPI services
 │   ├── bio/                             # Bioinformatics Lab UI (port 8005)
-│   ├── splice_service/                  # Splice prediction API (port 8004)
-│   └── chart_service/                   # Chart/viz API (port 8003)
+│   └── splice_service.py                # Splice analysis API (port 8004)
 │
 ├── examples/                        # 📖 Learning path examples
 │   ├── base_layer/                      # 5 scripts: prediction → precomputation

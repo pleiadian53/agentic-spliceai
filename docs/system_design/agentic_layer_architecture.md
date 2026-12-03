@@ -22,7 +22,7 @@ Today's code can research a topic and analyze a table. It cannot yet take candid
 | Verification (optional) | a verifier ties claims to sources, then a reviewer criticizes the draft; a provenance file records sources used and rejected | off by default in the pipeline |
 | **Shared infrastructure** (`agentic_layer/`) | LLM client, table adapters, code generation, code execution | splice-agnostic |
 | **Chart agent** (`splice_engine/agentic_layer/chart_agent/`) | answers fixed questions about splice-site tables by generating plotting code | five analysis templates |
-| Services (`server/`) | HTTP interfaces to the chart and splice analysis | |
+| Splice service (`server/splice_service.py`) | HTTP interface to the chart agent | |
 
 Dependencies run one way: splice-specific agents use the shared infrastructure, never the reverse. Nexus is a separate package.
 
@@ -46,7 +46,7 @@ The executor routes each step of the plan to the researcher, writer or editor. T
 It sends a table's schema and sample rows to a language model, receives plotting code, runs it, and returns the figure.
 
 !!! warning "Generated code is not sandboxed"
-    The code runs with Python's `exec` inside the same process. That is acceptable for a trusted local user. It is not safe for untrusted input or a public service. The chart service's `/execute` endpoint is therefore off by default and the service listens on the local machine only.
+    The code runs with Python's `exec` inside the same process. That is acceptable for a trusted local user. It is not safe for untrusted input or a public service.
 
 ---
 
