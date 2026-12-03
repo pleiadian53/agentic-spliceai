@@ -84,7 +84,7 @@ It belongs to the tabular feature set at sampled positions. It was never connect
 
 | | |
 |---|---|
-| Why it is off | extraction is expensive and the benefit is unproven |
+| Why it is off | left out by choice: extraction is expensive and the benefit is unproven |
 | Measured cost | on one GPU, about 33 hours to extract two chromosomes (chr2 and chr3) at sampled positions, after about 17.5 hours to fit the PCA |
 | What the PCA keeps | six components explain 30% of the variance on that run |
 | What is unknown | whether it improves any model: no comparison with and without it has been reported |
