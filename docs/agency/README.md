@@ -4,14 +4,14 @@
 
 ---
 
-## 📚 Documentation Index
+!!! warning "Design vision, not a description of the code"
+    This page describes how agents could work. `NexusAgent`, `AgenticMemory`, `agentic-spliceai agentic` and `agentic-spliceai memory` are **not implemented**, and the code blocks will not run. For what exists, see [Agentic Layer Architecture](../system_design/agentic_layer_architecture.md).
 
-| Document | Purpose | Audience |
-|----------|---------|----------|
-| **AGENTIC_MEMORY_TUTORIAL.md** | Tutorial on persistent memory for agents | All users |
-| **MEMORY_PATTERNS.md** | Practical patterns and examples | Researchers |
-| **AGENT_WORKFLOWS.md** | Complete workflow examples | Advanced users |
-| **API_REFERENCE.md** | API documentation | Developers |
+| Document | Content |
+|----------|---------|
+| [AGENTIC_MEMORY_TUTORIAL.md](AGENTIC_MEMORY_TUTORIAL.md) | Design notes: persistent memory for agents |
+| [MEMORY_PATTERNS.md](MEMORY_PATTERNS.md) | Design notes: memory patterns |
+| [Agentic validation](../applications/agentic_validation/README.md) | Status and graduation criteria |
 
 ---
 
@@ -26,10 +26,10 @@
 
 ---
 
-## 🎯 Key Features in Agentic-SpliceAI
+## 🎯 Proposed Capabilities
 
 ### 1. **Nexus Research Agent**
-Searches multiple knowledge sources:
+Would search multiple knowledge sources:
 - PubMed (biomedical literature)
 - ClinVar (clinical variants)
 - GTEx (tissue expression)
@@ -48,7 +48,7 @@ evidence = agent.research(
 ---
 
 ### 2. **Validation Agent**
-Validates predictions with multi-source evidence:
+Would validate predictions with multi-source evidence:
 ```python
 validation = agent.validate(
     site=novel_splice_site,
@@ -59,8 +59,8 @@ validation = agent.validate(
 
 ---
 
-### 3. **Agentic Memory** 🔬 NEW!
-Persistent knowledge across sessions:
+### 3. **Agentic Memory**
+Would keep knowledge across sessions:
 ```python
 # Store discovery
 agent.memory.store_discovery(site, evidence)
@@ -75,7 +75,7 @@ prior_discoveries = agent.memory.query(
 
 ---
 
-## 🔬 Scientific Use Cases
+## 🔬 Envisioned Use Cases
 
 ### Use Case 1: Novel Isoform Discovery
 **Challenge**: How to validate novel splice sites?
@@ -119,9 +119,9 @@ prior_discoveries = agent.memory.query(
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Proposed Interface (not implemented)
 
-### Quick Start
+### Python
 
 ```python
 from agentic_spliceai import NexusAgent, AgenticMemory
@@ -141,7 +141,7 @@ prior_work = agent.memory.query("BRCA1 splice variants")
 
 ---
 
-### CLI Commands
+### Command line
 
 ```bash
 # Research
@@ -158,28 +158,6 @@ agentic-spliceai agentic validate \
 agentic-spliceai memory search \
   --query "chromatin modality effectiveness"
 ```
-
----
-
-## 📖 Tutorials
-
-### Beginner
-1. **AGENTIC_MEMORY_TUTORIAL.md** - Start here!
-   - What is agentic memory?
-   - Why it matters for genomics
-   - Basic usage examples
-
-### Intermediate
-2. **MEMORY_PATTERNS.md** - Practical patterns
-   - 8 memory patterns with code
-   - Scientific workflow templates
-   - Best practices
-
-### Advanced
-3. **Agent Development Guide** (Coming soon)
-   - Custom agent creation
-   - Memory schema design
-   - Multi-agent coordination
 
 ---
 
@@ -206,7 +184,7 @@ agentic-spliceai memory search \
                         Then STORE for future
 ```
 
-**Key Benefit**: Agent gets faster and smarter over time.
+**Goal**: later questions can build on earlier work.
 
 ---
 
@@ -221,7 +199,7 @@ agentic-spliceai memory search \
 ---
 
 ### Concept 2: Provenance is Critical
-Every fact links back to source:
+Every fact should link back to its source (the claim and files below are invented for illustration):
 ```
 Claim: "Chromatin improves F1 by 8%"
   ↓
@@ -246,95 +224,13 @@ Clinical Agent → Reads validated sites → Assesses pathogenicity → Updates 
 Researcher → Reviews memory → Approves high-confidence discoveries
 ```
 
-**Result**: Knowledge accumulates through collective intelligence.
-
----
-
-## 📊 Success Stories (Coming Soon)
-
-### Case Study 1: BRCA1 Isoform Discovery
-- Discovered 7 novel cryptic sites using delta scores
-- Validated with memory context in 50% less time
-- Full provenance chain for publication
-
-### Case Study 2: Chromatin Modality Optimization
-- Tracked 47 experiments across 12 tissues
-- Agent learned tissue-specific effectiveness patterns
-- Optimized compute allocation (skip low-ROI modalities)
-
-### Case Study 3: Collaborative Lab Memory
-- 3 researchers contributed to shared memory
-- Cross-validated discoveries independently
-- Published with complete reproducibility
+**Goal**: knowledge accumulates across agents and researchers.
 
 ---
 
 ## 🔗 Related Documentation
 
-**In Agentic-SpliceAI**:
-- **Isoform Discovery**: `docs/isoform_discovery/README.md`
-- **Meta-Layer**: `docs/meta_layer/README.md` (future)
-- **CLI Reference**: `docs/cli/README.md`
-
-**In Meta-SpliceAI** (Reference):
-- **Agentic Workflows**: `meta-spliceai/docs/agentic_workflows/`
-- **Nexus Agent**: `meta-spliceai/docs/nexus_agent/`
-
-**External**:
-- **MemU Framework**: https://github.com/NevaMind-AI/memU
-
----
-
-## 🎯 Quick Reference
-
-### Common Commands
-```bash
-# Initialize memory
-agentic-spliceai memory init
-
-# Store experiment
-agentic-spliceai memory store --category experiments --file result.json
-
-# Search memory
-agentic-spliceai memory search --query "your question"
-
-# Export for paper
-agentic-spliceai memory export --gene BRCA1 --output supplementary/
-
-# View statistics
-agentic-spliceai memory stats
-```
-
----
-
-### Python API
-```python
-from agentic_spliceai.memory import AgenticMemory
-
-memory = AgenticMemory()
-
-# Store
-memory.store(category="...", item={...})
-
-# Query
-results = memory.query("...")
-
-# Trace
-provenance = memory.trace(item_id="...")
-```
-
----
-
-## 🆘 Support
-
-- **GitHub Issues**: https://github.com/pleiadian53/agentic-spliceai/issues
-- **Documentation**: https://agentic-spliceai.readthedocs.io (future)
-- **Discussions**: https://github.com/pleiadian53/agentic-spliceai/discussions
-
----
-
-**Ready to get started?** Read `AGENTIC_MEMORY_TUTORIAL.md` next! 🚀
-
----
-
-*"Transform your AI agents from tools into research collaborators."*
+- [Agentic Layer Architecture](../system_design/agentic_layer_architecture.md): what exists and the open design questions
+- [Agentic validation](../applications/agentic_validation/README.md): intended functionality and status
+- [Isoform discovery](../isoform_discovery/README.md)
+- External: [MemU framework](https://github.com/NevaMind-AI/memU)

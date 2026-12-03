@@ -78,18 +78,30 @@ System design documentation differs from implementation details:
 
 ---
 
-### 5. `Meta Layer Architecture`
+### 5. [Meta Layer Architecture](meta_layer_architecture.md)
 
-**Why it matters**: Multimodal meta-learning for adaptive splice prediction
+**Why it matters**: Refines base-model scores with multimodal evidence
 
 **What it covers**:
-- Foundation-Adaptor framework
-- Context integration patterns
-- Training and inference pipelines
-- Feature engineering
-- Performance optimization
+- Four models (M1–M4); M1–M3 share one per-nucleotide protocol
+- Data flow, multimodal channels and the `concat_fusion` network
+- Design decisions with their costs
+- What M4 (perturbation response) still needs
 
-**Key principle**: Meta-learning adapts base predictions to specific contexts
+**Key principle**: Same output format as the base model
+
+---
+
+### 6. [Agentic Layer Architecture](agentic_layer_architecture.md) (work in progress)
+
+**Why it matters**: Evidence about a candidate site, beyond its score
+
+**What it covers**:
+- What exists: Nexus, shared infrastructure, the chart agent
+- What is planned
+- Open design questions
+
+**Key principle**: Evidence the model already used does not count as confirmation
 
 ---
 
@@ -182,15 +194,7 @@ Design for easy testing:
 
 These design documents inform the ongoing refactoring from **meta-spliceai** to **agentic-spliceai**.
 
-### Current Phase: Base Layer Refactoring
-
-We're applying these principles to:
-- Extract base layer from monolithic workflow
-- Implement resource management system
-- Create artifact management infrastructure
-- Establish configuration foundations
-
-**Status**: In progress — see source code under `src/agentic_spliceai/`
+The base and meta layers are in place under `src/agentic_spliceai/`; the agentic layer is in progress.
 
 ---
 
@@ -227,7 +231,8 @@ We're applying these principles to:
 | [Output Management](output_management.md) | ✅ Complete | Feb 15, 2026 |
 | [Configuration System](configuration_system.md) | ✅ Complete | Feb 15, 2026 |
 | [Base Layer Architecture](base_layer_architecture.md) | 📝 Draft | TBD |
-| `Meta Layer Architecture` | 📝 Draft | TBD |
+| [Meta Layer Architecture](meta_layer_architecture.md) | M1–M3 implemented, M4 research | December 2026 |
+| [Agentic Layer Architecture](agentic_layer_architecture.md) | Work in progress | December 2026 |
 
 ---
 
@@ -263,6 +268,6 @@ When contributing architectural changes:
 
 ---
 
-**Last Updated**: February 15, 2026  
+**Last Updated**: December 2026  
 **Maintainer**: agentic-spliceai team  
 **Status**: ✅ Core design documents complete, specialized docs in progress

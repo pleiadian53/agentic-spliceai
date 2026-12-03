@@ -134,6 +134,8 @@ nav:
       - Output & Artifact Management: system_design/output_management.md
       - Configuration System: system_design/configuration_system.md
       - Base Layer Architecture: system_design/base_layer_architecture.md
+      - Meta Layer Architecture: system_design/meta_layer_architecture.md
+      - Agentic Layer Architecture: system_design/agentic_layer_architecture.md
   - Base Layer:
       - Data Preparation CLI: base_layer/DATA_PREPARATION_CLI.md
       - Processing Architecture: base_layer/PROCESSING_ARCHITECTURE.md

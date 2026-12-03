@@ -8,7 +8,21 @@ Guides for managing compute resources across local development and remote GPU tr
 
 | Document | Description |
 |---|---|
+| [`ops/` package](https://github.com/pleiadian53/agentic-spliceai/blob/main/ops/README.md) | GPU cluster tools built on SkyPilot and RunPod (below) |
+| [GPU pods workflow](../workflows/meta_layer/08_gpu_pods.md) | Running meta-layer training and evaluation on a pod |
 | [remote_training_options.md](remote_training_options.md) | Modal vs SkyPilot vs RunPods — programmatic remote training comparison |
+
+## The `ops/` package
+
+| Script | What it does |
+|---|---|
+| `ops/compute_check.py` | Report device, VRAM, RAM and free disk, on the laptop or a pod |
+| `ops/provision_cluster.py` | Start a reusable GPU cluster for interactive work |
+| `ops/stage_data.py` | Copy local data to a running cluster's network volume |
+| `ops/run_pipeline.py` | Run one script on a remote GPU (a dry run unless `--execute` is given) |
+| `ops/gpu_runner.py` | Library behind `run_pipeline.py` |
+
+Settings are in `ops/configs/gpu_config.yaml`. Pods bill while they run, so tear the cluster down when the outputs are safe: `sky down <cluster-name> -y`.
 
 ## Related Resources
 

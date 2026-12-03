@@ -32,6 +32,8 @@ Central documentation hub for **Agentic-SpliceAI**, an open-source framework for
 | [system_design/output_management.md](system_design/output_management.md) | Output & artifact management |
 | [system_design/configuration_system.md](system_design/configuration_system.md) | Configuration (Pydantic) |
 | [system_design/base_layer_architecture.md](system_design/base_layer_architecture.md) | Base layer architecture |
+| [system_design/meta_layer_architecture.md](system_design/meta_layer_architecture.md) | Meta layer: M1–M4, data flow, network and design decisions |
+| [system_design/agentic_layer_architecture.md](system_design/agentic_layer_architecture.md) | Agentic layer (work in progress): what exists, what is planned, open questions |
 
 ### Base Layer
 
@@ -40,6 +42,7 @@ Central documentation hub for **Agentic-SpliceAI**, an open-source framework for
 | [base_layer/DATA_PREPARATION_CLI.md](base_layer/DATA_PREPARATION_CLI.md) | Data preparation CLI |
 | [base_layer/PROCESSING_ARCHITECTURE.md](base_layer/PROCESSING_ARCHITECTURE.md) | Chunking & processing architecture |
 | [base_layer/POSITION_COORDINATE_SYSTEMS.md](base_layer/POSITION_COORDINATE_SYSTEMS.md) | Position / coordinate system reference |
+| [base_layer/COORDINATE_ADJUSTMENT.md](base_layer/COORDINATE_ADJUSTMENT.md) | How predicted scores map to genomic positions |
 
 ### Multimodal Feature Engineering
 
@@ -54,12 +57,15 @@ Central documentation hub for **Agentic-SpliceAI**, an open-source framework for
 
 | Document | Description |
 | --- | --- |
-| [meta_layer/README.md](meta_layer/README.md) | Meta layer overview |
-| [meta_layer/ARCHITECTURE.md](meta_layer/ARCHITECTURE.md) | Foundation-Adaptor architecture |
-| [Results & Findings](meta_layer/results/README.md) | Evaluated results & performance (M1–M3) |
+| [Model Variants (M1–M4)](meta_layer/methods/00_model_variants_m1_m4.md) | What each model predicts: M1 canonical, M2 alternative, M3 novel, M4 perturbation-induced sites |
+| [Results & Findings](meta_layer/results/README.md) | Evaluated results for M1–M4: [M1](meta_layer/results/m1_canonical.md), [M2](meta_layer/results/m2_alternative.md), [M2 modality attribution](meta_layer/results/m2_ablation.md), [M3](meta_layer/results/m3_novel.md) |
+| [M4: perturbation response](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/README.md) | M4 research notes (RNA-binding-protein knockdown): data, benchmark, position-level scoping |
+| [meta_layer/README.md](meta_layer/README.md) | Meta layer overview (April 2026) |
 | [MLOps Workflow (M1-S/M2-S)](workflows/meta_layer/README.md) | End-to-end train → eval → report golden path |
-| [Model Variants (M1–M4)](meta_layer/methods/00_model_variants_m1_m4.md) | The four meta-layer model variants |
-| [Methods index](meta_layer/methods/naming_convention.md) | Naming convention + methods notes 00–05 |
+| [Ablation studies](workflows/ablation/README.md) | Measuring what each modality contributes |
+| [Naming convention](meta_layer/methods/naming_convention.md) | How models, artifacts and evaluation protocols are named |
+| Methods notes | [01 labels](meta_layer/methods/01_label_hierarchy_and_weak_supervision.md), [02 annotation-driven prediction](meta_layer/methods/02_annotation_driven_splice_prediction.md), [03 junction pairing](meta_layer/methods/03_virtual_transcripts_and_junction_pairing.md), [04 data sources](meta_layer/methods/04_data_sources_and_landscape.md), [05 M2 formulations](meta_layer/methods/05_m2_variant_formulations.md), [06 M3 formulation](meta_layer/methods/06_m3_novel_site_formulation.md) |
+| [meta_layer/ARCHITECTURE.md](meta_layer/ARCHITECTURE.md) | Historical: the predecessor's design (December 2025), not the current M1–M4 models |
 | [Archive (Meta-SpliceAI predecessor)](meta_layer/meta-spliceai-archive/methods/README.md) | Legacy delta-prediction methods & experiments |
 
 ### Compute Resources
@@ -67,6 +73,8 @@ Central documentation hub for **Agentic-SpliceAI**, an open-source framework for
 | Document | Description |
 | --- | --- |
 | [compute/README.md](compute/README.md) | Compute resource management overview |
+| [`ops/` package](https://github.com/pleiadian53/agentic-spliceai/blob/main/ops/README.md) | GPU cluster tools (SkyPilot on RunPod): check hardware, provision a cluster, stage data, run a script on a GPU |
+| [GPU pods workflow](workflows/meta_layer/08_gpu_pods.md) | Running meta-layer training and evaluation on a pod |
 | [compute/remote_training_options.md](compute/remote_training_options.md) | Modal vs SkyPilot vs RunPods comparison |
 | [getting_started/RUNPODS_SETUP.md](getting_started/RUNPODS_SETUP.md) | RunPods first-time setup guide |
 
@@ -78,29 +86,46 @@ Central documentation hub for **Agentic-SpliceAI**, an open-source framework for
 | [foundation_models/evo2/junction_support_labels.md](foundation_models/evo2/junction_support_labels.md) | Evo2 junction support labels |
 | [foundation_models/training/deepspeed_training.md](foundation_models/training/deepspeed_training.md) | DeepSpeed training guide |
 
-### Variant Analysis
+### Variant Analysis & M4 (work in progress)
+
+M4 covers splicing changes induced by a perturbation. Work started with sequence variants; the current research direction is RNA-binding-protein knockdown. The variant arm is paused because measured, position-level labels are scarce.
 
 | Document | Description |
 | --- | --- |
-| [variant_analysis/README.md](variant_analysis/README.md) | Variant analysis overview |
+| [M4 research notes](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/README.md) | **Current direction:** knockdown response, event-level benchmark and position-level work |
+| [M4 variant arm: status](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/variant_analysis/results/m4_variant_arm_status.md) | **Paused:** what was built and measured, corrections pending, and why labels are the limit |
+| [Variant effect analysis](applications/variant_analysis/README.md) | Reference-versus-alternate scoring with M1-S / M2-S (April 2026 snapshot, v2 models) |
+| [Variant scoring scripts](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/variant_analysis/README.md) | Delta scores, splice consequences, ClinVar and MutSpliceDB benchmarks |
+| [Earlier validation results (M1-S v2)](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/variant_analysis/results/variant_effect_validation.md) | 13 disease-gene variants + RNA-seq validated cases |
+| [Saturation mutagenesis plan](applications/variant_analysis/saturation_mutagenesis_and_validation.md) | Planned: gene-wide vulnerability mapping + SpliceVarDB validation |
+| [variant_analysis/README.md](variant_analysis/README.md) | Variant analysis tutorials |
 | [variant_analysis/negative_strand_and_variant_effects.md](variant_analysis/negative_strand_and_variant_effects.md) | Negative strand handling, delta scores, compensatory signals |
-| [Validation results](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/variant_analysis/results/variant_effect_validation.md) | 13 disease-gene variants + RNA-seq validated cases |
-| [Saturation mutagenesis plan](applications/variant_analysis/saturation_mutagenesis_and_validation.md) | Gene-wide vulnerability mapping + SpliceVarDB validation |
+
+### Bioinformatics Lab UI
+
+| Document | Description |
+| --- | --- |
+| [bio_lab/README.md](bio_lab/README.md) | User guide: gene browser, genome view, novel-site explorer, metrics |
+| [bio_lab/00_getting_started.md](bio_lab/00_getting_started.md) | Start the server and open the first page |
+| [bio_lab/05_reading_the_numbers.md](bio_lab/05_reading_the_numbers.md) | Which truth set each number is measured against |
 
 ### Applications & Use Cases
 
 | Document | Description |
 | --- | --- |
-| [applications/README.md](applications/README.md) | Domain-specific application workflows |
+| [applications/README.md](applications/README.md) | Application ledger: what exists and how mature it is |
+| [applications/use_cases.md](applications/use_cases.md) | Biology and translational motivation |
 | [isoform_discovery/README.md](isoform_discovery/README.md) | Novel isoform discovery overview |
 
-### Agentic Workflows
+### Agentic Layer (work in progress)
 
 | Document | Description |
 | --- | --- |
-| [agency/README.md](agency/README.md) | Agentic workflow overview |
-| [agency/AGENTIC_MEMORY_TUTORIAL.md](agency/AGENTIC_MEMORY_TUTORIAL.md) | Memory system tutorial |
-| [agency/MEMORY_PATTERNS.md](agency/MEMORY_PATTERNS.md) | Memory design patterns |
+| [applications/agentic_validation/README.md](applications/agentic_validation/README.md) | Status: what exists today and what is planned |
+| [Nexus research agent](https://github.com/pleiadian53/agentic-spliceai/blob/main/src/nexus/agents/research/README.md) | Literature research and report writing (`nexus` command) |
+| [Agentic examples](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/agentic_layer/quick_start.py) | LLM-driven analysis of splice-site tables |
+| [agency/README.md](agency/README.md) | Design vision; the agent classes and commands it shows are not implemented |
+| [agency/AGENTIC_MEMORY_TUTORIAL.md](agency/AGENTIC_MEMORY_TUTORIAL.md), [agency/MEMORY_PATTERNS.md](agency/MEMORY_PATTERNS.md) | Design notes on agent memory |
 
 ### Tutorials & Workflows
 
@@ -127,6 +152,7 @@ Central documentation hub for **Agentic-SpliceAI**, an open-source framework for
 | --- | --- |
 | [biology/README.md](biology/README.md) | Splice site biology background |
 | [bioinformatics/README.md](bioinformatics/README.md) | Bioinformatics methods |
+| [bioinformatics/reference_genome_foundations.md](bioinformatics/reference_genome_foundations.md) | What is in a FASTA and a GTF |
 
 ### API Reference
 
@@ -157,13 +183,15 @@ Central documentation hub for **Agentic-SpliceAI**, an open-source framework for
 |---|---|
 | Get running fast | [QUICKSTART.md](QUICKSTART.md) |
 | Understand the pipeline | [architecture/README.md](architecture/README.md) |
-| Learn about the base layer | [base_layer/](base_layer/) |
-| Understand meta-learning | [meta_layer/](meta_layer/) |
-| Work with foundation models | [foundation_models/](foundation_models/) |
+| Learn about the base layer | [base_layer/DATA_PREPARATION_CLI.md](base_layer/DATA_PREPARATION_CLI.md) |
+| Understand M1–M4 | [meta_layer/methods/00_model_variants_m1_m4.md](meta_layer/methods/00_model_variants_m1_m4.md) |
+| See the results | [meta_layer/results/README.md](meta_layer/results/README.md) |
+| Work with foundation models | [foundation_models/README.md](foundation_models/README.md) |
 | Analyze variant effects | [variant_analysis/README.md](variant_analysis/README.md) |
 | Discover novel isoforms | [isoform_discovery/README.md](isoform_discovery/README.md) |
-| Learn ML engineering | [ml_engineering/](ml_engineering/) |
-| Use agentic validation | [agency/README.md](agency/README.md) |
+| Learn ML engineering | [I/O bottlenecks and the DataLoader](ml_engineering/data_pipeline/io_bottlenecks_dataloader.md) |
+| Check the agentic layer's status | [applications/agentic_validation/README.md](applications/agentic_validation/README.md) |
+| Use the Lab UI | [bio_lab/README.md](bio_lab/README.md) |
 | Follow a tutorial | [tutorials/SPLICE_PREDICTION_GUIDE.md](tutorials/SPLICE_PREDICTION_GUIDE.md) |
 | Read splice biology | [biology/README.md](biology/README.md) |
 | Use the API | [api/ENDPOINTS.md](api/ENDPOINTS.md) |
@@ -173,4 +201,4 @@ Central documentation hub for **Agentic-SpliceAI**, an open-source framework for
 
 ---
 
-**Last Updated:** July 2026
+**Last Updated:** December 2026
