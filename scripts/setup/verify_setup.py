@@ -112,8 +112,7 @@ def check_server():
     
     server_files = [
         "server/splice_service.py",
-        "server/schemas.py",
-        "server/config.py",
+        "server/bio/app.py",
     ]
     
     all_ok = True

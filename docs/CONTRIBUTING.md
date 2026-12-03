@@ -193,7 +193,6 @@ tests/**/*
 
 ### Package Documentation
 - `server/README.md` - Server package overview
-- `server/QUICKSTART.md` - Server quick start
 
 ## Contributing Documentation
 
