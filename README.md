@@ -49,7 +49,7 @@ graph TD
         direction LR
         D[Pluggable Splice-Site<br/>Predictor Protocol]:::base
         D1[SpliceAI /<br/>OpenSpliceAI]:::base
-        D2[Foundation Models<br/>Evo2, SpliceBERT, HyenaDNA]:::base
+        D2[SpliceBERT<br/>classifier]:::base
         D3[Future<br/>Predictors]:::base
         D --> D1
         D --> D2
@@ -148,7 +148,7 @@ graph TD
 
 graph LR
     A["<b>📊 Annotations</b><br/>MANE/RefSeq<br/><i>incomplete</i>"]:::canonical
-    B["<b>🧬 Base Layer</b><br/>SpliceAI • OpenSpliceAI<br/>Evo2 • SpliceBERT"]:::foundation
+    B["<b>🧬 Base Layer</b><br/>SpliceAI • OpenSpliceAI<br/>SpliceBERT classifier"]:::foundation
     C["<b>🎯 Meta Layer</b><br/>10-Modality Fusion<br/>M1-M4 Models"]:::metalayer
     D["<b>🔍 Discovery</b><br/>Delta Scoring<br/>Isoform Assembly"]:::discovery
     E["<b>🤖 Agentic Layer</b><br/>Literature • RNA-seq<br/>Clinical Validation"]:::agentic
