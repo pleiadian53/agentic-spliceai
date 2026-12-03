@@ -18,6 +18,8 @@ python -m server.bio.app status    # which PIDs hold the port, and are they ours
 
 `start` is the default, so the bare command above is unchanged.
 
+The server listens on this machine only. To open it from another device, start it with `BIO_LAB_HOST=0.0.0.0`; it has no login, so do this only on a network you trust.
+
 !!! note "Why not `kill $(lsof -ti:8005)`"
     Auto-reload runs a **reloader parent and a worker sharing one socket**, so `lsof` returns two
     PIDs and killing the worker alone just makes the parent respawn it. `stop` signals the parent

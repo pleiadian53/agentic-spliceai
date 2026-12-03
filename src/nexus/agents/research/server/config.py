@@ -99,7 +99,7 @@ CORS_ORIGINS = ["*"]  # Configure appropriately for production
 CORS_ALLOW_CREDENTIALS = True
 
 # Server Configuration
-HOST = "0.0.0.0"
+HOST = os.getenv("NEXUS_HOST", "127.0.0.1")  # local machine only unless set
 PORT = 8004  # Nexus research-agent FastAPI service (splice services use 8003/8005)
 RELOAD = True  # Enable auto-reload in development
 

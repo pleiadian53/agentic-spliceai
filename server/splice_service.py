@@ -13,6 +13,7 @@ Built on FastAPI with OpenAI integration for code generation.
 from __future__ import annotations
 
 import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -37,7 +38,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Project paths
-PROJECT_ROOT = Path(__file__).parent.parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 OUTPUT_DIR = PROJECT_ROOT / "output" / "splice_charts"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -349,7 +350,7 @@ if __name__ == "__main__":
     import uvicorn
     uvicorn.run(
         "splice_service:app",
-        host="0.0.0.0",
-        port=8004,  # Different port from chart_agent
+        host=os.getenv("SPLICE_AGENT_HOST", "127.0.0.1"),  # local machine only unless set
+        port=8004,
         reload=True
     )

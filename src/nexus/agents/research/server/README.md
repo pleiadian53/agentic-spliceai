@@ -56,7 +56,7 @@ cd multiagent/research_agent/server
 ./start_server.sh
 
 # Or manually
-python -m uvicorn research_service:app --host 0.0.0.0 --port 8004 --reload
+python -m uvicorn research_service:app --host 127.0.0.1 --port 8004 --reload
 ```
 
 The server will start on `http://localhost:8004`

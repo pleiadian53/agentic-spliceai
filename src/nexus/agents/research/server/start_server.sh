@@ -10,7 +10,7 @@ echo "To stop: ./stop_server.sh or press Ctrl+C"
 echo ""
 
 mamba run -n agentic-ai python -m uvicorn research_service:app \
-    --host 0.0.0.0 \
+    --host "${NEXUS_HOST:-127.0.0.1}" \
     --port 8004 \
     --reload \
     --log-level info

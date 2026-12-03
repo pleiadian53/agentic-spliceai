@@ -13,7 +13,7 @@ Usage:
     python -m nexus.agents.research.server.app
 
 Configuration:
-    - Host: 0.0.0.0 (accessible from network)
+    - Host: 127.0.0.1 (local machine only); set NEXUS_HOST to change it
     - Port: 8004 (default for research agent)
     - Log level: info
 
@@ -27,6 +27,7 @@ Environment Variables:
 import sys
 import uvicorn
 
+from nexus.agents.research.server import config
 from nexus.agents.research.server.research_service import app
 
 
@@ -34,9 +35,8 @@ def main():
     """
     Start the Nexus Research Agent web server.
     
-    The server will be accessible at:
-    - Local: http://localhost:8004
-    - Network: http://<your-ip>:8004
+    The server is accessible at http://localhost:8004, and from the network
+    only if NEXUS_HOST is set.
     
     Press Ctrl+C to stop the server.
     """
@@ -46,14 +46,13 @@ def main():
     print()
     print("📍 Server will be available at:")
     print("   - Local:   http://localhost:8004")
-    print("   - Network: http://0.0.0.0:8004")
     print()
     print("📚 API Documentation:")
     print("   - Swagger UI: http://localhost:8004/docs")
     print("   - ReDoc:      http://localhost:8004/redoc")
     print()
     print("⚙️  Configuration:")
-    print("   - Host: 0.0.0.0")
+    print(f"   - Host: {config.HOST}")
     print("   - Port: 8004")
     print("   - Log level: info")
     print()
@@ -64,7 +63,7 @@ def main():
     try:
         uvicorn.run(
             app,
-            host="0.0.0.0",
+            host=config.HOST,
             port=8004,
             log_level="info",
             access_log=True,

@@ -108,7 +108,7 @@ Interactive web UI for gene browsing, splice site visualization, and evaluation 
 |----------|----------|-------------|
 | `OPENAI_API_KEY` | Yes (for splice service) | OpenAI API key for LLM-powered analysis |
 | `SPLICE_AGENT_PORT` | No | Splice service port (default: 8004) |
-| `SPLICE_AGENT_HOST` | No | Splice service host (default: 0.0.0.0) |
+| `SPLICE_AGENT_HOST` | No | Splice service host (default: 127.0.0.1, local machine only) |
 
 ### Supported LLM Models
 

@@ -16,7 +16,7 @@ EXAMPLES_OUTPUT_DIR = PROJECT_ROOT / "examples" / "base_layer" / "output"
 CACHE_DIR = PROJECT_ROOT / "output" / "bio_cache"
 
 # Server settings
-HOST = "0.0.0.0"
+HOST = os.getenv("BIO_LAB_HOST", "127.0.0.1")  # local machine only unless set
 PORT = 8005
 
 # ── Dev-only endpoints ────────────────────────────────────────────────────────

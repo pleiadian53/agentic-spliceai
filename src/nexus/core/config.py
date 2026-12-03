@@ -83,7 +83,7 @@ class NexusConfig:
     RETRY_ATTEMPTS = 3
     
     # Server settings
-    SERVER_HOST = "0.0.0.0"
+    SERVER_HOST = os.getenv("NEXUS_HOST", "127.0.0.1")
     SERVER_PORT = 8000
     DEBUG = os.getenv("DEBUG", "false").lower() == "true"
     

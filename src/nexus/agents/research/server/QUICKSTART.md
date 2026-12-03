@@ -44,7 +44,7 @@ cd multiagent/research_agent/server
 
 ```bash
 cd multiagent/research_agent/server
-python -m uvicorn research_service:app --host 0.0.0.0 --port 8004 --reload
+python -m uvicorn research_service:app --host 127.0.0.1 --port 8004 --reload
 ```
 
 ## Stopping the Server
@@ -77,7 +77,7 @@ INFO:     ✓ Project root: /path/to/agentic-ai-lab
 INFO:     ✓ Output directory: /path/to/agentic-ai-lab/output/research_reports
 INFO:     Research Agent API ready!
 INFO:     Application startup complete.
-INFO:     Uvicorn running on http://0.0.0.0:8004
+INFO:     Uvicorn running on http://127.0.0.1:8004
 ```
 
 ## Using the Web Interface
