@@ -1,5 +1,8 @@
 # Meta-Layer Architecture
 
+!!! warning "Historical: the predecessor's design"
+    This page describes the design inherited from Meta-SpliceAI (December 2025). The current M1–M4 models are different; see [Meta Layer Architecture](../system_design/meta_layer_architecture.md).
+
 **Last Updated**: December 2025  
 **Status**: Design Document
 

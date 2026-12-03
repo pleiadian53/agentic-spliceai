@@ -70,7 +70,30 @@ graph LR
 | `junction_log1p`, `junction_has_support` | RNA-seq junction reads (dropped for M3) |
 | `rbp_n_bound` | number of RNA-binding proteins bound |
 
-These nine dense channels are not the tabular feature set. The [feature catalog](../multimodal_feature_engineering/feature_catalog.md) describes the larger table used by `-P` models.
+### The tenth modality, not used: foundation-model features
+
+A tenth modality, `fm_embeddings`, is implemented and left off. A genomic foundation model gives every nucleotide a long vector; Evo2 7B, the default, gives 4,096 numbers. Storing those for the genome is impractical, so the modality keeps eight numbers per position:
+
+| Feature | Count | Meaning |
+|---|---:|---|
+| `fm_pca_1` … `fm_pca_6` | 6 | position along the six main directions of variation (PCA, fitted without splice labels) |
+| `fm_embedding_norm` | 1 | length of the vector |
+| `fm_local_gradient` | 1 | how much the vector differs from its neighbors |
+
+It belongs to the tabular feature set at sampled positions. It was never connected to the dense extractor, so it is not a channel of the M1-S to M3-S models, and no promoted model uses it.
+
+| | |
+|---|---|
+| Why it is off | extraction is expensive and the benefit is unproven |
+| Measured cost | on one GPU, about 33 hours to extract two chromosomes (chr2 and chr3) at sampled positions, after about 17.5 hours to fit the PCA |
+| What the PCA keeps | six components explain 30% of the variance on that run |
+| What is unknown | whether it improves any model: no comparison with and without it has been reported |
+
+To use it in M1-S to M3-S, it would need dense extraction at every position and new input channels. Extraction script: [`07_streaming_fm_scalars.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/07_streaming_fm_scalars.py); [tutorial](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/fm_embeddings/fm-embeddings-tutorial.md).
+
+### Dense channels and the feature table
+
+The nine dense channels are not the tabular feature set. The [feature catalog](../multimodal_feature_engineering/feature_catalog.md) describes the larger table used by `-P` models.
 
 ---
 

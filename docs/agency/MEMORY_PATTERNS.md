@@ -1,5 +1,8 @@
 # Memory Patterns for Scientific Workflows
 
+!!! warning "Design notes, not a description of the code"
+    `AgenticMemory`, `NexusAgent` and the `agentic-spliceai memory` commands are **not implemented**. The code will not run, and the numbers and results in the examples are invented for illustration. For what exists, see [Agentic Layer Architecture](../system_design/agentic_layer_architecture.md).
+
 **A Guide to Using Agentic Memory in Genomics Research**
 
 ---

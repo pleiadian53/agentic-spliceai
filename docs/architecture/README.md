@@ -1,5 +1,8 @@
 # Architecture — Multi-Layer Pipeline to Novel Isoforms
 
+!!! warning "The agentic layer in the diagrams is the target design"
+    Nexus and shared LLM infrastructure exist; the literature, expression and clinical evidence agents feeding candidates through it are planned. See [Agentic Layer Architecture](../system_design/agentic_layer_architecture.md).
+
 Three-layer architecture enabling progression from canonical prediction to novel isoform discovery:
 
 ```mermaid

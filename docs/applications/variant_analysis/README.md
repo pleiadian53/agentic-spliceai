@@ -1,5 +1,8 @@
 # Variant Effect Analysis (M4)
 
+!!! warning "April 2026 snapshot, v2 models"
+    The variant arm of M4 is paused. The MutSpliceDB consequence-concordance figures below have corrections pending and should not be quoted; see the [status page](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/variant_analysis/results/m4_variant_arm_status.md).
+
 **Goals served**: adaptive splice prediction + drug target identification
 
 **Tier**: Active (most mature of the active applications)

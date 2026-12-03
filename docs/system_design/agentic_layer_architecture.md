@@ -46,7 +46,7 @@ The executor routes each step of the plan to the researcher, writer or editor. T
 It sends a table's schema and sample rows to a language model, receives plotting code, runs it, and returns the figure.
 
 !!! warning "Generated code is not sandboxed"
-    The code runs with Python's `exec` inside the same process. That is acceptable for a trusted local user. It is not safe for untrusted input or a public service.
+    The code runs with Python's `exec` inside the same process. That is acceptable for a trusted local user. It is not safe for untrusted input or a public service. The chart service's `/execute` endpoint is therefore off by default and the service listens on the local machine only.
 
 ---
 
