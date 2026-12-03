@@ -24,15 +24,17 @@ export OPENAI_API_KEY='your-key-here'
 
 ## Step 2: Start Service
 
+The `/execute` examples below need `CHART_SERVICE_ALLOW_EXECUTE=1` (it runs code without a sandbox; trusted machines only).
+
 ```bash
 cd chart_agent/server
-python chart_service.py
+CHART_SERVICE_ALLOW_EXECUTE=1 python chart_service.py
 ```
 
 You should see:
 ```
 INFO:     Will watch for changes in these directories: ['/Users/.../chart_agent/server']
-INFO:     Uvicorn running on http://0.0.0.0:8003 (Press CTRL+C to quit)
+INFO:     Uvicorn running on http://127.0.0.1:8003 (Press CTRL+C to quit)
 INFO:     Started reloader process [xxxxx] using WatchFiles
 INFO:     Started server process [xxxxx]
 INFO:     Waiting for application startup.

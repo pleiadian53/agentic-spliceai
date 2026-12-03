@@ -4,6 +4,7 @@ Configuration and path management for Chart Agent API.
 Centralizes all path resolution and configuration settings.
 """
 
+import os
 from pathlib import Path
 from typing import Optional
 
@@ -112,11 +113,14 @@ SUPPORTED_FORMATS = [".tsv", ".csv"]
 SUPPORTED_OUTPUT_FORMATS = ["pdf", "png"]
 
 # CORS Configuration
-CORS_ORIGINS = ["*"]  # Configure appropriately for production
+# Local pages only: a page from any other site must not be able to call this service.
+CORS_ORIGIN_REGEX = r"https?://(localhost|127\.0\.0\.1)(:\d+)?"
 CORS_ALLOW_CREDENTIALS = True
 
 # Server Configuration
-HOST = "0.0.0.0"
+HOST = os.getenv("CHART_SERVICE_HOST", "127.0.0.1")  # loopback unless set explicitly
+# /execute runs code from the request without a sandbox. Off unless enabled explicitly.
+ALLOW_CODE_EXECUTION = os.getenv("CHART_SERVICE_ALLOW_EXECUTE") == "1"
 PORT = 8003
 RELOAD = True  # Enable auto-reload in development
 

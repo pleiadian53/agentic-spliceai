@@ -94,7 +94,7 @@ app = FastAPI(
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=config.CORS_ORIGINS,
+    allow_origin_regex=config.CORS_ORIGIN_REGEX,
     allow_credentials=config.CORS_ALLOW_CREDENTIALS,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -277,7 +277,7 @@ Return JSON with:
 
 
 class CodeExecutor:
-    """Handles safe code execution"""
+    """Runs chart code in this process. Not a sandbox: the code has full access."""
     
     def execute(self, request: ExecutionRequest) -> ExecutionResponse:
         """Execute chart code and return image path"""
@@ -308,7 +308,7 @@ class CodeExecutor:
             logs_buffer = io.StringIO()
             
             with contextlib.redirect_stdout(logs_buffer), contextlib.redirect_stderr(logs_buffer):
-                # Execute code in isolated namespace
+                # The namespace limits names, not what the code can do
                 namespace = {
                     'df': df,
                     'pd': pd,
@@ -470,10 +470,18 @@ def critique(request: CritiqueRequest):
 def execute(request: ExecutionRequest):
     """
     Execute chart code and generate plot.
-    
+
+    Disabled by default, because it runs the request's code without a sandbox.
+    Set CHART_SERVICE_ALLOW_EXECUTE=1 to enable it on a trusted machine.
+
     Returns path to generated image (PDF or PNG).
     Captures execution logs for debugging.
     """
+    if not config.ALLOW_CODE_EXECUTION:
+        raise HTTPException(
+            status_code=403,
+            detail="Code execution is disabled. Set CHART_SERVICE_ALLOW_EXECUTE=1 to enable it.",
+        )
     try:
         executor = CodeExecutor()
         result = executor.execute(request)

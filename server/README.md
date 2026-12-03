@@ -78,10 +78,12 @@ cd chart_agent/server
 python chart_service.py
 
 # Or with uvicorn directly
-uvicorn chart_service:app --host 0.0.0.0 --port 8003 --reload
+uvicorn chart_service:app --host 127.0.0.1 --port 8003 --reload
 ```
 
 The API will be available at `http://localhost:8003`
+
+**Security.** The service listens on `127.0.0.1` unless `CHART_SERVICE_HOST` is set, and accepts browser requests only from local pages. `POST /execute` runs code from the request **without a sandbox**, so it returns 403 unless `CHART_SERVICE_ALLOW_EXECUTE=1` is set. Do not enable it on a machine others can reach.
 
 **Interactive docs:** `http://localhost:8003/docs`
 
@@ -141,7 +143,7 @@ The API will be available at `http://localhost:8003`
 
 ### 3. Execute Code
 
-**Endpoint:** `POST /execute`
+**Endpoint:** `POST /execute` (disabled unless `CHART_SERVICE_ALLOW_EXECUTE=1`)
 
 **Request:**
 ```json
