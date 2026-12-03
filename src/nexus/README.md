@@ -75,7 +75,7 @@ nexus-research-server
 # Or using the start script
 ./scripts/start_research_server.sh
 
-# Visit http://localhost:8004
+# Visit http://localhost:8006
 ```
 
 **Features:**
@@ -158,7 +158,7 @@ if result['pdf_path']:
 
 ### ✅ Completed
 - **Research Agent** - Multi-agent pipeline (Planner → Researcher → Writer → Editor)
-- **Web Interface** - FastAPI server with real-time progress (port 8004)
+- **Web Interface** - FastAPI server with real-time progress (port 8006)
 - **CLI Tools** - `nexus-research` and `nexus-research-server` commands
 - **PDF Generation** - LaTeX equation rendering with Tectonic
 - **Tool Integration** - Tavily, arXiv, PubMed, Europe PMC, Wikipedia

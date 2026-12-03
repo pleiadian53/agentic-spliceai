@@ -56,10 +56,10 @@ cd multiagent/research_agent/server
 ./start_server.sh
 
 # Or manually
-python -m uvicorn research_service:app --host 127.0.0.1 --port 8004 --reload
+python -m uvicorn research_service:app --host 127.0.0.1 --port 8006 --reload
 ```
 
-The server will start on `http://localhost:8004`
+The server will start on `http://localhost:8006`
 
 ### Stopping the Server
 
@@ -72,7 +72,7 @@ The server will start on `http://localhost:8004`
 
 ### Web Interface
 
-1. **Home Page** (`http://localhost:8004`):
+1. **Home Page** (`http://localhost:8006`):
    - Form to generate new research reports
    - List of previously generated reports
    - Model selection (GPT-4o Mini, GPT-4o, O4 Mini, GPT-5 Codex Mini)
@@ -170,7 +170,7 @@ GET /health
 Edit `config.py` to customize:
 
 - **Output Directory**: `OUTPUT_DIR = PROJECT_ROOT / "output" / "research_reports"`
-- **Server Port**: `PORT = 8004`
+- **Server Port**: `PORT = 8006`
 - **CORS Origins**: `CORS_ORIGINS = ["*"]`
 - **Default Model**: `DEFAULT_MODEL = "openai:gpt-4o-mini"`
 
@@ -203,10 +203,10 @@ output/research_reports/
 
 ```bash
 # Test the API
-curl http://localhost:8004/health
+curl http://localhost:8006/health
 
 # Generate a report via API
-curl -X POST http://localhost:8004/api/generate \
+curl -X POST http://localhost:8006/api/generate \
   -H "Content-Type: application/json" \
   -d '{
     "topic": "CRISPR gene editing advances",
@@ -228,13 +228,13 @@ curl -X POST http://localhost:8004/api/generate \
 | **Input** | Dataset + question | Research topic |
 | **Output** | PDF/PNG charts | Markdown reports |
 | **Agents** | Planner, Critic, Executor | Planner, Research, Writer, Editor, Executor |
-| **Port** | 8003 | 8004 |
+| **Port** | 8003 | 8006 |
 | **Tools** | Matplotlib, Seaborn | arXiv, Europe PMC, Tavily, Wikipedia |
 
 ## Troubleshooting
 
 ### Server won't start
-- Check if port 8004 is already in use: `lsof -i :8004`
+- Check if port 8006 is already in use: `lsof -i :8006`
 - Ensure you're in the correct conda environment
 - Verify all dependencies are installed
 

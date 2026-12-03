@@ -111,7 +111,7 @@ def check_server():
     print("=" * 60)
     
     server_files = [
-        "server/splice_service.py",
+        "src/agentic_spliceai/server/splice_service.py",
         "server/bio/app.py",
     ]
     
@@ -160,7 +160,7 @@ def main():
         print("\nNext steps:")
         print("  1. Ensure OPENAI_API_KEY is set in .env")
         print("  2. Add your splice site dataset to data/")
-        print("  3. Start the server: python server/splice_service.py")
+        print("  3. Start the server: agentic-spliceai-server")
         print("  4. Or run examples: python examples/quick_start.py")
         return 0
     else:

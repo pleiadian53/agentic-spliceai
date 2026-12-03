@@ -102,8 +102,7 @@ cp .env.example .env
 **Start the service:**
 
 ```bash
-cd server
-python splice_service.py
+agentic-spliceai-server
 ```
 
 **Access Swagger UI:**
@@ -274,7 +273,7 @@ print(f"Report saved to: {result['output_path']}")
 # Start Nexus web server
 nexus-server
 
-# Access at http://localhost:8004
+# Access at http://localhost:8006
 ```
 
 ### Use Cases
@@ -371,11 +370,10 @@ export OPENAI_API_KEY=sk-your-actual-key-here
 ### Port Already in Use
 
 ```bash
-# Change port in .env:
-SPLICE_AGENT_PORT=8005
+agentic-spliceai-server --port 8014
 
-# Or in splice_service.py:
-uvicorn.run(..., port=8005)
+# Or with an environment variable:
+SPLICE_AGENT_PORT=8014 agentic-spliceai-server
 ```
 
 ### Import Errors

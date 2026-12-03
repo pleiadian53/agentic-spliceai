@@ -311,11 +311,11 @@ mamba run -n agentic-spliceai python -m server.bio.app
 **Start the service:**
 
 ```bash
-# Splice prediction API (port 8004)
+# Splice analysis API (port 8004)
 agentic-spliceai-server
 
 # Or run directly:
-mamba run -n agentic-spliceai python -m server.splice_service.splice_service
+mamba run -n agentic-spliceai python -m agentic_spliceai.server.splice_service
 ```
 
 **Access the API:**

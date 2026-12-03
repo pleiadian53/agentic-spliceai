@@ -125,7 +125,7 @@ result = generate_analysis_insight(
 
 ### Server Modules
 
-#### `server/splice_service.py`
+#### `agentic_spliceai.server.splice_service`
 FastAPI REST API service for splice analysis.
 
 **Endpoints:**
@@ -137,8 +137,7 @@ FastAPI REST API service for splice analysis.
 
 **Usage:**
 ```bash
-cd server
-python splice_service.py
+agentic-spliceai-server
 # Visit http://localhost:8004/docs
 ```
 

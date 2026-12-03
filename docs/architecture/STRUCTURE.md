@@ -86,8 +86,7 @@ agentic-spliceai/
 │   └── docs/                            # Sub-project documentation
 │
 ├── server/                          # 🌐 Standalone FastAPI services
-│   ├── bio/                             # Bioinformatics Lab UI (port 8005)
-│   └── splice_service.py                # Splice analysis API (port 8004)
+│   └── bio/                             # Bioinformatics Lab UI (port 8005)
 │
 ├── examples/                        # 📖 Learning path examples
 │   ├── base_layer/                      # 5 scripts: prediction → precomputation
@@ -176,12 +175,12 @@ Defined in `pyproject.toml [project.scripts]`:
 
 | Command | Purpose |
 |---------|---------|
-| `agentic-spliceai` | Main CLI |
+| `agentic-spliceai` | Main CLI: runs the commands below as `agentic-spliceai <command>` |
 | `agentic-spliceai-predict` | Splice site prediction |
 | `agentic-spliceai-prepare` | Data preparation |
-| `agentic-spliceai-server` | FastAPI service |
+| `agentic-spliceai-server` | Splice analysis service (port 8004) |
 | `nexus` | Research agent CLI |
-| `nexus-server` | Research agent server |
+| `nexus-server` | Research agent server (port 8006) |
 
 ## 📦 Installation
 

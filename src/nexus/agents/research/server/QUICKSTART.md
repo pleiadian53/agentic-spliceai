@@ -44,7 +44,7 @@ cd multiagent/research_agent/server
 
 ```bash
 cd multiagent/research_agent/server
-python -m uvicorn research_service:app --host 127.0.0.1 --port 8004 --reload
+python -m uvicorn research_service:app --host 127.0.0.1 --port 8006 --reload
 ```
 
 ## Stopping the Server
@@ -57,7 +57,7 @@ cd multiagent/research_agent/server
 ```
 
 This script will:
-- Find the process running on port 8004
+- Find the process running on port 8006
 - Attempt graceful shutdown (SIGTERM)
 - Force kill if necessary (SIGKILL)
 - Verify the server stopped
@@ -77,14 +77,14 @@ INFO:     ✓ Project root: /path/to/agentic-ai-lab
 INFO:     ✓ Output directory: /path/to/agentic-ai-lab/output/research_reports
 INFO:     Research Agent API ready!
 INFO:     Application startup complete.
-INFO:     Uvicorn running on http://127.0.0.1:8004
+INFO:     Uvicorn running on http://127.0.0.1:8006
 ```
 
 ## Using the Web Interface
 
 ### 1. Open Your Browser
 
-Navigate to: `http://localhost:8004`
+Navigate to: `http://localhost:8006`
 
 ### 2. Generate a Report
 
@@ -119,7 +119,7 @@ The home page lists all previously generated reports with:
 ### Generate Report via API
 
 ```bash
-curl -X POST http://localhost:8004/api/generate \
+curl -X POST http://localhost:8006/api/generate \
   -H "Content-Type: application/json" \
   -d '{
     "topic": "Quantum error correction advances",
@@ -131,19 +131,19 @@ curl -X POST http://localhost:8004/api/generate \
 ### List All Reports
 
 ```bash
-curl http://localhost:8004/api/reports
+curl http://localhost:8006/api/reports
 ```
 
 ### Get Specific Report
 
 ```bash
-curl http://localhost:8004/api/reports/quantum_error_correction/report_2025-11-21_14-30.md
+curl http://localhost:8006/api/reports/quantum_error_correction/report_2025-11-21_14-30.md
 ```
 
 ### Download Report
 
 ```bash
-curl -O http://localhost:8004/download/quantum_error_correction/report_2025-11-21_14-30.md
+curl -O http://localhost:8006/download/quantum_error_correction/report_2025-11-21_14-30.md
 ```
 
 ## What Happens Behind the Scenes
@@ -176,8 +176,8 @@ output/research_reports/
 ### Port Already in Use
 
 ```bash
-# Find what's using port 8004
-lsof -i :8004
+# Find what's using port 8006
+lsof -i :8006
 
 # Kill the process
 kill -9 <PID>

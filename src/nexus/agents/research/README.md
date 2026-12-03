@@ -113,7 +113,7 @@ mamba activate agentic-ai
 # Start the server
 nexus-research-server
 
-# Visit http://localhost:8004
+# Visit http://localhost:8006
 ```
 
 **Alternative methods:**
@@ -131,7 +131,7 @@ python -m nexus.agents.research.server.app
 ./scripts/stop_research_server.sh
 
 # Or manually
-lsof -ti:8004 | xargs kill -9
+lsof -ti:8006 | xargs kill -9
 ```
 
 **Web Features:**
@@ -296,7 +296,7 @@ Examples:
 | **Status** | Production-ready | Experimental |
 | **Location** | `src/nexus/` | `multiagent/`, `legacy/` |
 | **CLI** | ✅ `nexus-research` | ❌ Manual scripts |
-| **Web UI** | ✅ Port 8004 | ✅ Port 8000 |
+| **Web UI** | ✅ Port 8006 | ✅ Port 8000 |
 | **PDF Generation** | ✅ LaTeX rendering | ❌ Not implemented |
 | **Report Lengths** | ✅ 4 options | ❌ Fixed |
 | **Context Guidance** | ✅ Yes | ❌ No |

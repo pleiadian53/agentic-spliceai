@@ -98,7 +98,7 @@ result = pipeline.generate_research_report(
 ### Web API
 
 ```bash
-curl -X POST http://localhost:8004/api/generate \
+curl -X POST http://localhost:8006/api/generate \
   -H "Content-Type: application/json" \
   -d '{
     "topic": "Recent advances in quantum computing",

@@ -1,6 +1,5 @@
 """Splice Agent API - FastAPI service for splice site analysis.
 
-This service extends the Chart Agent API with splice-specific endpoints and analysis templates.
 It provides:
 - Predefined splice site analysis templates
 - Custom exploratory analysis
@@ -12,11 +11,12 @@ Built on FastAPI with OpenAI integration for code generation.
 
 from __future__ import annotations
 
+import argparse
 import logging
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Sequence
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -32,13 +32,14 @@ from agentic_spliceai.splice_engine.agentic_layer.chart_agent.splice_analysis im
     generate_exploratory_insight,
     get_all_analysis_descriptions,
 )
+from agentic_spliceai.splice_engine.config.genomic_config import get_project_root
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Project paths
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(get_project_root())
 DATA_DIR = PROJECT_ROOT / "data"
 OUTPUT_DIR = PROJECT_ROOT / "output" / "splice_charts"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -346,11 +347,24 @@ async def analyze_exploratory(request: ExploratoryAnalysisRequest):
 # Main
 # =========================
 
-if __name__ == "__main__":
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Start the service. Listens on this machine only unless a host is given."""
+    parser = argparse.ArgumentParser(description="Splice analysis service")
+    parser.add_argument("--host", default=os.getenv("SPLICE_AGENT_HOST", "127.0.0.1"))
+    parser.add_argument("--port", type=int, default=int(os.getenv("SPLICE_AGENT_PORT", "8004")))
+    parser.add_argument("--reload", action="store_true", help="restart on code changes")
+    args = parser.parse_args(argv)
+
     import uvicorn
+
     uvicorn.run(
-        "splice_service:app",
-        host=os.getenv("SPLICE_AGENT_HOST", "127.0.0.1"),  # local machine only unless set
-        port=8004,
-        reload=True
+        "agentic_spliceai.server.splice_service:app",
+        host=args.host,
+        port=args.port,
+        reload=args.reload,
     )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

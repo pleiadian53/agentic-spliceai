@@ -22,7 +22,7 @@ Today's code can research a topic and analyze a table. It cannot yet take candid
 | Verification (optional) | a verifier ties claims to sources, then a reviewer criticizes the draft; a provenance file records sources used and rejected | off by default in the pipeline |
 | **Shared infrastructure** (`agentic_layer/`) | LLM client, table adapters, code generation, code execution | splice-agnostic |
 | **Chart agent** (`splice_engine/agentic_layer/chart_agent/`) | answers fixed questions about splice-site tables by generating plotting code | five analysis templates |
-| Splice service (`server/splice_service.py`) | HTTP interface to the chart agent | |
+| Splice service (`agentic-spliceai-server`) | HTTP interface to the chart agent | |
 
 Dependencies run one way: splice-specific agents use the shared infrastructure, never the reverse. Nexus is a separate package.
 

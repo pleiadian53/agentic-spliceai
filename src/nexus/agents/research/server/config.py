@@ -100,7 +100,7 @@ CORS_ALLOW_CREDENTIALS = True
 
 # Server Configuration
 HOST = os.getenv("NEXUS_HOST", "127.0.0.1")  # local machine only unless set
-PORT = 8004  # Nexus research-agent FastAPI service (splice services use 8003/8005)
+PORT = int(os.getenv("NEXUS_PORT", "8006"))  # splice service uses 8004, Bio Lab 8005
 RELOAD = True  # Enable auto-reload in development
 
 

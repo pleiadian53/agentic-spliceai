@@ -52,7 +52,7 @@ Supporting infrastructure:
 - `nexus.core.config.NexusConfig` — LLM provider configuration
 - `agentic_spliceai.splice_engine.agentic_layer` — splice-domain agents; today, only the chart agent
 - `agentic_spliceai.agentic_layer` — shared LLM clients, data adapters, planning and code execution
-- `server/splice_service.py` — REST API (port 8004) for template-driven analysis
+- `agentic_spliceai.server.splice_service` — REST API (port 8004) for template-driven analysis
 
 ## Evaluation (planned)
 
@@ -72,7 +72,7 @@ Supporting infrastructure:
 - 2 example scripts (quick_start, analyze_splice_sites)
 - Nexus agent available and stable (used independently for research
   report generation)
-- Splice service REST API exists (`server/splice_service.py`)
+- Splice service REST API exists (`agentic-spliceai-server`)
 - No splice-specific agents yet — primary gap
 
 ## Graduation signals

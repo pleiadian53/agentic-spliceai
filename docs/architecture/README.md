@@ -248,11 +248,10 @@ agentic-spliceai/
 │   └── docs/                            # Sub-project documentation
 │
 ├── server/                          # Standalone FastAPI services
-│   ├── bio/                             # Bioinformatics Lab UI (port 8005)
-│   │   ├── app.py                           # FastAPI + Jinja2 entry point
-│   │   ├── bio_service.py                   # Core service (LRU cache, predictions)
-│   │   └── templates/                       # HTML templates (Gene Browser, etc.)
-│   └── splice_service.py                # Splice analysis API (port 8004)
+│   └── bio/                             # Bioinformatics Lab UI (port 8005)
+│       ├── app.py                           # FastAPI + Jinja2 entry point
+│       ├── bio_service.py                   # Core service (LRU cache, predictions)
+│       └── templates/                       # HTML templates (Gene Browser, etc.)
 │
 ├── examples/                        # Learning path examples
 │   ├── base_layer/                      # 5 scripts: prediction -> precomputation

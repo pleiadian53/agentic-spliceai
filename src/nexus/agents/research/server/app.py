@@ -14,7 +14,7 @@ Usage:
 
 Configuration:
     - Host: 127.0.0.1 (local machine only); set NEXUS_HOST to change it
-    - Port: 8004 (default for research agent)
+    - Port: 8006; set NEXUS_PORT to change it
     - Log level: info
 
 Environment Variables:
@@ -35,7 +35,7 @@ def main():
     """
     Start the Nexus Research Agent web server.
     
-    The server is accessible at http://localhost:8004, and from the network
+    The server is accessible at http://localhost:8006, and from the network
     only if NEXUS_HOST is set.
     
     Press Ctrl+C to stop the server.
@@ -45,15 +45,15 @@ def main():
     print("=" * 60)
     print()
     print("📍 Server will be available at:")
-    print("   - Local:   http://localhost:8004")
+    print(f"   - Local:   http://localhost:{config.PORT}")
     print()
     print("📚 API Documentation:")
-    print("   - Swagger UI: http://localhost:8004/docs")
-    print("   - ReDoc:      http://localhost:8004/redoc")
+    print(f"   - Swagger UI: http://localhost:{config.PORT}/docs")
+    print(f"   - ReDoc:      http://localhost:{config.PORT}/redoc")
     print()
     print("⚙️  Configuration:")
     print(f"   - Host: {config.HOST}")
-    print("   - Port: 8004")
+    print(f"   - Port: {config.PORT}")
     print("   - Log level: info")
     print()
     print("🛑 Press Ctrl+C to stop the server")
@@ -64,7 +64,7 @@ def main():
         uvicorn.run(
             app,
             host=config.HOST,
-            port=8004,
+            port=config.PORT,
             log_level="info",
             access_log=True,
         )
