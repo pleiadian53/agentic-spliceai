@@ -1,11 +1,12 @@
 """Memory-bounded streaming evaluation for sequence-level meta-splice models.
 
-Accumulates lightweight statistics (scalar counters + splice-site probabilities)
-gene-by-gene, never holding more than one gene's arrays in memory.  Computes
-final metrics (PR-AUC, accuracy, precision, recall, F1, top-k) from the
-accumulators.
+Accumulates lightweight statistics (scalar counters + score histograms over
+every position) gene-by-gene, never holding more than one gene's arrays in
+memory.  Computes final metrics (PR-AUC, threshold sweep, F1-optimal operating
+point, accuracy, precision, recall, F1, top-k) from the accumulators. No
+position is sampled: PR-AUC and precision are measured at genome prevalence.
 
-Memory budget: ~5 MB regardless of gene count, vs. ~30 GB for bulk loading.
+Memory budget: ~6 MB regardless of gene count, vs. ~30 GB for bulk loading.
 
 Usage::
 
@@ -121,33 +122,80 @@ def preflight_check(
     logger.info("Preflight check passed")
 
 
+#: Score histograms are binned in log-odds, so resolution is even near 0 and 1,
+#: where the decisions are (M1-S and M2-S operate near 0.99). Scores within one
+#: bin (0.001 log-odds wide) are treated as tied; nothing else is approximated.
+_LOGIT_LIMIT = 30.0
+_N_BINS = 60_000
+_BIN_WIDTH = 2 * _LOGIT_LIMIT / _N_BINS
+
+#: Thresholds reported in a sweep. The tail is dense because the promoted meta
+#: models operate near 0.99, where a coarse grid would report its own edge.
+_DEFAULT_THRESHOLDS = [
+    0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5,
+    0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95,
+    0.96, 0.97, 0.98, 0.99, 0.995, 0.999, 0.9999,
+]
+
+
+def _score_bins(scores: np.ndarray) -> np.ndarray:
+    """Map probabilities to log-odds histogram bins (higher score, higher bin)."""
+    p = np.clip(np.asarray(scores, dtype=np.float64), 1e-15, 1.0 - 1e-15)
+    z = np.log(p) - np.log1p(-p)
+    idx = np.floor((z + _LOGIT_LIMIT) / _BIN_WIDTH).astype(np.int64)
+    return np.clip(idx, 0, _N_BINS - 1)
+
+
+def _bin_lower_edge_prob(b: int) -> float:
+    """Probability at the lower edge of bin ``b``: the threshold that bin starts at."""
+    z = -_LOGIT_LIMIT + b * _BIN_WIDTH
+    return float(1.0 / (1.0 + np.exp(-z)))
+
+
+def _average_precision(pos: np.ndarray, neg: np.ndarray) -> float:
+    """Average precision from per-bin positive and negative counts.
+
+    Same definition as ``sklearn.metrics.average_precision_score``: the sum over
+    descending thresholds of the recall gained times the precision there, with
+    scores in one bin treated as tied.
+    """
+    n_pos = pos.sum()
+    if n_pos == 0 or neg.sum() == 0:
+        return float("nan")
+    pos_d, neg_d = pos[::-1], neg[::-1]
+    occupied = (pos_d + neg_d) > 0
+    tp = np.cumsum(pos_d)[occupied]
+    fp = np.cumsum(neg_d)[occupied]
+    precision = tp / (tp + fp)
+    recall = tp / n_pos
+    gained = np.diff(np.concatenate([[0.0], recall]))
+    return float(np.sum(gained * precision))
+
+
 class _ModelAccumulator:
     """Per-model accumulator for streaming metrics.
 
-    Stores scalar counters and a small buffer of splice-site probabilities
-    for exact PR-AUC computation on the rare classes.
+    Counts every position: for each class, two histograms over the score
+    (positions of that class, and all other positions). PR-AUC, the threshold
+    sweep and the F1-optimal operating point all come from these counts, so
+    they are measured over the whole genome region evaluated, with no sampling
+    of the background. Memory is fixed (about 3 MB) whatever the number of genes.
+
+    Positions whose label is not 0, 1 or 2 (for example an ignore mask of 255)
+    are skipped.
     """
 
-    def __init__(self, neither_subsample_rate: float = 0.01) -> None:
-        self.neither_subsample_rate = neither_subsample_rate
-
-        # Scalar counters per class
+    def __init__(self) -> None:
+        # Scalar counters per class (argmax predictions)
         self.n_positions = 0
         self.n_correct = 0
         self.class_counts = {c: {"tp": 0, "fp": 0, "fn": 0, "n_true": 0}
                              for c in range(3)}
 
-        # Splice-site probs for PR-AUC.
-        # For donor PR-AUC: store (donor_prob, is_true_donor) at every
-        # splice site position (label 0 or 1).  Splice sites are <0.5%
-        # of positions, so this is ~100K entries for 5K genes.
-        # For neither: subsample at 1%.
-        self._donor_probs: List[float] = []
-        self._donor_labels: List[int] = []
-        self._acceptor_probs: List[float] = []
-        self._acceptor_labels: List[int] = []
-        self._neither_probs: List[float] = []
-        self._neither_labels: List[int] = []
+        # Score histograms: _pos[c][b] counts class-c positions whose class-c
+        # score falls in bin b; _neg[c][b] counts all other positions.
+        self._pos = np.zeros((3, _N_BINS), dtype=np.int64)
+        self._neg = np.zeros((3, _N_BINS), dtype=np.int64)
 
         # Top-k: per-gene per-splice-type recall at various k multipliers
         self.topk_donor: Dict[float, List[float]] = defaultdict(list)
@@ -159,23 +207,24 @@ class _ModelAccumulator:
         labels: np.ndarray,
         gene_id: str,
         k_multipliers: List[float] = [0.5, 1.0, 2.0, 4.0],
-        rng: Optional[np.random.Generator] = None,
     ) -> None:
         """Update accumulators with one gene's predictions.
 
         Parameters
         ----------
         probs : np.ndarray
-            Shape ``[L, 3]`` — predicted probabilities.
+            Shape ``[L, 3]``: predicted probabilities (donor, acceptor, neither).
         labels : np.ndarray
-            Shape ``[L]`` — integer labels (0=donor, 1=acceptor, 2=neither).
+            Shape ``[L]``: integer labels (0=donor, 1=acceptor, 2=neither).
         gene_id : str
             Gene identifier (for logging only).
         k_multipliers : list
-            Top-k multipliers for SpliceAI paper metric.
-        rng : np.random.Generator, optional
-            RNG for "neither" subsampling reproducibility.
+            Top-k multipliers for the SpliceAI paper metric.
         """
+        valid = labels < 3
+        if not valid.all():
+            probs, labels = probs[valid], labels[valid]
+
         preds = probs.argmax(axis=1)
         L = len(labels)
 
@@ -186,48 +235,22 @@ class _ModelAccumulator:
         for cls in range(3):
             true_mask = labels == cls
             pred_mask = preds == cls
-            n_true = int(true_mask.sum())
-            self.class_counts[cls]["n_true"] += n_true
+            self.class_counts[cls]["n_true"] += int(true_mask.sum())
             self.class_counts[cls]["tp"] += int((true_mask & pred_mask).sum())
             self.class_counts[cls]["fp"] += int((~true_mask & pred_mask).sum())
             self.class_counts[cls]["fn"] += int((true_mask & ~pred_mask).sum())
 
-        # ── PR-AUC accumulators ───────────────────────────────────────
-        # PR-AUC needs both positives and negatives.  We store:
-        #   - ALL splice site positions (rare, ~0.5% of total)
-        #   - A subsample of "neither" positions as negatives
-        # This gives exact PR-AUC for donor/acceptor with minimal memory.
-
-        splice_mask = labels < 2  # donor or acceptor
-        splice_idx = np.where(splice_mask)[0]
-        neither_idx = np.where(labels == 2)[0]
-
-        if rng is None:
-            rng = np.random.default_rng(42)
-
-        # Subsample "neither" positions as negative examples
-        bg_idx = np.array([], dtype=int)
-        if len(neither_idx) > 0 and self.neither_subsample_rate > 0:
-            n_sample = max(1, int(len(neither_idx) * self.neither_subsample_rate))
-            bg_idx = rng.choice(neither_idx, size=n_sample, replace=False)
-
-        # Donor PR-AUC: all splice sites + subsampled background
-        if len(splice_idx) > 0 or len(bg_idx) > 0:
-            eval_idx = np.concatenate([splice_idx, bg_idx])
-            # Donor: binary (is this position a donor?)
-            self._donor_probs.extend(probs[eval_idx, 0].tolist())
-            self._donor_labels.extend((labels[eval_idx] == 0).astype(int).tolist())
-            # Acceptor: binary (is this position an acceptor?)
-            self._acceptor_probs.extend(probs[eval_idx, 1].tolist())
-            self._acceptor_labels.extend((labels[eval_idx] == 1).astype(int).tolist())
-            # Neither: binary (is this position neither?)
-            self._neither_probs.extend(probs[eval_idx, 2].tolist())
-            self._neither_labels.extend((labels[eval_idx] == 2).astype(int).tolist())
+        # ── Score histograms, every position ─────────────────────────
+        for cls in range(3):
+            bins = _score_bins(probs[:, cls])
+            is_cls = labels == cls
+            self._pos[cls] += np.bincount(bins[is_cls], minlength=_N_BINS)
+            self._neg[cls] += np.bincount(bins[~is_cls], minlength=_N_BINS)
 
         # ── Top-k accuracy (per gene) ────────────────────────────────
-        for splice_idx_cls, splice_name, topk_dict in [
-            (0, "donor", self.topk_donor),
-            (1, "acceptor", self.topk_acceptor),
+        for splice_idx_cls, topk_dict in [
+            (0, self.topk_donor),
+            (1, self.topk_acceptor),
         ]:
             true_mask = labels == splice_idx_cls
             n_true = int(true_mask.sum())
@@ -249,24 +272,24 @@ class _ModelAccumulator:
     ) -> dict:
         """Compute final metrics from accumulators.
 
+        ``macro_pr_auc`` is the mean of the donor and acceptor PR-AUCs. The
+        "neither" PR-AUC is reported under ``pr_aucs`` but left out of the
+        macro: it is near 1 for any model and would hide differences between
+        models on the splice classes.
+
         Returns
         -------
         dict
-            Contains accuracy, per-class PR-AUC, precision, recall, F1,
-            FN/FP/TP counts, top-k accuracy, and confusion matrix diagonal.
+            Accuracy, per-class PR-AUC, precision, recall, F1 at argmax, FN/FP/TP
+            counts, and top-k accuracy.
         """
-        from sklearn.metrics import average_precision_score
-
         metrics: dict = {}
 
-        # Accuracy
-        metrics["accuracy"] = (
-            self.n_correct / max(self.n_positions, 1)
-        )
+        metrics["accuracy"] = self.n_correct / max(self.n_positions, 1)
         metrics["top_1_accuracy"] = metrics["accuracy"]
         metrics["n_positions"] = self.n_positions
 
-        # Per-class precision, recall, F1
+        # Per-class precision, recall, F1 at argmax
         for cls, name in enumerate(_CLASS_NAMES):
             cc = self.class_counts[cls]
             tp, fp, fn = cc["tp"], cc["fp"], cc["fn"]
@@ -278,34 +301,20 @@ class _ModelAccumulator:
             metrics[f"{name}_f1"] = f1
 
         # Aggregate splice FN/FP/TP (donor + acceptor)
-        metrics["fn_count"] = (
-            self.class_counts[0]["fn"] + self.class_counts[1]["fn"]
-        )
-        metrics["fp_count"] = (
-            self.class_counts[0]["fp"] + self.class_counts[1]["fp"]
-        )
-        metrics["tp_count"] = (
-            self.class_counts[0]["tp"] + self.class_counts[1]["tp"]
-        )
+        metrics["fn_count"] = self.class_counts[0]["fn"] + self.class_counts[1]["fn"]
+        metrics["fp_count"] = self.class_counts[0]["fp"] + self.class_counts[1]["fp"]
+        metrics["tp_count"] = self.class_counts[0]["tp"] + self.class_counts[1]["tp"]
 
-        # PR-AUC from accumulated splice-site probs
+        # PR-AUC over every position
         pr_aucs = {}
-        for name, probs_list, labels_list in [
-            ("donor", self._donor_probs, self._donor_labels),
-            ("acceptor", self._acceptor_probs, self._acceptor_labels),
-            ("neither", self._neither_probs, self._neither_labels),
-        ]:
-            if len(probs_list) > 0:
-                probs_arr = np.array(probs_list)
-                labels_arr = np.array(labels_list)
-                if labels_arr.sum() > 0 and labels_arr.sum() < len(labels_arr):
-                    pr_aucs[name] = float(
-                        average_precision_score(labels_arr, probs_arr)
-                    )
+        for cls, name in enumerate(_CLASS_NAMES):
+            ap = _average_precision(self._pos[cls], self._neg[cls])
+            if not np.isnan(ap):
+                pr_aucs[name] = ap
         metrics["pr_aucs"] = pr_aucs
-        metrics["macro_pr_auc"] = (
-            float(np.mean(list(pr_aucs.values()))) if pr_aucs else 0.0
-        )
+        splice_aucs = [pr_aucs[c] for c in ("donor", "acceptor") if c in pr_aucs]
+        metrics["macro_pr_auc"] = float(np.mean(splice_aucs)) if splice_aucs else 0.0
+        metrics["pr_auc_method"] = "exact_all_positions"
 
         # Top-k accuracy
         topk: Dict[str, Dict[float, float]] = {}
@@ -328,137 +337,122 @@ class _ModelAccumulator:
 
         return metrics
 
+    def _counts_at(self, cls: int, threshold: float) -> dict:
+        """TP, FP, FN, precision, recall and F1 for ``score >= threshold``."""
+        return self._counts_from_bin(cls, int(_score_bins(np.array([threshold]))[0]), threshold)
+
+    def _counts_from_bin(self, cls: int, b: int, threshold: float) -> dict:
+        """Counts for scores in bin ``b`` or above, reported at ``threshold``."""
+        tp = int(self._pos[cls, b:].sum())
+        fp = int(self._neg[cls, b:].sum())
+        fn = int(self._pos[cls, :b].sum())
+        prec = tp / max(tp + fp, 1)
+        rec = tp / max(tp + fn, 1)
+        f1 = 2 * prec * rec / max(prec + rec, 1e-8)
+        return {
+            "threshold": threshold,
+            "precision": round(prec, 4),
+            "recall": round(rec, 4),
+            "f1": round(f1, 4),
+            "tp": tp, "fp": fp, "fp_observed": fp, "fn": fn,
+        }
+
     def sweep_thresholds(
         self,
         thresholds: Optional[List[float]] = None,
     ) -> Dict[str, List[dict]]:
-        """Sweep classification thresholds for donor and acceptor.
+        """Precision, recall and F1 for donor and acceptor at each threshold.
 
-        For each threshold, compute precision, recall, F1, TP, FP, FN
-        using the accumulated splice-site probabilities.
-
-        **Precision is prevalence-corrected.** The accumulators keep every
-        splice site but only ``neither_subsample_rate`` of the "neither"
-        positions, so a raw count of false positives over the retained rows
-        understates the true count by ``1 / rate`` (a factor of 100 at the
-        default 0.01). Left uncorrected, precision is inflated at every
-        threshold, and it is inflated *most* where the model fires most, which
-        drags the F1-optimal threshold far below its true value: an M2-S sweep
-        that reads optimal at 0.65 uncorrected is optimal at 0.99 once the
-        negatives are weighted back. That number is an operating point people
-        act on, so it has to be right.
-
-        The two negative populations are weighted separately. For the donor
-        sweep, acceptor positions are retained in full and count exactly, while
-        "neither" positions are subsampled and count ``1 / rate`` each. ``TP``,
-        ``FN`` and recall are unaffected: all positives are always retained.
-
-        Each row carries ``fp_observed`` (the uncorrected count) alongside the
-        corrected ``fp`` so the correction stays auditable.
-
-        Parameters
-        ----------
-        thresholds : list of float, optional
-            Probability thresholds to test.  Default: 0.01 to 0.99 in steps.
+        Counts cover every position, so no prevalence correction is needed.
+        ``fp_observed`` equals ``fp`` and is kept for readers of the older
+        format, in which it held the uncorrected count.
 
         Returns
         -------
         dict
-            Keys: ``"donor"``, ``"acceptor"``.  Each value is a list of dicts
-            with keys: ``threshold``, ``precision``, ``recall``, ``f1``,
-            ``tp``, ``fp``, ``fp_observed``, ``fn``.
+            Keys ``"donor"``, ``"acceptor"``; each a list of dicts with
+            ``threshold``, ``precision``, ``recall``, ``f1``, ``tp``, ``fp``,
+            ``fp_observed``, ``fn``.
         """
-        if thresholds is None:
-            thresholds = [
-                0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3,
-                0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7,
-                0.75, 0.8, 0.85, 0.9, 0.95, 0.99,
-            ]
+        thresholds = thresholds or _DEFAULT_THRESHOLDS
+        return {
+            name: [self._counts_at(cls, t) for t in thresholds]
+            for cls, name in ((0, "donor"), (1, "acceptor"))
+        }
 
-        # Weight each retained "neither" row by how many it stands for.
-        rate = self.neither_subsample_rate
-        neither_weight = (1.0 / rate) if rate > 0 else 1.0
-        is_neither = np.array(self._neither_labels, dtype=bool)
+    def f1_optimal(self) -> Optional[dict]:
+        """The single threshold maximizing the mean of donor and acceptor F1.
 
-        results = {}
-        for name, probs_list, labels_list in [
-            ("donor", self._donor_probs, self._donor_labels),
-            ("acceptor", self._acceptor_probs, self._acceptor_labels),
-        ]:
-            if not probs_list:
-                results[name] = []
-                continue
+        Searched over every histogram bin, not a grid, so the optimum cannot sit
+        at a grid edge. Returns ``None`` when a splice class has no positives.
+        """
+        f1s = []
+        for cls in (0, 1):
+            n_pos = self._pos[cls].sum()
+            if n_pos == 0:
+                return None
+            # tp[b], fp[b]: counts with score in bin b or above.
+            tp = np.cumsum(self._pos[cls][::-1])[::-1].astype(np.float64)
+            fp = np.cumsum(self._neg[cls][::-1])[::-1].astype(np.float64)
+            prec = np.divide(tp, tp + fp, out=np.zeros_like(tp), where=(tp + fp) > 0)
+            rec = tp / n_pos
+            f1s.append(np.divide(2 * prec * rec, prec + rec,
+                                 out=np.zeros_like(tp), where=(prec + rec) > 0))
+        macro = (f1s[0] + f1s[1]) / 2
+        b = int(np.argmax(macro))
+        threshold = _bin_lower_edge_prob(b)
+        return {
+            "threshold": threshold,
+            "macro_f1": round(float(macro[b]), 4),
+            "per_class": {
+                name: self._counts_from_bin(cls, b, threshold)
+                for cls, name in ((0, "donor"), (1, "acceptor"))
+            },
+            "at_grid_edge": False,
+        }
 
-            probs_arr = np.array(probs_list)
-            labels_arr = np.array(labels_list, dtype=bool)
-
-            # Negatives for this class, split by their sampling rate.
-            neg = ~labels_arr
-            neg_subsampled = neg & is_neither      # stands for 1/rate positions
-            neg_exact = neg & ~is_neither          # the other splice class, fully retained
-
-            sweep = []
-            for t in thresholds:
-                preds = probs_arr >= t
-                tp = int((preds & labels_arr).sum())
-                fn = int((~preds & labels_arr).sum())
-                fp_observed = int((preds & neg).sum())
-                fp = (
-                    float((preds & neg_exact).sum())
-                    + float((preds & neg_subsampled).sum()) * neither_weight
-                )
-                prec = tp / max(tp + fp, 1.0)
-                rec = tp / max(tp + fn, 1)
-                f1 = 2 * prec * rec / max(prec + rec, 1e-8)
-                sweep.append({
-                    "threshold": t,
-                    "precision": round(prec, 4),
-                    "recall": round(rec, 4),
-                    "f1": round(f1, 4),
-                    "tp": tp, "fp": int(round(fp)), "fp_observed": fp_observed, "fn": fn,
-                })
-            results[name] = sweep
-
-        return results
+    def recall_at(self, threshold: float) -> dict:
+        """Donor, acceptor and pooled recall for ``score >= threshold``."""
+        out = {}
+        tp_all = fn_all = 0
+        for cls, name in ((0, "donor"), (1, "acceptor")):
+            c = self._counts_at(cls, threshold)
+            out[name] = c["recall"]
+            tp_all += c["tp"]
+            fn_all += c["fn"]
+        out["overall"] = round(tp_all / max(tp_all + fn_all, 1), 4)
+        out["n_sites"] = tp_all + fn_all
+        return out
 
     def memory_usage_bytes(self) -> int:
         """Estimate current memory usage of accumulators."""
-        n_floats = (
-            len(self._donor_probs) + len(self._donor_labels)
-            + len(self._acceptor_probs) + len(self._acceptor_labels)
-            + len(self._neither_probs) + len(self._neither_labels)
-        )
-        topk_floats = sum(
-            len(v) for v in self.topk_donor.values()
-        ) + sum(
+        topk_floats = sum(len(v) for v in self.topk_donor.values()) + sum(
             len(v) for v in self.topk_acceptor.values()
         )
-        return (n_floats + topk_floats) * 8  # 8 bytes per Python float
+        return self._pos.nbytes + self._neg.nbytes + topk_floats * 8
 
 
 class StreamingEvaluator:
     """Memory-bounded evaluator comparing meta model vs base model.
 
     Processes one gene at a time.  Call :meth:`update` per gene, then
-    :meth:`compute` to get final metrics for both models.
+    :meth:`compute` to get final metrics for both models. Every position
+    passed to :meth:`update` is counted; to evaluate a subset (for example
+    alternative sites plus background), pass only those positions.
 
     Parameters
     ----------
-    neither_subsample_rate : float
-        Fraction of "neither" positions to keep for PR-AUC (default 0.01).
     k_multipliers : list
         Top-k multipliers for SpliceAI paper metric.
     """
 
     def __init__(
         self,
-        neither_subsample_rate: float = 0.01,
         k_multipliers: Optional[List[float]] = None,
     ) -> None:
         self.k_multipliers = k_multipliers or [0.5, 1.0, 2.0, 4.0]
-        self._meta = _ModelAccumulator(neither_subsample_rate)
-        self._base = _ModelAccumulator(neither_subsample_rate)
-        self._rng = np.random.default_rng(42)
+        self._meta = _ModelAccumulator()
+        self._base = _ModelAccumulator()
         self.n_genes = 0
         self.n_skipped = 0
 
@@ -482,12 +476,8 @@ class StreamingEvaluator:
         gene_id : str
             Gene identifier.
         """
-        self._meta.update(
-            meta_probs, labels, gene_id, self.k_multipliers, self._rng,
-        )
-        self._base.update(
-            base_probs, labels, gene_id, self.k_multipliers, self._rng,
-        )
+        self._meta.update(meta_probs, labels, gene_id, self.k_multipliers)
+        self._base.update(base_probs, labels, gene_id, self.k_multipliers)
         self.n_genes += 1
 
     def compute(self) -> dict:
@@ -524,21 +514,33 @@ class StreamingEvaluator:
         self,
         thresholds: Optional[List[float]] = None,
     ) -> dict:
-        """Sweep thresholds for both models.
+        """Sweep thresholds for both models, plus each model's exact F1 optimum.
 
-        Returns dict with ``meta`` and ``base`` keys, each containing
-        per-class threshold sweep results from :meth:`_ModelAccumulator.sweep_thresholds`.
-
-        Also returns ``prevalence_corrected: True`` and the
-        ``neither_subsample_rate`` the correction used. Sweeps written before
-        that correction existed carry neither key, which is how consumers tell
-        a corrected sweep from a legacy one.
+        Counts cover every position. ``exact: True`` marks this format;
+        ``prevalence_corrected: True`` and ``neither_subsample_rate: 1.0`` tell
+        readers of the older format that no correction may be applied.
         """
         return {
+            "exact": True,
             "prevalence_corrected": True,
-            "neither_subsample_rate": self._meta.neither_subsample_rate,
+            "neither_subsample_rate": 1.0,
             "meta": self._meta.sweep_thresholds(thresholds),
             "base": self._base.sweep_thresholds(thresholds),
+            "f1_optimal": {
+                "meta": self._meta.f1_optimal(),
+                "base": self._base.f1_optimal(),
+            },
+        }
+
+    def f1_optimal(self) -> dict:
+        """Each model's F1-optimal threshold (see :meth:`_ModelAccumulator.f1_optimal`)."""
+        return {"meta": self._meta.f1_optimal(), "base": self._base.f1_optimal()}
+
+    def recall_at(self, meta_threshold: float, base_threshold: float) -> dict:
+        """Recall of each model at its own threshold."""
+        return {
+            "meta": {"threshold": meta_threshold, **self._meta.recall_at(meta_threshold)},
+            "base": {"threshold": base_threshold, **self._base.recall_at(base_threshold)},
         }
 
     def memory_usage_mb(self) -> float:
@@ -848,16 +850,25 @@ def print_threshold_analysis(sweep: dict) -> None:
                 marker = " ← best F1"
             elif best_prec_at_95rec and s["threshold"] == best_prec_at_95rec["threshold"]:
                 marker = " ← best prec@95%rec"
-            print(f"  {s['threshold']:<12.2f} {s['precision']:>10.4f} {s['recall']:>10.4f} "
+            print(f"  {s['threshold']:<12g} {s['precision']:>10.4f} {s['recall']:>10.4f} "
                   f"{s['f1']:>10.4f} {s['tp']:>8,} {s['fp']:>8,} {s['fn']:>8,}{marker}")
 
         print(f"\n  Optimal points:")
-        print(f"    Best F1:         t={best_f1['threshold']:.2f} → "
+        print(f"    Best F1:         t={best_f1['threshold']:g} → "
               f"P={best_f1['precision']:.4f} R={best_f1['recall']:.4f} F1={best_f1['f1']:.4f}")
         if best_prec_at_95rec:
-            print(f"    Best P@95%R:     t={best_prec_at_95rec['threshold']:.2f} → "
+            print(f"    Best P@95%R:     t={best_prec_at_95rec['threshold']:g} → "
                   f"P={best_prec_at_95rec['precision']:.4f} R={best_prec_at_95rec['recall']:.4f} "
                   f"F1={best_prec_at_95rec['f1']:.4f}")
+
+        exact = (sweep.get("f1_optimal") or {})
+        for who in ("meta", "base"):
+            opt = exact.get(who)
+            if opt:
+                c = opt["per_class"][splice_type]
+                print(f"    Exact F1 optimum ({who}, shared by donor and acceptor): "
+                      f"t={opt['threshold']:.4f} → P={c['precision']:.4f} "
+                      f"R={c['recall']:.4f} F1={c['f1']:.4f}")
 
         # Compare with base model at default threshold
         if base_sweep:

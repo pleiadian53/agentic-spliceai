@@ -18,8 +18,10 @@ while the corrected one peaks at 0.99, and the uncorrected base curve peaks at
 0.01. Those are operating points somebody would act on, so they have to be
 right.
 
-Sweeps written after the fix carry ``prevalence_corrected: True`` and are used
-as-is. Older sweeps are corrected at read time; that path is approximate,
+Sweeps written since December 2026 count every position (``exact: True``) and
+carry each model's F1 optimum searched over all scores, which is used directly.
+Sweeps written after the August fix carry ``prevalence_corrected: True`` and are
+used as-is. Older sweeps are corrected at read time; that path is approximate,
 because a stored row records only a total false-positive count and cannot say
 which of those came from the fully-retained other splice class. In practice
 "neither" positions outnumber splice sites by three orders of magnitude, so the
@@ -148,7 +150,7 @@ def operating_points(eval_json: dict[str, Any]) -> dict[str, Any] | None:
             else _corrected_rows(per_class_raw.get(c) or [], weight)
             for c in _CLASSES
         }
-        opt = _macro_optimum(per_class)
+        opt = (sweep.get("f1_optimal") or {}).get(who) or _macro_optimum(per_class)
         if opt is None:
             continue
         models[who] = opt
@@ -166,7 +168,10 @@ def operating_points(eval_json: dict[str, Any]) -> dict[str, Any] | None:
         return None
     return {
         "models": models,
-        "correction": "at_write_time" if already_corrected else "at_read_time",
+        "correction": (
+            "none_needed" if sweep.get("exact")
+            else "at_write_time" if already_corrected else "at_read_time"
+        ),
         "approximate": not already_corrected,
         "neither_subsample_rate": rate,
         "validation": validation,

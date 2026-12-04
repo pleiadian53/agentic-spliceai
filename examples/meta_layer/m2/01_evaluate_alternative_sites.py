@@ -8,8 +8,16 @@ use it; running an M1-S checkpoint here is a valid canonical-vs-alt baseline,
 not the primary use.
 
 Reports two sets of metrics:
-  1. **Overall**: all sites in the evaluation annotation
-  2. **Alternative-only**: sites in (eval_annotation \\ MANE) — the M2a metric
+  1. **Overall**: all sites in the evaluation annotation, against every
+     background position
+  2. **Alternative sites**: sites in (eval_annotation \\ MANE) against every
+     background position — the M2a metric. Sites shared with MANE are left out
+     of this set (neither positive nor negative), so it asks whether a model
+     finds alternative sites in the genome, not only how it labels them.
+
+Each model's recall on alternative sites is also reported at its own
+F1-optimal threshold from the overall evaluation, the operating point a user
+would pick.
 
 For M2b with GENCODE, also reports tiered breakdown:
   - Tier 1: GENCODE ∩ Ensembl, not MANE (well-supported alternatives)
@@ -151,7 +159,9 @@ def collect_alt_site_outcomes(
     """Per alternative site (eval_annotation \\ MANE), record whether each model
     detected it (argmax over the 3 classes matches the site's class).
 
-    Returns dicts with (chrom, position, splice_type, meta_detected, base_detected).
+    Returns dicts with (chrom, position, splice_type, meta_detected, base_detected,
+    meta_score, base_score); the scores are each model's probability for the
+    site's own class, so recall at any threshold can be recomputed offline.
     Coordinates match ``build_alternative_site_mask`` (bare chrom, absolute position),
     which is what the tissue-stratified eval (16) joins on.
     """
@@ -180,6 +190,8 @@ def collect_alt_site_outcomes(
             "splice_type": splice_type,
             "meta_detected": bool(int(np.argmax(meta_probs[pos])) == cls),
             "base_detected": bool(int(np.argmax(base_probs[pos])) == cls),
+            "meta_score": float(meta_probs[pos, cls]),
+            "base_score": float(base_probs[pos, cls]),
         })
     return out
 
@@ -457,8 +469,8 @@ def main():
     )
 
     min_length = 1  # infer_full_gene() handles padding for short genes
-    overall_eval = StreamingEvaluator()  # all sites
-    alt_eval = StreamingEvaluator()      # alternative sites only
+    overall_eval = StreamingEvaluator()  # all sites vs background
+    alt_eval = StreamingEvaluator()      # alternative sites vs background
     site_outcomes = [] if args.dump_site_outcomes else None
 
     n_skipped = 0
@@ -497,14 +509,16 @@ def main():
         n_alt_sites_total += n_alt
         n_shared_sites_total += n_splice - n_alt
 
-        # Update alt evaluator with only alternative positions
-        if n_alt > 0:
-            alt_eval.update(
-                meta_probs[alt_mask],
-                base_probs[alt_mask],
-                labels[alt_mask],
-                gene_id,
-            )
+        # Alternative sites against every background position; sites shared
+        # with MANE are excluded (they are neither the target nor background).
+        # Every gene contributes its background, with or without alternative sites.
+        alt_keep = alt_mask | (labels == 2)
+        alt_eval.update(
+            meta_probs[alt_keep],
+            base_probs[alt_keep],
+            labels[alt_keep],
+            gene_id,
+        )
 
         if site_outcomes is not None:
             site_outcomes.extend(collect_alt_site_outcomes(
@@ -544,13 +558,27 @@ def main():
     print_comparison_report(overall_results)
 
     # ── Alternative site metrics ─────────────────────────────────────
-    if alt_eval.n_genes > 0:
+    if n_alt_sites_total > 0:
         print(f"\n{'='*70}")
         print(f"Alternative Site Metrics ({ann_src} \\ MANE)")
         print(f"{'='*70}")
 
         alt_results = alt_eval.compute()
         print_comparison_report(alt_results)
+
+        # Recall on alternative sites at each model's own F1-optimal threshold
+        # from the overall evaluation.
+        opt = overall_eval.f1_optimal()
+        if opt["meta"] and opt["base"]:
+            alt_results["recall_at_f1_optimal"] = alt_eval.recall_at(
+                meta_threshold=opt["meta"]["threshold"],
+                base_threshold=opt["base"]["threshold"],
+            )
+            for who in ("base", "meta"):
+                r = alt_results["recall_at_f1_optimal"][who]
+                print(f"  {who:<4} alt-site recall at its F1-optimal threshold "
+                      f"{r['threshold']:.4f}: {r['overall']:.4f} "
+                      f"(donor {r['donor']:.4f}, acceptor {r['acceptor']:.4f})")
     else:
         print(f"\n  No alternative sites found in evaluated genes.")
         alt_results = None
@@ -570,6 +598,7 @@ def main():
         "n_alternative_sites": n_alt_sites_total,
         "test_chromosomes": test_chroms,
         "overall": overall_results,
+        "threshold_sweep": overall_eval.sweep_thresholds(),
     }
     if alt_results:
         results["alternative_sites"] = alt_results
