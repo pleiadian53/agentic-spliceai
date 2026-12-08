@@ -8,17 +8,18 @@
 # are unchanged, so only inference and scoring are repeated.
 #
 # Stages (each writes under $OUT; nothing in the model directories is touched):
-#   0. smoke      M1-S on 20 genes; checks the exact-metric fields are written
-#   1. m1s        M1-S on the MANE held-out test set, with threshold sweep
-#   2. m2s_alt    M2-S on the Ensembl held-out test set: overall, alternative
+#   smoke         M2-S on 20 genes; checks the exact-metric fields are written
+#   m2s_alt       M2-S on the Ensembl held-out test set: overall, alternative
 #                 sites against background, recall at each model's F1 optimum,
 #                 per-site scores
-#   3. m2s_ablation  channel zeroing on M2-S (ABLATION=core: full model, all
+#   m2s_ablation  channel zeroing on M2-S (ABLATION=core: full model, all
 #                 channels, junction; ABLATION=all adds the four other groups)
+#   m1s           M1-S on the MANE held-out test set, with threshold sweep. The
+#                 August test cache was not kept, so it is rebuilt under $OUT
+#                 if missing (about 1.5 h; needs the bigWig cache)
 #
-# Approximate A40 times with existing caches: smoke 5 min (paralog check
-# included), m1s 35 min, m2s_alt 55 min, each ablation run 55 min. Default
-# (core) total about 4.5 h.
+# Approximate A40 times: smoke 10 min (paralog check included), m2s_alt 55 min,
+# each ablation run 55 min, m1s 2 h with the rebuild. Default total about 6 h.
 #
 # Usage (on the pod, after ops/provision_cluster.py):
 #   cd ~/sky_workdir
@@ -36,13 +37,13 @@ cd "$(dirname "$0")/../../.."   # repo root
 source examples/meta_layer/shared/ops_bootstrap_pod.sh
 
 PYTHON="${PYTHON:-python}"
-STAGES="${STAGES:-smoke m1s m2s_alt m2s_ablation}"
+STAGES="${STAGES:-smoke m2s_alt m2s_ablation m1s}"
 ABLATION="${ABLATION:-core}"
 OUT="${OUT:-output/meta_layer/reeval_exact_prauc_2026-12}"
 
 M1S=output/meta_layer/m1s_v4_cleanannot
 M2S=output/meta_layer/m2s_v4_cleanannot
-M1S_CACHE="$M1S/gene_cache/test"                      # 02's default for M1-S
+M1S_CACHE="${M1S_CACHE:-$OUT/cache_m1s_mane/test}"    # rebuilt if missing
 ENS_CACHE_PARENT=output/meta_layer/gene_cache_ensembl_cleanannot
 ENS_CACHE="$ENS_CACHE_PARENT/test"
 ENS_BASE_SCORES=data/ensembl/GRCh38/openspliceai_eval/precomputed
@@ -65,11 +66,6 @@ for f in "$M1S/best.pt" "$M1S/config.pt" "$M2S/best.pt" "$M2S/config.pt"; do
 done
 _log "M1-S cache: $M1S_CACHE ($(_count "$M1S_CACHE") genes)"
 _log "Ensembl cache: $ENS_CACHE ($(_count "$ENS_CACHE") genes)"
-if [ "$(_count "$M1S_CACHE")" -lt 5000 ]; then
-    _log "FATAL M1-S test cache missing or partial (expected 5,459 genes)."
-    _log "      Rebuilding it takes hours; run 02 with --build-cache --bigwig-cache first."
-    exit 1
-fi
 if [ "$(_count "$ENS_CACHE")" -lt 14000 ]; then
     _log "FATAL Ensembl test cache missing or partial (expected 14,724 genes)."
     _log "      Build it with m2/ops_eval_tissue_pod.sh (~3.7 h) first."
@@ -108,14 +104,23 @@ for stage in $STAGES; do
     case "$stage" in
     smoke)
         $PYTHON -u examples/meta_layer/shared/02_evaluate_sequence_model.py \
-            --checkpoint "$M1S/best.pt" --cache-dir "$M1S_CACHE" \
+            --checkpoint "$M2S/best.pt" --cache-dir "$ENS_CACHE" \
+            --annotation-source ensembl \
             --max-genes 20 --sweep-thresholds --device cuda \
             --output-dir "$OUT/smoke"
         _check_exact "$OUT/smoke/eval_results.json"
         ;;
     m1s)
+        build=()
+        if [ "$(_count "$M1S_CACHE")" -lt 5000 ]; then
+            _log "  M1-S test cache missing or partial; rebuilding into $M1S_CACHE"
+            [ -f "$BIGWIG_CACHE/hg38.phyloP100way.bw" ] \
+                || { _log "FATAL bigWig cache not found at $BIGWIG_CACHE"; exit 1; }
+            mkdir -p "$M1S_CACHE"
+            build=(--build-cache --bigwig-cache "$BIGWIG_CACHE")
+        fi
         $PYTHON -u examples/meta_layer/shared/02_evaluate_sequence_model.py \
-            --checkpoint "$M1S/best.pt" --cache-dir "$M1S_CACHE" \
+            --checkpoint "$M1S/best.pt" --cache-dir "$M1S_CACHE" "${build[@]}" \
             --sweep-thresholds --device cuda \
             --output-dir "$OUT/m1s"
         _check_exact "$OUT/m1s/eval_results.json" "$M1S_POSITIONS"
