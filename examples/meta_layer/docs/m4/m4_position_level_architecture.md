@@ -104,6 +104,54 @@ Two consequences for the build. First, intron retention needs a boundary-spannin
 `regtools junctions extract` does not produce. Second, mutually exclusive exons are the clearest
 single argument for a junction-level output.
 
+### 1.6 Anchors, and why the model needs two heads
+
+The conditional usage is a function of two arguments, and the dependence on the second one is not
+small. Still in the cassette exon of §1.1:
+
+| Anchor | Reads at that partner | From D1 | u(D1 \| anchor) |
+|---|---:|---:|---:|
+| A2 | 140 | 140 | **1.00** |
+| A3 | 200 | 60 | **0.30** |
+
+Same nucleotide, same sample. A2 and D2 looked unambiguous only because each has exactly one partner
+in this locus, which is the common case and not a guarantee.
+
+**The compatibility rule produces an anchor-free per-position number.** Rather than picking a partner,
+pool over all of them:
+
+```
+heads(s) = every read that splices at s, over all partners
+tails(s) = every read incompatible with s, over all partners
+û(s)     = heads / (heads + tails)
+```
+
+For D1: heads = J1 + J3 = 200, tails = 0, so û(D1) = 1.00. The anchor dependence is not averaged away,
+it is dissolved: *incompatible* is a property of the junction and the site alone, with no partner to
+choose. That is why this is well posed where the read-weighted average over partners (0.59) is not.
+
+So the two outputs are each unambiguous for a different reason:
+
+| Head | Output | Anchor |
+|---|---|---|
+| **Site**, O(L) | û(s) | None needed — dissolved by the compatibility rule |
+| **Junction**, sparse | u(a \| d), u(d \| a) | Explicit, because the output is indexed by the pair |
+
+**Margins do not determine the matrix**, which is why neither head alone is enough. One intron with two
+donors and two acceptors, 200 reads in each condition:
+
+```
+control                 knockdown
+      A1   A2                 A1   A2
+D1    50   50           D1   100    0
+D2    50   50           D2     0  100
+```
+
+Every row sum and every column sum is unchanged, so every site marginal is 0.50 before and after and
+**the per-position usage track is identical**. Yet an uncoupled locus became perfectly coupled, which
+is the mutually-exclusive-exon behaviour of §1.5. Only the matrix sees it. This is the formal version
+of "never both is not expressible per position".
+
 ---
 
 ## 2. Backbone: start from M2-S
@@ -276,8 +324,21 @@ should be measured by scoring annotated-but-unobserved pairs at evaluation time.
 
 ### 4.2 Loss: the beta-binomial generalised
 
+**The knockdown shift goes into the score, before the softmax:**
+
+```
+π^KD(a | d) = softmax_a [ s(d, a) + δ(d, a) ]
+```
+
+With two candidate acceptors, adding δ to one logit *is* adding δ to the log-odds, so this is the same
+object as §3.3 with more categories. Two properties make it the primary form. **Conservation is
+automatic**: the softmax renormalises, so a cryptic acceptor gaining strength necessarily takes usage
+from its competitors, rather than that being hoped for in the loss. And **pure pairing changes have
+somewhere to live**: in the 2×2 of §1.6, δ is large and positive on the diagonal and large and
+negative off it, while the site-level δ is zero everywhere.
+
 For each donor `d`, the natural likelihood over its row is a multinomial with
-`π_{da} = softmax_a s(d, a)`. Letting the row probability vector vary, to absorb the same
+`π_{da} = softmax_a [s(d, a) + δ(d, a)]`. Letting the row probability vector vary, to absorb the same
 overdispersion the beta-binomial handles, gives the **Dirichlet-multinomial**:
 
 ```
@@ -294,11 +355,15 @@ mutually consistent before the loss.
 
 ### 4.3 What this buys, and what it does not
 
-Buys: "never both" in mutually exclusive exons becomes expressible; the site marginal is *derived*
+Buys: "never both" in mutually exclusive exons becomes expressible, which §1.6 shows is not a matter
+of taste — the margins are invariant under a complete change of pairing; the site marginal is *derived*
 from the model's own row and column distributions plus the compatibility rule rather than defined by
 hand; the matched-pair signature of a cassette exon becomes a constraint a per-position head could
 violate silently. The genome scanner is unaffected — finding *where* splicing changes needs only the
-per-position heads and no candidate list.
+per-position heads and no candidate list. The two heads share a trunk and one forward pass: the site
+head runs at every nucleotide, the junction head only at candidate pairs gated by it, and a
+**consistency term** requires the marginal implied by the junction head to match the site head's û, so
+the site head is a fast approximation of the junction head rather than a second opinion.
 
 Does not buy: transcripts. Two junctions supported by different short reads need not sit on the same
 molecule, so isoforms with usage proportions remain a separate problem needing non-overlap
