@@ -19,6 +19,8 @@ Design notes and case studies for **M4**, the *conditional / counterfactual* met
 
 - [`m4_position_level_scoping.md`](m4_position_level_scoping.md): scoping a position-level M4 that predicts, for any position and any knocked-down protein, the change in that site's usage, so it can find induced (cryptic) sites without a candidate list. Data checked on ENCODE: 233 HepG2 and 220 K562 knockdowns with GRCh38 alignments.
 
+- [`m4_position_level_architecture.md`](m4_position_level_architecture.md): the follow-up design note. Fixes what the scoping note left open: the label definition (usage is **partner-anchored**, and a junction counts in a site's tails only when it is **transcript-incompatible** with that site), the usage signature of each of the five splicing modes, an M4-P architecture on the M2-S trunk (eCLIP channel + FiLM from `z_R`, heads for δ and log φ, beta-binomial loss with a Jeffreys baseline floor), and a junction-level pair scorer whose Dirichlet-multinomial loss reduces to the beta-binomial in the two-candidate case.
+
 ## Contents
 - [`m4_conditional_design.md`](m4_conditional_design.md): the core design: one conditional M4 (perturbation as input) instead of many per-gene variants; why it generalizes; what actually makes it work (perturbation-paired labels, not architecture); the current `rbp_n_bound` substrate and its limits; and the **TDP-43/ALS first-instance validation** (M2-S detects the UNC13A/STMN2 cryptic sites, but de-repression is not learned, and why).
 
