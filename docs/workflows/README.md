@@ -25,7 +25,7 @@ annotation to label against, so they need separate label curation and an anti-ci
 
 ## Related workflows
 
-- [Splice Prediction Guide](../tutorials/SPLICE_PREDICTION_GUIDE.md) — base-layer prediction
+- [Splice Prediction Guide](../base_layer/SPLICE_PREDICTION_GUIDE.md) — base-layer prediction
 - [Data Preparation CLI](../base_layer/DATA_PREPARATION_CLI.md) — data-processing commands
 - [Agency Patterns](../agency/MEMORY_PATTERNS.md) — agentic workflow patterns
 

@@ -1,14 +1,15 @@
 # Splice Site Prediction Guide
 
-**Agentic-SpliceAI Base Layer Integration**
+How to run base-layer splice-site prediction from the command line and from Python.
 
-This guide explains how to use the splice site prediction capabilities in agentic-spliceai, which integrates the base layer from the meta-spliceai project.
+!!! note "Reviewed 2026-12"
+    This page was written in March 2026. The commands, flags and Python entry points below were checked against the current code and still exist. The setup section was rewritten: the base layer is part of this package, and the predecessor project no longer needs to be installed.
 
 ---
 
 ## Overview
 
-The agentic-spliceai system now includes true splice site prediction capabilities through integration with meta-spliceai's base layer. This provides:
+The base layer provides:
 
 - **Base Model Support**: SpliceAI and OpenSpliceAI models
 - **Flexible Interface**: CLI and Python API
@@ -21,18 +22,13 @@ The agentic-spliceai system now includes true splice site prediction capabilitie
 
 ### Prerequisites
 
-1. **Install meta-spliceai** (required dependency):
-   ```bash
-   # From the meta-spliceai project directory
-   cd /Users/pleiadian53/work/meta-spliceai
-   mamba activate agentic-spliceai
-   pip install -e .
-   ```
+Install the package in its own environment ([setup guide](../SETUP.md)):
 
-2. **Verify installation**:
-   ```bash
-   python -c "import meta_spliceai; print('meta-spliceai installed')"
-   ```
+```bash
+mamba env create -f environment.yml
+mamba activate agentic-spliceai
+pip install -e ".[dev]"
+```
 
 ### CLI Usage
 
@@ -354,7 +350,7 @@ The system requires:
 2. **Gene Annotations** (GTF/GFF3)
 3. **Base Model Weights**
 
-These are automatically managed by meta-spliceai's genomic resources system.
+These are managed by the package's genomic resources system.
 
 ### Directory Structure
 
@@ -413,20 +409,9 @@ The prediction functions return a dictionary with:
 
 ## Troubleshooting
 
-### Issue: ImportError for meta_spliceai
-
-**Error**: `ImportError: meta-spliceai is required for splice prediction`
-
-**Solution**: Install meta-spliceai:
-```bash
-cd /Users/pleiadian53/work/meta-spliceai
-mamba activate agentic-spliceai
-pip install -e .
-```
-
 ### Issue: Out of Memory
 
-**Solution 1**: Reduce batch size (via meta-spliceai config)
+**Solution 1**: Reduce batch size
 **Solution 2**: Process fewer genes/chromosomes at once
 **Solution 3**: Disable nucleotide score collection (default)
 
@@ -469,22 +454,12 @@ high_conf = results["positions"].filter(pl.col("donor_score") > 0.9)
 
 ---
 
-## Next Steps
+## Next steps
 
-1. **Explore Examples**: Try the examples in this guide
-2. **Read Meta-SpliceAI Docs**: See `/Users/pleiadian53/work/meta-spliceai/docs/base_models/BASE_LAYER_INTEGRATION_GUIDE.md`
-3. **Customize**: Extend with custom models or analysis workflows
-4. **Integrate**: Combine with Nexus Research Agent for literature-guided analysis
-
----
-
-## Additional Resources
-
-- **Meta-SpliceAI Project**: `/Users/pleiadian53/work/meta-spliceai`
-- **Base Layer Guide**: `meta-spliceai/docs/base_models/BASE_LAYER_INTEGRATION_GUIDE.md`
-- **Agentic-SpliceAI README**: `README.md`
-- **Nexus Documentation**: `src/nexus/README.md`
+1. Try the examples in this guide, then the numbered scripts under [`examples/base_layer/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/base_layer).
+2. Read how positions and coordinates are handled: [Position & Coordinate Systems](POSITION_COORDINATE_SYSTEMS.md).
+3. Combine predictions with the Nexus research agent for literature-guided analysis.
 
 ---
 
-**Questions?** Open an issue or consult the meta-spliceai documentation.
+**Questions?** Open an issue on the repository.

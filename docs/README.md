@@ -138,14 +138,13 @@ M4 covers splicing changes induced by a perturbation. Work started with sequence
 | [Nexus research agent](https://github.com/pleiadian53/agentic-spliceai/blob/main/src/nexus/agents/research/README.md) | Literature research and report writing (`nexus` command) |
 | [Agentic examples](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/agentic_layer/quick_start.py) | LLM-driven analysis of splice-site tables |
 | [agency/README.md](agency/README.md) | Design vision; the agent classes and commands it shows are not implemented |
-| [agency/AGENTIC_MEMORY_TUTORIAL.md](agency/AGENTIC_MEMORY_TUTORIAL.md), [agency/MEMORY_PATTERNS.md](agency/MEMORY_PATTERNS.md) | Design notes on agent memory |
+| [agency/AGENTIC_MEMORY_DESIGN_NOTES.md](agency/AGENTIC_MEMORY_DESIGN_NOTES.md), [agency/MEMORY_PATTERNS.md](agency/MEMORY_PATTERNS.md) | Design notes on agent memory |
 
-### Tutorials & Workflows
+### Guides & Workflows
 
 | Document | Description |
 | --- | --- |
-| [tutorials/README.md](tutorials/README.md) | Tutorials overview |
-| [tutorials/SPLICE_PREDICTION_GUIDE.md](tutorials/SPLICE_PREDICTION_GUIDE.md) | Splice site prediction guide |
+| [base_layer/SPLICE_PREDICTION_GUIDE.md](base_layer/SPLICE_PREDICTION_GUIDE.md) | Splice site prediction guide |
 | [workflows/README.md](workflows/README.md) | Analysis workflows |
 | [Meta-Layer MLOps Workflow](workflows/meta_layer/README.md) | End-to-end M1-S/M2-S golden path (data → train → eval → report) |
 
@@ -205,7 +204,7 @@ M4 covers splicing changes induced by a perturbation. Work started with sequence
 | Learn ML engineering | [I/O bottlenecks and the DataLoader](ml_engineering/data_pipeline/io_bottlenecks_dataloader.md) |
 | Check the agentic layer's status | [applications/agentic_validation/README.md](applications/agentic_validation/README.md) |
 | Use the Lab UI | [bio_lab/README.md](bio_lab/README.md) |
-| Follow a tutorial | [tutorials/SPLICE_PREDICTION_GUIDE.md](tutorials/SPLICE_PREDICTION_GUIDE.md) |
+| Run a first prediction | [base_layer/SPLICE_PREDICTION_GUIDE.md](base_layer/SPLICE_PREDICTION_GUIDE.md) |
 | Read splice biology | [biology/README.md](biology/README.md) |
 | Use the API | [api/ENDPOINTS.md](api/ENDPOINTS.md) |
 | Explore multimodal features | [multimodal_feature_engineering/feature_catalog.md](multimodal_feature_engineering/feature_catalog.md) |

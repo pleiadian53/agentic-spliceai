@@ -33,14 +33,13 @@ dev/
 **Structure**:
 ```
 docs/
-├── tutorials/         # Step-by-step guides
 ├── guides/            # How-to guides
 ├── architecture/      # System architecture docs
 └── api/               # API documentation
 ```
 
 **Examples**:
-- `docs/tutorials/getting_started.md` - User onboarding
+- `docs/QUICKSTART.md` - User onboarding
 - `docs/guides/splice_site_analysis.md` - Feature guide
 - `docs/architecture/multi_agent_system.md` - System design
 

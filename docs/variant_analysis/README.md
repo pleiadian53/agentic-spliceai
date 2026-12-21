@@ -16,7 +16,7 @@ Documentation on variant impact analysis for splice site prediction.
 
 ## Related Resources
 
-- [Splice Prediction Guide](../tutorials/SPLICE_PREDICTION_GUIDE.md) - Base layer prediction methods
+- [Splice Prediction Guide](../base_layer/SPLICE_PREDICTION_GUIDE.md) - Base layer prediction methods
 - [Position Coordinate Systems](../base_layer/POSITION_COORDINATE_SYSTEMS.md) - Absolute vs relative coordinates
 - [Meta-Layer Methods](../meta_layer/methods/) - Multimodal evidence fusion
 - [Isoform Discovery](../isoform_discovery/README.md) - Novel isoform discovery

@@ -144,6 +144,7 @@ nav:
       - Meta Layer Architecture: system_design/meta_layer_architecture.md
       - Agentic Layer Architecture: system_design/agentic_layer_architecture.md
   - Base Layer:
+      - Splice Prediction Guide: base_layer/SPLICE_PREDICTION_GUIDE.md
       - Data Preparation CLI: base_layer/DATA_PREPARATION_CLI.md
       - Processing Architecture: base_layer/PROCESSING_ARCHITECTURE.md
       - Position & Coordinate Systems: base_layer/POSITION_COORDINATE_SYSTEMS.md
@@ -204,11 +205,8 @@ nav:
           - Negative Strand & Variant Effects: variant_analysis/negative_strand_and_variant_effects.md
   - Agency:
       - Overview: agency/README.md
-      - Memory Tutorial: agency/AGENTIC_MEMORY_TUTORIAL.md
+      - Memory Design Notes: agency/AGENTIC_MEMORY_DESIGN_NOTES.md
       - Memory Patterns: agency/MEMORY_PATTERNS.md
-  - Tutorials:
-      - Overview: tutorials/README.md
-      - Splice Prediction Guide: tutorials/SPLICE_PREDICTION_GUIDE.md
   - Bio Lab UI:
       - Overview: bio_lab/README.md
       - Getting Started: bio_lab/00_getting_started.md

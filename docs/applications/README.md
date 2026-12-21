@@ -104,7 +104,7 @@ Process:
 3. Fill in each section, linking to driving examples, `src/` modules, and
    results
 4. Add a row to the ledger table above
-5. Cross-link from any related tutorials under `docs/tutorials/`
+5. Cross-link from any related guide under the matching topic folder in `docs/`
 
 ---
 

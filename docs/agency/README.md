@@ -9,7 +9,7 @@
 
 | Document | Content |
 |----------|---------|
-| [AGENTIC_MEMORY_TUTORIAL.md](AGENTIC_MEMORY_TUTORIAL.md) | Design notes: persistent memory for agents |
+| [AGENTIC_MEMORY_DESIGN_NOTES.md](AGENTIC_MEMORY_DESIGN_NOTES.md) | Design notes: persistent memory for agents |
 | [MEMORY_PATTERNS.md](MEMORY_PATTERNS.md) | Design notes: memory patterns |
 | [Agentic validation](../applications/agentic_validation/README.md) | Status and graduation criteria |
 
@@ -71,7 +71,7 @@ prior_discoveries = agent.memory.query(
 )
 ```
 
-**Learn more**: See `AGENTIC_MEMORY_TUTORIAL.md`
+**Learn more**: See `AGENTIC_MEMORY_DESIGN_NOTES.md`
 
 ---
 

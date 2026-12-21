@@ -144,7 +144,7 @@ Topic-based documentation for users and contributors. Organized by architectural
 | `docs/multimodal_feature_engineering/` | Feature catalog (106 feature columns, 9 active modalities) |
 | `docs/applications/` | Domain-specific workflows (oncology, VUS, neurology) |
 | `docs/api/` | REST endpoints, data format, configuration |
-| `docs/tutorials/` | Splice prediction guide |
+| `docs/base_layer/SPLICE_PREDICTION_GUIDE.md` | Splice prediction guide |
 | `docs/foundation_models/` | Evo2, SpliceBERT, DeepSpeed training |
 | `docs/biology/` | Splice site biology background |
 

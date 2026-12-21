@@ -92,5 +92,5 @@ rather than copying numbers.
 
 - `Roadmap entry`
 - Related applications: `other app`
-- Tutorials: [`docs/tutorials/<guide>.md`](../../tutorials/)
+- Guides: `docs/<topic>/<guide>.md`
 - Methodology: [`dev/system_design/maturity_lifecycle.md`](https://github.com/pleiadian53/agentic-spliceai/blob/main/dev/system_design/maturity_lifecycle.md)

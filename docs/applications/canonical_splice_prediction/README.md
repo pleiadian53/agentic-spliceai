@@ -161,6 +161,6 @@ taken — but there is no active push to promote.
 
 - [Adaptive Splice Prediction](../adaptive_splice_prediction/README.md) — meta layer built on these predictions
 - [Variant Effect Analysis](../variant_analysis/README.md) — uses base layer for ref/alt delta computation
-- [Splice Prediction Guide](../../tutorials/SPLICE_PREDICTION_GUIDE.md)
+- [Splice Prediction Guide](../../base_layer/SPLICE_PREDICTION_GUIDE.md)
 - [Base Layer Architecture](../../base_layer/)
 - [Roadmap: Phase 1 + Phase 3](../../ROADMAP.md)

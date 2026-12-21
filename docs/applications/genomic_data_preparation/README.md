@@ -143,5 +143,5 @@ multimodal_features via
 - [Canonical Splice Prediction](../canonical_splice_prediction/README.md) — primary consumer
 - [Multimodal Feature Engineering](../multimodal_features/README.md) — consumes annotations and resources
 - [Variant Effect Analysis](../variant_analysis/README.md) — consumes reference FASTA and annotations
-- [Splice Prediction Guide](../../tutorials/SPLICE_PREDICTION_GUIDE.md)
+- [Splice Prediction Guide](../../base_layer/SPLICE_PREDICTION_GUIDE.md)
 - [Roadmap: Phase 2](../../ROADMAP.md)

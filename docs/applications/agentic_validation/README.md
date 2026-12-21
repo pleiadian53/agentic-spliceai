@@ -101,4 +101,4 @@ Supporting infrastructure:
 - [Variant Effect Analysis](../variant_analysis/README.md) — provides variant-level candidates
 - [Use cases: all clinical scenarios](../use_cases.md) — agentic validation feeds every translational scenario
 - [Roadmap: Phase 7](../../ROADMAP.md)
-- [Nexus Research Agent](../../tutorials/SPLICE_PREDICTION_GUIDE.md)
+- [Nexus Research Agent](../../base_layer/SPLICE_PREDICTION_GUIDE.md)
