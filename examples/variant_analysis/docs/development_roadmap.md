@@ -61,7 +61,8 @@ delta scoring through systematic gene-wide vulnerability mapping.
 ### M2-S — DONE (promoted)
 
 `m2s_v4_cleanannot` is the promoted alternative-site model. Held-out alt-site PR-AUC
-**0.911 → 0.990**, recall ~17% → ~90%. (Superseded the v2 numbers previously listed here as
+**0.224 → 0.453** against all background positions, with 25% → 59% of alt sites found at each
+model's best-F1 threshold (exact metric, 2026-12). (Superseded the v2 numbers previously listed here as
 "in progress": Eval-Ensembl-Alt 0.965 / Eval-GENCODE-Alt 0.907.)
 
 ---

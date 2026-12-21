@@ -37,12 +37,14 @@ That the four happen to get harder in that order is a consequence, not the reaso
 
 ## The four questions
 
-| | The question it asks | Status |
-|---|---|---|
-| **M1** | Where are the sites a curated annotation describes? | built, benchmarked |
-| **M2** | Which sites are used in one context and not another? | built, benchmarked |
-| **M3** | What is here that nobody has written down? | built; the best novel-site ranker so far |
-| **M4** | What changes when the regulatory state changes? | active research |
+| | The question it asks | Status | Go deeper |
+|---|---|---|---|
+| **M1** | Where are the sites a curated annotation describes? | built, benchmarked | [notes](examples/meta_layer/docs/m1/README.md) · [code](examples/meta_layer/m1/) · [results](docs/meta_layer/results/m1_canonical.md) |
+| **M2** | Which sites are used in one context and not another? | built, benchmarked | [notes](examples/meta_layer/docs/m2/README.md) · [code](examples/meta_layer/m2/) · [results](docs/meta_layer/results/m2_alternative.md) |
+| **M3** | What is here that nobody has written down? | built; the best novel-site ranker so far | [notes](examples/meta_layer/docs/m3/README.md) · [code](examples/meta_layer/m3/) · [results](docs/meta_layer/results/m3_novel.md) |
+| **M4** | What changes when the regulatory state changes? | active research | [notes](examples/meta_layer/docs/m4/README.md) · [code](examples/meta_layer/m4/) · [labels](examples/data_preparation/m4/README.md) |
+
+The models share one training script and one architecture, described in [model variants](docs/meta_layer/methods/00_model_variants_m1_m4.md) and under [`examples/meta_layer/shared/`](examples/meta_layer/shared/).
 
 Measured results for all four are on the [results pages](docs/meta_layer/results/README.md), which carry the evaluation protocol alongside each number. The short version: the base and meta layers are built and benchmarked, the agentic layer is the current frontier, and isoform discovery is what the rest is for.
 

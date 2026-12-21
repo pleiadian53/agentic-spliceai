@@ -4,7 +4,7 @@
 
 The meta layer fuses about ten heterogeneous data sources on top of a base model's scores. Ablation
 answers the question that justifies that complexity: **which of those sources is doing work, and how
-much?** Without it, a headline like "the meta layer recovers 5.3x more alternative sites" cannot be
+much?** Without it, a headline like "the meta layer finds twice as many alternative sites" cannot be
 attributed. The lift might come from the multimodal evidence, or simply from training on a richer
 annotation.
 

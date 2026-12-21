@@ -4,9 +4,11 @@
 > computed against an Ensembl annotation with a **minus-strand splice-site bug**
 > (terminal-exon mis-assignment → 46.9% of alt sites at wrong coordinates). After the
 > fix + retrain on the corrected annotation, the current held-out alt-site result is:
-> **alt-site PR-AUC base 0.911 → meta 0.990**, recall **~17% → ~90% (5.3×)**, **FN −88%**,
-> at near-equal precision (70,923 alt sites / 14,724 genes, paralog-clean). Report FP/FN
-> at the **F1-optimal** operating point (overall Ensembl test: P 0.97 / R 0.94 / F1 0.956),
+> **alt-site PR-AUC base 0.224 → meta 0.453** against all background positions, with the
+> share of alt sites found at each model's best-F1 threshold rising **25% → 59%** (70,923
+> alt sites / 14,724 genes, paralog-clean; exact metric, rerun 2026-12; the earlier
+> 0.911 → 0.990 scored alt sites without background). Report FP/FN
+> at the **F1-optimal** operating point (overall Ensembl test: P 0.84 / R 0.83 / F1 0.831),
 > **not** at the 0.5 cutoff — splice prediction is extreme class imbalance. The clean
 > labels also raised the *base* model (it was penalized at spurious sites), so the
 > meta-vs-base gap is narrower than the old "0.745→0.967 / 6×" implied, but still strong.

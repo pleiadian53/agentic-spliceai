@@ -14,16 +14,19 @@ Current, promoted models. All splice tasks are severely class-imbalanced, so the
 | Model | Task | Evaluation | Headline (current) | vs base |
 |-------|------|-----------|--------------------|---------|
 | [M1-P](m1_canonical.md#m1-p-position-level-baseline) | Canonical, position-level (XGBoost) | SpliceAI holdout | PR-AUC donor 0.9986 / acceptor 0.9972 | FN −62%, FP −68% |
-| [M1-S](m1_canonical.md#m1-s-sequence-model-current) | Canonical, sequence CNN | SpliceAI holdout (MANE) | macro PR-AUC **0.9998** | 0.9986 → 0.9998 |
-| [M2-S](m2_alternative.md#current-results-v4) | Alternative sites (Ensembl ∖ MANE) | Eval-Ensembl-Alt | alt-site PR-AUC **0.990**, recall ~**90%** | 0.911 → 0.990, FN −88% |
+| [M1-S](m1_canonical.md#m1-s-sequence-model-current) | Canonical, sequence CNN | SpliceAI holdout (MANE), every position | macro PR-AUC **0.991** | 0.982 → 0.991; at best-F1, FP 4,672 → 3,092 and FN 5,556 → 2,787 |
+| [M2-S](m2_alternative.md#current-results-v4) | Alternative sites (Ensembl ∖ MANE) | Eval-Ensembl-Alt, against all background | alt-site PR-AUC **0.453**; **59%** found at best-F1 | 0.224 → 0.453; found 25% → 59%. All Ensembl sites: 0.731 → 0.845 |
 | [M3-S (v1)](m3_novel.md#m3-s-m3-v1-the-novel-site-ranker) | Novel sites (junction-supported) | anti-circular D1 / D2 | D1 P@5 **0.335**, D2 R@20 **0.79** | beats base (0.277 / 0.51) |
 | [M3-anchor](m3_novel.md#m3-anchor-folding-disease-anchors-in-the-disease-cryptic-win) | Novel + disease anchors (budgeted fold) | anti-circular D1 / D2 | D2 R@20 **0.86** (SF3B1), D1 held | D2 0.79 → 0.86 over M3-v1 |
 | [M3-R](m3_novel.md#m3-r-the-candidate-refiner-milestone) | Candidate refiner (rerank) | anti-circular D1 / D2 | **ties base** (honest negative) | within-gene flat |
 | [M4](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/event_level/fewshot_benchmark.md) | Perturbation response (HepG2 RBP knockdown, A3SS/A5SS events) | held-out regulators and genes, control batches kept together | direction acc.: a no-learning bound rule (**0.624**) beats every learned method (best: TabPFN with 256 examples, **0.565**; > 0.75 for core 3′-site factors) | n/a: the base model has no perturbation input |
 
-**The one-line story:** the canonical task (M1) is essentially solved; the alternative-site task (M2) is where multimodal refinement pays off most dramatically; and the novel-site frontier (M3) is where a learned recognizer (M3-v1) helps but genome-averaged multimodal evidence, by itself, does not ([M3-R](m3_novel.md#m3-r-the-candidate-refiner-milestone)).
+**The one-line story:** on the canonical task (M1) the base model is already strong and the meta layer removes about four in ten of its remaining errors; the alternative-site task (M2) is where multimodal refinement adds the most, roughly doubling what the base model finds while leaving much unfound; and the novel-site frontier (M3) is where a learned recognizer (M3-v1) helps but genome-averaged multimodal evidence, by itself, does not ([M3-R](m3_novel.md#m3-r-the-candidate-refiner-milestone)).
 
-**Which signals earn that lift** is answered separately by [M2-S Modality Attribution](m2_ablation.md): multimodal evidence accounts for ~80% of M2-S's gain over base, junction support alone for ~70% of that, and the remaining channels prove mutually redundant rather than inert. It is also the clearest illustration of the operating-point convention below, since the same run shows a 90% false-negative reduction and a 76x false-positive increase at a 0.5 threshold.
+!!! warning "M1-S and M2-S figures corrected 2026-12"
+    PR-AUC is now computed over every position, where it used to use a 1% background sample (and, for alternative sites, no background), and macro PR-AUC is the mean of donor and acceptor only. The M1-S and M2-S rows above carry the exact values. The models are unchanged. The M1 and modality-attribution pages still show some figures on the earlier metric and say so at the top.
+
+**Which signals earn that lift** is answered separately by [M2-S Modality Attribution](m2_ablation.md). On the exact metric the answer is sharper than that page's earlier shares: with all evidence channels zeroed M2-S scores 0.719 against the base model's 0.731, and zeroing junction support alone gives 0.717, so the lift to 0.845 is the evidence, and junction support carries it.
 
 ---
 

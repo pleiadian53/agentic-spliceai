@@ -2,6 +2,9 @@
 
 **Question:** the M2-S alternative-site result is real, but *what produces it?* The multimodal evidence, or simply training on a richer annotation than the base model saw? This page answers that by zeroing each channel group at inference on the promoted checkpoint and measuring what the model loses.
 
+!!! warning "Some figures on this page predate the exact metric (2026-12)"
+    The exact rerun covered the full model, all evidence zeroed, and junction support zeroed: 0.845, 0.719 and 0.717 on all Ensembl sites, against the base model's 0.731. So zeroing junction support alone removes the whole lift, a stronger statement than the shares quoted below. The smaller channel groups have not been rerun, and their figures here are on the earlier 1%-background metric; read them for ranking, not for absolute values.
+
 !!! abstract "Protocol"
     **Model:** `m2s.concat_fusion.cleanannot` · **Set:** 14,724 held-out genes, 627.6 M positions · **Method:** inference-time channel zeroing ([workflow](../../workflows/ablation/README.md)) · **Metric:** per-class PR-AUC, which is threshold-free.
 

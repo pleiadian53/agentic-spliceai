@@ -2,7 +2,10 @@
 
 **Task.** Refine the base model's predictions at the **curated canonical splice sites** (MANE). This is the "sharpen what's already mostly right" regime — the base model already scores canonical sites well, so the bar is high and the headroom is small. Two models cover it: **M1-P** (position-level XGBoost, the reference baseline) and **M1-S** (the promoted sequence CNN).
 
-**Bottom line:** the canonical task is essentially solved. M1-S reaches a macro PR-AUC of **0.9998**, and the interesting result is not the top-line number but *which modality* delivers the remaining error reduction — the splice-junction evidence.
+**Bottom line:** the base model is already strong on canonical sites, and M1-S removes about four in ten of its remaining errors: macro PR-AUC **0.982 → 0.991** over every position, with false positives 4,672 → 3,092 and false negatives 5,556 → 2,787 at each model's best-F1 threshold. The more interesting result is *which modality* delivers that reduction: the splice-junction evidence.
+!!! warning "Some figures on this page predate the exact metric (2026-12)"
+    PR-AUC used to be computed on a 1% background sample, with the near-perfect "neither" class averaged in, which is how this page came to report 0.9998. The bottom line above is the exact rerun over all 365,113,565 test positions. Tables further down, including the ablation, have not been rerun and are on the earlier metric; read them for direction and ranking, not for absolute values.
+
 
 ---
 
