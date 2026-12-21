@@ -18,7 +18,7 @@ The same biology can be asked at two grains, and the grain decides what the mode
 
 The event level is parked because of the row this table makes plain. An event table lists the alternative sites somebody already found and tested, so a model trained on it can only grade candidates that were handed to it. The question worth answering is the one before that: when this regulator is lost, which splice sites change, including sites no annotation and no event table contains. Only the position level can be asked that.
 
-What the event-level work established is kept, not discarded. It produced the corpus, the leakage-safe split design, and one result that shapes the position-level model directly: a rule with no learning, predicting that sites near full usage fall and sites near zero rise, beat every learned method. That bound is now built into the position-level target rather than left for a model to rediscover.
+The event-level work is kept as background, and it does not characterize M4. Its figures describe a different task, grading candidates that were already known. What carries forward is practical: the knockdown corpus, a split design that keeps shared control samples from leaking between folds, and the observation that a site near full usage can only fall and a silent one can only rise. The position-level model builds that constraint into what it predicts.
 
 ## Position level (current)
 

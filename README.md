@@ -109,10 +109,10 @@ Agent and LLM features need API keys: copy `.env.example` to `.env` and fill in 
 
 | Project | The parallel with M4 | Where to look |
 |---|---|---|
-| [ssl-lab](https://github.com/pleiadian53/ssl-lab) | Generates the cell population a genetic perturbation would produce, including gene combinations nobody has measured. Its standing result, that adding the two single-gene effects beats every learned model on the mean effect, is the same pattern as M4's finding that a no-learning rule beat every learned method | [perturbation response study](https://github.com/pleiadian53/ssl-lab/tree/main/examples/perturbation_response) |
-| [tabular-icl-lab](https://github.com/pleiadian53/tabular-icl-lab) | Tests whether a tabular in-context learner (TabPFN) can predict the part of a combined perturbation that is not additive. M4's event-level benchmark uses the same learner to predict a new regulator's effect from a handful of examples | [perturbation response study](https://github.com/pleiadian53/tabular-icl-lab/tree/main/examples/perturbation_response) |
+| [ssl-lab](https://github.com/pleiadian53/ssl-lab) | Generates the cell population a genetic perturbation would produce, including gene combinations nobody has measured. Both projects start from the same observation: a simple rule already explains much of a perturbation's effect. There it is that two single-gene effects roughly add; here it is that a splice site already in full use can only lose usage, and a silent one can only gain. M4 builds that rule into what the model predicts, so the model's capacity goes to what the rule cannot explain | [perturbation response study](https://github.com/pleiadian53/ssl-lab/tree/main/examples/perturbation_response) |
+| [tabular-icl-lab](https://github.com/pleiadian53/tabular-icl-lab) | Tests whether a tabular in-context learner (TabPFN) can predict the part of a combined perturbation that is not additive. An earlier M4 baseline study used the same learner to predict a new regulator's effect from a handful of examples | [perturbation response study](https://github.com/pleiadian53/tabular-icl-lab/tree/main/examples/perturbation_response) |
 
-What carries across all three: score the no-learning reference before crediting a model, hold out whole perturbations rather than rows, and describe a perturbation by features that can be computed for one never seen in training.
+What carries across all three: start from the simple rule and ask the model for what lies beyond it, hold out whole perturbations rather than rows, and describe a perturbation by features that can be computed for one never seen in training.
 
 ## Citation
 
