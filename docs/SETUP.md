@@ -1,199 +1,115 @@
-# Agentic-SpliceAI Setup Guide
+# Setup
 
-**Quick setup instructions for development and deployment**
+How to install Agentic-SpliceAI, give it the reference data it needs, and check that it runs. For a first prediction once this is done, see the [quick start](QUICKSTART.md).
 
-## Overview
+## What you need
 
-**Agentic-SpliceAI** builds upon the [Meta-SpliceAI](https://github.com/pleiadian53/meta-spliceai) framework, combining:
+| | |
+|---|---|
+| **Python** | 3.12 in a dedicated conda environment (the package requires 3.11 or later). `mamba` is preferred; `conda` works |
+| **Platform** | macOS on Apple Silicon or Linux. A GPU is optional for prediction and expected for training |
+| **Memory** | 16 GB is enough for prediction and for the examples; genome-scale work is written to run in chunks |
+| **Disk** | A few GB for the reference genome, annotation and model weights; tens of GB if you build full-genome features |
 
-1. **Extensible Base Layer** - Foundation models (SpliceAI, OpenSpliceAI, + extensible)
-2. **Adaptive Meta-Learning** - Foundation-Adaptor framework via multimodal deep learning
-3. **Agentic Workflows** - AI agents for validation and evidence synthesis
-
-## Environment Setup
-
-### 1. Create Dedicated Conda Environment
+## Install
 
 ```bash
-cd /Users/pleiadian53/work/agentic-spliceai
+git clone https://github.com/pleiadian53/agentic-spliceai.git
+cd agentic-spliceai
 
-# Create environment from yml
-mamba env create -f environment.yml
-
-# Activate environment
+mamba env create -f environment.yml     # or: conda env create -f environment.yml
 mamba activate agentic-spliceai
+
+pip install -e ".[dev]"
 ```
 
-### 2. Install Package in Development Mode
+The environment file installs both deep-learning frameworks, because the base models use both: SpliceAI runs on TensorFlow and OpenSpliceAI on PyTorch. PyTorch comes from pip, not conda-forge, whose builds are broken on Apple Silicon.
+
+The package also defines optional extras for installs that do not use the environment file: `spliceai`, `openspliceai`, `bio`, `conservation`, `docs`, and `all`.
+
+## Check the install
 
 ```bash
-# Install agentic-spliceai package
-pip install -e .
-
-# Verify installation
-python -c "import agentic_spliceai; print('✓ Package installed')"
-```
-
-### 3. Test CLI Commands
-
-```bash
-# Test CLI entry points
 agentic-spliceai --help
-agentic-spliceai-server --help
+agentic-spliceai-predict --help
+python -c "import agentic_spliceai, torch; print('ok, torch', torch.__version__)"
 ```
 
-## Architecture
+If a command is reported as not found after you change `pyproject.toml`, run `pip install -e ".[dev]"` again. Entry points are written at install time and go stale.
 
-### Three-Layer System
+## Reference data
 
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    AGENTIC-SPLICEAI                         │
-├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│  ┌──────────────────┐  ┌──────────────────┐  ┌──────────┐ │
-│  │ Nexus Research   │  │ Meta-SpliceAI    │  │ Agentic  │ │
-│  │ Agent            │  │ Prediction       │  │ Workflow │ │
-│  ├──────────────────┤  ├──────────────────┤  ├──────────┤ │
-│  │ • Literature     │  │ • Base SpliceAI  │  │ • LLM    │ │
-│  │   synthesis      │  │ • Meta-learning  │  │   agents │ │
-│  │ • arXiv/PubMed   │  │ • Ensemble       │  │ • Tool   │ │
-│  │ • LaTeX reports  │  │   models         │  │   use    │ │
-│  │ • Web search     │  │ • Feature eng.   │  │ • Multi- │ │
-│  │                  │  │                  │  │   agent  │ │
-│  └──────────────────┘  └──────────────────┘  └──────────┘ │
-│                                                             │
-└─────────────────────────────────────────────────────────────┘
-```
+Predictions need a reference genome, a gene annotation, and base-model weights. None of these are in the repository. They live under `data/`, which is ignored by git, and the usual arrangement is to keep the large files elsewhere and symlink them in.
 
-### Dependency Breakdown
-
-**From Nexus (Research)**:
-- LLM clients: `openai`, `anthropic`, `mistralai`, `aisuite`
-- Research tools: `tavily-python`, `wikipedia`, `beautifulsoup4`
-- PDF generation: `weasyprint`, `pandoc`, `tectonic`, `pypandoc`
-- Web framework: `fastapi`, `uvicorn`, `pydantic`
-
-**From Meta-SpliceAI (Prediction)**:
-- Deep learning: `tensorflow`, `pytorch`, `keras`
-- SpliceAI: `spliceai==1.3.1`
-- Genomics: `biopython`, `pysam`, `pybedtools`, `pybigwig`
-- Genomic formats: `bcbio-gff`, `gffutils`, `gtftools`, `pyfastx`
-- ML optimization: `optuna`, `hyperopt`, `hpbandster`
-- Feature engineering: `category-encoders`, `feature-engine`
-
-**Shared (Both)**:
-- Data: `pandas`, `polars`, `numpy`, `duckdb`
-- Visualization: `matplotlib`, `seaborn`, `plotly`
-- ML: `scikit-learn`, `lightgbm`, `xgboost`
-- Utilities: `tqdm`, `joblib`, `requests`
-
-## Development Workflow
-
-### Phase 1: Port Nexus Research Capability
+**Genome and annotation.** Files sit in `data/<annotation source>/<build>/`. For the default base model, OpenSpliceAI on GRCh38 with the MANE annotation:
 
 ```bash
-# Copy Nexus research agent code
-cp -r /Users/pleiadian53/work/agentic-ai-lab/src/nexus/agents/research/* \
-      /Users/pleiadian53/work/agentic-spliceai/agentic_spliceai/research/
+mkdir -p data/mane/GRCh38 && cd data/mane/GRCh38
 
-# Test research capability
-python -c "from agentic_spliceai.research import pipeline; print('✓ Research imported')"
+curl -O https://ftp.ensembl.org/pub/release-112/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz
+curl -O https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/release_1.3/MANE.GRCh38.v1.3.refseq_genomic.gtf.gz
+gunzip *.gz
 ```
 
-### Phase 2: Integrate Meta-SpliceAI Prediction
+Always pair a base model with the genome build and annotation it was trained on. SpliceAI was trained on GRCh37 and is evaluated against GRCh37 Ensembl annotation; OpenSpliceAI was trained on GRCh38 with MANE. Mixing them gives misleading scores, not an error.
+
+**Model weights.** Weights are looked up in `data/models/<base model>/`.
+
+| Base model | Expected files | Source |
+|---|---|---|
+| OpenSpliceAI | `data/models/openspliceai/model_10000nt_rs10.pt` to `rs14.pt` (an ensemble of five) | the [OpenSpliceAI](https://github.com/Kuanhao-Chao/OpenSpliceAI) project |
+| SpliceAI | `data/models/spliceai/spliceai1.h5` to `spliceai5.h5` | bundled with the `spliceai` pip package, which the environment installs |
+
+**Derived tables.** Splice-site tables, gene features and per-gene sequences are built from the genome and annotation by the preparation command:
 
 ```bash
-# Copy meta-spliceai core modules
-cp -r /Users/pleiadian53/work/meta-spliceai/meta_spliceai/splice_engine/* \
-      /Users/pleiadian53/work/agentic-spliceai/agentic_spliceai/prediction/
-
-# Test prediction capability
-python -c "from agentic_spliceai.prediction import base_model; print('✓ Prediction imported')"
+agentic-spliceai-prepare --genes BRCA1 TP53 --annotation-source mane --output data/prepared/
 ```
 
-### Phase 3: Build Agentic Workflow
+Evidence tracks for the meta layer (conservation, chromatin, RNA-seq junctions, RBP binding) are larger and are handled by the feature pipeline; see the [feature catalog](multimodal_feature_engineering/feature_catalog.md).
+
+## API keys
+
+Splice-site prediction needs no keys. The agent and report features call hosted language models and do.
 
 ```bash
-# Combine research + prediction with LLM agents
-# Create workflow that:
-# 1. Uses Nexus to research latest splice site methods
-# 2. Uses Meta-SpliceAI to make predictions
-# 3. Uses LLM to interpret results and generate insights
+cp .env.example .env
 ```
 
-## Environment Comparison
+| Key | Needed for |
+|---|---|
+| `OPENAI_API_KEY` | the analysis agents and the Nexus research agent |
+| `ANTHROPIC_API_KEY` | optional, to use Claude models |
+| `TAVILY_API_KEY` | optional, web search in the research agent |
 
-| Feature | agentic-ai | agentic-spliceai |
-|---------|-----------|------------------|
-| **Purpose** | General research | Splice site research |
-| **Nexus** | ✓ Full | ✓ Ported |
-| **Deep Learning** | ✗ | ✓ TensorFlow/PyTorch |
-| **Genomics** | ✗ | ✓ Full bioinformatics |
-| **SpliceAI** | ✗ | ✓ Base + Meta |
-| **Size** | ~2GB | ~5GB (with models) |
+`.env` is ignored by git. Keep keys out of notebooks and committed files.
 
-## Next Steps
+## Services
 
-1. ✅ Create environment: `mamba env create -f environment.yml`
-2. ✅ Install package: `pip install -e .`
-3. ⏳ Port Nexus research agent
-4. ⏳ Integrate Meta-SpliceAI prediction
-5. ⏳ Build unified agentic workflow
-6. ⏳ Test end-to-end pipeline
-7. ⏳ Create example notebooks
-8. ⏳ Write documentation
-9. ⏳ First commit to GitHub
+Three local services can be started once the package is installed. All bind to `127.0.0.1` by default.
+
+| Service | Start with | Port |
+|---|---|---|
+| Bioinformatics Lab UI | `python -m server.bio.app` | 8005 |
+| Splice analysis API | `agentic-spliceai-server` | 8004 |
+| Nexus research agent | `nexus-server` | 8006 |
+
+## Beyond a laptop
+
+| For | See |
+|---|---|
+| Training and full-genome runs on a rented GPU | [RunPods setup](getting_started/RUNPODS_SETUP.md) |
+| PDF research reports with equations | [LaTeX setup](getting_started/LATEX_SETUP.md) |
+| Building this documentation site | `pip install -r requirements-docs.txt`, then `mkdocs serve` |
 
 ## Troubleshooting
 
-### TensorFlow/PyTorch Conflicts
+**`import torch` fails on macOS with a library-loading error.** Check whether `DYLD_LIBRARY_PATH` is set in your shell profile. Setting it globally makes PyTorch load mismatched system libraries. Remove it from the profile and open a new shell.
 
-If you encounter GPU/CUDA issues:
-```bash
-# CPU-only versions (lighter)
-pip install tensorflow-cpu
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
-```
+**A command runs with the wrong Python.** Confirm the environment is active (`which python` should point inside `agentic-spliceai`). Mixing a base conda Python with this environment's packages produces confusing import errors.
 
-### Genomics Tools
+**A genome or annotation file is not found.** Check that the file is in `data/<annotation source>/<build>/` and that its name matches the download above. The annotation source and build passed on the command line select the directory.
 
-Some genomics tools require system dependencies:
-```bash
-# macOS
-brew install htslib bedtools
+**Out of memory on a whole chromosome.** Use the chunked workflow, which saves progress and can resume: `agentic-spliceai-predict --chromosomes 21 --chunk-size 500`, and add `--resume --output-dir <previous run>` to continue.
 
-# Ubuntu/Debian
-sudo apt-get install libhts-dev bedtools
-```
-
-### Memory Issues
-
-Large models may require significant RAM:
-- Minimum: 16GB RAM
-- Recommended: 32GB RAM
-- With GPU: 64GB+ RAM for large-scale training
-
-## Verify Installation
-
-Run the setup verification script:
-
-```bash
-python scripts/setup/verify_setup.py
-```
-
-This checks:
-- Required packages installed
-- Import paths working
-- Data directories accessible
-- Environment variables set
-
-## Resources
-
-- **Documentation**: 
-  - [`README.md`](README.md) - Project overview and vision
-  - [`QUICKSTART.md`](QUICKSTART.md) - Quick start guide
-  - [`architecture/STRUCTURE.md`](architecture/STRUCTURE.md) - Complete project structure
-  - [`docs/`](README.md) - Comprehensive documentation
-- **Meta-SpliceAI**: https://github.com/pleiadian53/meta-spliceai
-- **Agentic AI Lab**: https://github.com/pleiadian53/agentic-ai-lab
+**System libraries for genomics tools are missing.** `pysam` and `pybedtools` need htslib and bedtools: `brew install htslib bedtools` on macOS, `sudo apt-get install libhts-dev bedtools` on Debian or Ubuntu.
