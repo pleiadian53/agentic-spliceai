@@ -168,8 +168,8 @@ model scores.
 
 M1 optimizes for the wrong question. 99.99% accuracy on canonical sites
 doesn't help when the goal is discovering sites the annotation doesn't
-contain. The next three variants address progressively harder versions of
-the splice site prediction problem.
+contain. The next three variants ask different questions about a site, not harder
+versions of M1's question.
 
 ---
 

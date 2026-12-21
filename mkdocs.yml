@@ -119,6 +119,8 @@ plugins:
 # Navigation
 nav:
   - Home: README.md
+  - Vision: vision.md
+  - Capabilities: capabilities.md
   - Getting Started:
       - Quick Start: QUICKSTART.md
       - Setup Guide: SETUP.md
@@ -126,6 +128,7 @@ nav:
       - LaTeX Setup: getting_started/LATEX_SETUP.md
   - Architecture:
       - Overview: architecture/README.md
+      - Workflow: architecture/workflow.md
       - Project Structure: architecture/STRUCTURE.md
       - Package Organization: architecture/PACKAGE_ORGANIZATION.md
   - System Design:
@@ -172,6 +175,7 @@ nav:
           - Exp 004 — Validated Delta: meta_layer/meta-spliceai-archive/experiments/004_validated_delta/README.md
   - Foundation Models:
       - Overview: foundation_models/README.md
+      - Running the experiments: foundation_models/experiments.md
       - Evo2 Junction Labels: foundation_models/evo2/junction_support_labels.md
       - DeepSpeed Training: foundation_models/training/deepspeed_training.md
   - Applications:

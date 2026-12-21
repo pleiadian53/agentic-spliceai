@@ -13,9 +13,12 @@ conservation, epigenetic, chromatin, junction, and RBP evidence. It
 follows the universal `[L, 3]` protocol: given an L-nucleotide sequence,
 output per-position (donor, acceptor, neither) scores.
 
-Four model variants (M1-M4) address progressively harder prediction
-tasks, from canonical site recalibration to perturbation-induced splice
-site discovery.
+Four model variants (M1-M4) address four different questions about a
+splice site, from recalibrating the canonical sites an annotation already
+contains to predicting the sites a perturbation induces. They are not a
+difficulty ladder: the labels available to answer each question thin out as
+the question moves further from what has been recorded, which is why the
+four also happen to run from easiest to hardest.
 
 ---
 

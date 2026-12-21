@@ -93,8 +93,8 @@ methodology (portable across projects).
 
 ### Phase 6: Meta Layer Training — ACTIVE RESEARCH
 
-Hierarchical multi-task prediction framework — shared 9-modality feature
-infrastructure with specialized model heads for progressively harder tasks:
+Hierarchical multi-task prediction framework: a shared 9-modality feature
+infrastructure with one model head per question asked about a site.
 
 | Variant | Purpose | Status |
 |---------|---------|--------|
