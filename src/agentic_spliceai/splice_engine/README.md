@@ -28,10 +28,10 @@ agentic-spliceai-predict --chromosomes 21
 ### Python API
 
 ```python
-from agentic_spliceai.splice_engine import predict_splice_sites
+from agentic_spliceai.splice_engine.api import quick_predict
 
 # Simple prediction
-results = predict_splice_sites(genes=["BRCA1", "TP53"])
+results = quick_predict(genes=["BRCA1", "TP53"])
 positions = results["positions"]
 ```
 
@@ -53,7 +53,7 @@ See the comprehensive guide: `/docs/SPLICE_PREDICTION_GUIDE.md`
 
 ```
 splice_engine/
-├── __init__.py       # Main API (predict_splice_sites, run_base_model_predictions)
+├── __init__.py       # Main API (quick_predict, run_base_model_predictions)
 ├── cli.py            # CLI interface (agentic-spliceai-predict)
 ├── api.py            # High-level Python API (SplicePredictionAPI)
 └── README.md         # This file
@@ -62,7 +62,7 @@ splice_engine/
 ## Entry Points
 
 1. **CLI**: `agentic-spliceai-predict` - Command-line interface
-2. **Simple API**: `predict_splice_sites()` - Quick predictions
+2. **Simple API**: `quick_predict()` - Quick predictions
 3. **Full API**: `run_base_model_predictions()` - Complete control
 4. **OOP API**: `SplicePredictionAPI` - Object-oriented interface
 

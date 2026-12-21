@@ -1,178 +1,172 @@
-"""Verify Splice Agent Setup.
+#!/usr/bin/env python
+"""Check that an Agentic-SpliceAI install can run a prediction.
 
-Quick script to verify that all dependencies are available and the setup is correct.
+Four groups of checks, in the order a new install fails in practice:
+
+1. **Environment**: Python version, the package itself, and the libraries a prediction imports.
+2. **Commands**: the console entry points are on ``PATH``.
+3. **Reference data**: the genome, annotation and weights for a base model are where the
+   resource registry looks for them.
+4. **API keys**: reported, never required. Prediction needs none; the agents do.
+
+A missing item in groups 1 to 3 is a failure and sets a non-zero exit code. Group 4 only warns.
+
+Examples:
+    python scripts/setup/verify_setup.py
+    python scripts/setup/verify_setup.py --base-model spliceai
 """
 
+from __future__ import annotations
+
+import argparse
+import importlib
+import logging
+import os
+import shutil
 import sys
 from pathlib import Path
 
-def check_imports():
-    """Check that all required packages can be imported."""
-    print("=" * 60)
-    print("Checking Required Packages...")
-    print("=" * 60)
-    
-    required_packages = [
-        ("openai", "OpenAI API client"),
-        ("fastapi", "FastAPI web framework"),
-        ("uvicorn", "ASGI server"),
-        ("pydantic", "Data validation"),
-        ("pandas", "Data manipulation"),
-        ("duckdb", "Efficient data loading"),
-        ("matplotlib", "Plotting library"),
-        ("seaborn", "Statistical visualization"),
-        ("dotenv", "Environment variables"),
-    ]
-    
-    all_ok = True
-    for package, description in required_packages:
+log = logging.getLogger("verify_setup")
+
+REQUIRED_MODULES = [
+    ("agentic_spliceai", "this package (run: pip install -e \".[dev]\")"),
+    ("numpy", "arrays"),
+    ("polars", "tables"),
+    ("pandas", "tables"),
+    ("pysam", "alignment and FASTA access"),
+    ("pyfaidx", "FASTA slicing"),
+    ("fastapi", "local services"),
+]
+# The framework a base model runs on; only the selected model's framework is required.
+MODEL_FRAMEWORK = {"openspliceai": "torch", "spliceai": "tensorflow"}
+COMMANDS = ["agentic-spliceai", "agentic-spliceai-predict", "agentic-spliceai-prepare", "nexus"]
+API_KEYS = [
+    ("OPENAI_API_KEY", "analysis agents and the Nexus research agent"),
+    ("ANTHROPIC_API_KEY", "optional, Claude models"),
+    ("TAVILY_API_KEY", "optional, web search in the research agent"),
+]
+
+
+class Report:
+    """Collects check outcomes and prints them as they arrive."""
+
+    def __init__(self) -> None:
+        self.failed = 0
+        self.warned = 0
+
+    def section(self, title: str) -> None:
+        log.info("\n%s", title)
+
+    def ok(self, item: str, detail: str = "") -> None:
+        log.info("  ok    %-28s %s", item, detail)
+
+    def fail(self, item: str, detail: str = "") -> None:
+        self.failed += 1
+        log.info("  FAIL  %-28s %s", item, detail)
+
+    def warn(self, item: str, detail: str = "") -> None:
+        self.warned += 1
+        log.info("  warn  %-28s %s", item, detail)
+
+
+def check_environment(report: Report, base_model: str) -> None:
+    """Python version and importable libraries."""
+    report.section("Environment")
+    version = ".".join(str(v) for v in sys.version_info[:3])
+    if sys.version_info >= (3, 11):  # noqa: UP036 (the point is to test the running interpreter)
+        report.ok("python", version)
+    else:
+        report.fail("python", f"{version}; 3.11 or later is required")
+
+    modules = REQUIRED_MODULES + [(MODEL_FRAMEWORK[base_model], f"runs {base_model}")]
+    for name, purpose in modules:
         try:
-            __import__(package)
-            print(f"✓ {package:15} - {description}")
-        except ImportError:
-            print(f"✗ {package:15} - MISSING! ({description})")
-            all_ok = False
-    
-    print()
-    return all_ok
-
-
-def check_splice_agent_imports():
-    """Check that splice_agent modules can be imported."""
-    print("=" * 60)
-    print("Checking Splice Agent Modules...")
-    print("=" * 60)
-    
-    modules = [
-        ("splice_agent", "Main package"),
-        ("agentic_spliceai.agentic_layer.data.data_access", "Data access layer"),
-        ("agentic_spliceai.agentic_layer.planning.code_as_plan", "Code-as-plan generator"),
-        ("agentic_spliceai.agentic_layer.clients.llm_client", "LLM client"),
-        ("agentic_spliceai.agentic_layer.execution.code_executor", "Code executor"),
-        ("agentic_spliceai.splice_engine.agentic_layer.chart_agent.splice_analysis", "Splice chart agent"),
-    ]
-    
-    all_ok = True
-    for module, description in modules:
-        try:
-            __import__(module)
-            print(f"✓ {module:35} - {description}")
-        except ImportError as e:
-            print(f"✗ {module:35} - FAILED! ({e})")
-            all_ok = False
-    
-    print()
-    return all_ok
-
-
-def check_environment():
-    """Check environment configuration."""
-    print("=" * 60)
-    print("Checking Environment Configuration...")
-    print("=" * 60)
-    
-    import os
-    
-    # Check for .env file
-    env_file = Path(".env")
-    if env_file.exists():
-        print(f"✓ .env file exists")
-    else:
-        print(f"⚠ .env file not found (copy from .env.example)")
-    
-    # Check for API key
-    api_key = os.getenv("OPENAI_API_KEY")
-    if api_key:
-        print(f"✓ OPENAI_API_KEY is set")
-    else:
-        print(f"⚠ OPENAI_API_KEY not set (required for API calls)")
-    
-    # Check data directory
-    data_dir = Path("data")
-    if data_dir.exists():
-        print(f"✓ data/ directory exists")
-        data_files = list(data_dir.glob("*.tsv")) + list(data_dir.glob("*.csv"))
-        if data_files:
-            print(f"  Found {len(data_files)} data file(s):")
-            for f in data_files[:3]:  # Show first 3
-                print(f"    - {f.name}")
+            module = importlib.import_module(name)
+        except Exception as exc:  # an import can fail for reasons other than absence
+            report.fail(name, f"{type(exc).__name__}: {str(exc).splitlines()[0][:70]} ({purpose})")
         else:
-            print(f"  ⚠ No data files found (add your splice site dataset)")
-    else:
-        print(f"⚠ data/ directory not found")
-    
-    print()
+            report.ok(name, str(getattr(module, "__version__", "")))
 
 
-def check_server():
-    """Check if server files are present."""
-    print("=" * 60)
-    print("Checking Server Files...")
-    print("=" * 60)
-    
-    server_files = [
-        "src/agentic_spliceai/server/splice_service.py",
-        "server/bio/app.py",
-    ]
-    
-    all_ok = True
-    for file in server_files:
-        path = Path(file)
-        if path.exists():
-            print(f"✓ {file}")
+def check_commands(report: Report) -> None:
+    """Console entry points installed by ``pip install -e``."""
+    report.section("Commands")
+    beside_python = Path(sys.executable).parent
+    for command in COMMANDS:
+        if shutil.which(command):
+            report.ok(command)
+        elif (beside_python / command).exists():
+            # Installed, but this interpreter was called by path without activating its environment.
+            report.ok(command, "installed; activate the environment to put it on PATH")
         else:
-            print(f"✗ {file} - MISSING!")
-            all_ok = False
-    
-    print()
-    return all_ok
+            report.fail(command, "not installed; run: pip install -e \".[dev]\"")
 
 
-def main():
-    """Run all verification checks."""
-    print("\n" + "=" * 60)
-    print("SPLICE AGENT - SETUP VERIFICATION")
-    print("=" * 60)
-    print()
-    
-    # Change to splice_agent directory if needed
-    if Path("splice_agent").exists():
-        import os
-        os.chdir("splice_agent")
-        print("Changed to splice_agent directory\n")
-    
-    results = {
-        "packages": check_imports(),
-        "modules": check_splice_agent_imports(),
-        "server": check_server(),
-    }
-    
-    check_environment()
-    
-    # Summary
-    print("=" * 60)
-    print("VERIFICATION SUMMARY")
-    print("=" * 60)
-    
-    if all(results.values()):
-        print("✓ All checks passed!")
-        print("\nYou're ready to use Splice Agent!")
-        print("\nNext steps:")
-        print("  1. Ensure OPENAI_API_KEY is set in .env")
-        print("  2. Add your splice site dataset to data/")
-        print("  3. Start the server: agentic-spliceai-server")
-        print("  4. Or run examples: python examples/quick_start.py")
-        return 0
+def check_reference_data(report: Report, base_model: str) -> None:
+    """Genome, annotation and weights for one base model, as the registry resolves them."""
+    report.section(f"Reference data for {base_model}")
+    try:
+        from agentic_spliceai.splice_engine.resources.model_resources import get_model_resources
+
+        registry = get_model_resources(base_model).get_registry()
+    except Exception as exc:
+        report.fail("resource registry", f"{type(exc).__name__}: {str(exc).splitlines()[0][:80]}")
+        return
+
+    for label, getter in (("genome FASTA", registry.get_fasta_path),
+                          ("annotation GTF", registry.get_gtf_path)):
+        path = getter(validate=False)
+        if path is not None and Path(path).exists():
+            report.ok(label, str(path))
+        else:
+            report.fail(label, f"expected at {path}")
+
+    weights = Path(registry.get_model_weights_dir(base_model))
+    files = [p for p in weights.glob("*") if p.suffix in {".pt", ".h5"}] if weights.is_dir() else []
+    if files:
+        report.ok("model weights", f"{len(files)} files in {weights}")
+    elif base_model == "spliceai":
+        report.warn("model weights", f"none in {weights}; the spliceai package's bundled weights are used")
     else:
-        print("✗ Some checks failed!")
-        print("\nPlease fix the issues above before proceeding.")
-        if not results["packages"]:
-            print("\nTo install missing packages:")
-            print("  pip install -r requirements.txt")
-        if not results["modules"]:
-            print("\nMake sure you're in the splice_agent directory:")
-            print("  cd splice_agent")
+        report.fail("model weights", f"no .pt files in {weights}")
+
+
+def check_api_keys(report: Report) -> None:
+    """Keys for the agent features. Missing keys never fail the check."""
+    report.section("API keys (prediction needs none)")
+    try:
+        from dotenv import load_dotenv
+
+        load_dotenv()
+    except ImportError:
+        pass
+    for key, purpose in API_KEYS:
+        if os.getenv(key):
+            report.ok(key, "set")
+        else:
+            report.warn(key, f"not set ({purpose})")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--base-model", choices=sorted(MODEL_FRAMEWORK), default="openspliceai",
+                        help="which base model's framework, genome and weights to check")
+    args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+
+    report = Report()
+    check_environment(report, args.base_model)
+    check_commands(report)
+    check_reference_data(report, args.base_model)
+    check_api_keys(report)
+
+    log.info("")
+    if report.failed:
+        log.info("%d check(s) failed. See docs/SETUP.md for where each item comes from.", report.failed)
         return 1
+    log.info("Ready to predict%s.", f" ({report.warned} optional item(s) not set)" if report.warned else "")
+    return 0
 
 
 if __name__ == "__main__":

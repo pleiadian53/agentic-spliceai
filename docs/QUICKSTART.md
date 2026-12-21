@@ -1,406 +1,88 @@
-# Agentic SpliceAI - Quick Start Guide
+# Quick start
 
-Get started with splice site analysis and research capabilities in 5 minutes!
+A first splice-site prediction, a look at it in the browser, and a research report. This assumes the package is installed and the reference genome, annotation and model weights are in place; the [setup page](SETUP.md) covers both.
 
-## 📋 Prerequisites
-
-1. **Python 3.10+**
-2. **API Keys**:
-   - **OpenAI API Key** (required) - Get one at https://platform.openai.com/api-keys
-   - **Tavily API Key** (optional, for Nexus web search) - Get one at https://tavily.com
-3. **Splice Site Dataset** - TSV/CSV file with genomic coordinates (for splice analysis)
-4. **LaTeX** (optional, for Nexus PDF generation) - MacTeX, BasicTeX, or TeX Live
-
-## 🚀 Installation
-
-### Step 1: Set Up Environment
-
-**Option A: Use Existing `agentic-ai` Environment (Recommended)**
+## 1. Predict splice sites for a gene
 
 ```bash
-# Activate the existing environment
-mamba activate agentic-ai
-
-# Navigate to agentic_spliceai directory
-cd agentic_spliceai
-
-# All dependencies are already installed!
+agentic-spliceai-predict --genes TP53 --output-dir output/quickstart
 ```
 
-**Option B: Create Standalone Environment**
+One gene takes about a minute on an Apple Silicon laptop, most of it loading the model. The default base model is OpenSpliceAI on GRCh38 with the MANE annotation; add `--base-model spliceai` for the original SpliceAI.
 
-```bash
-# Create new conda environment from environment.yml
-mamba env create -f environment.yml
-mamba activate agentic-spliceai
+The run writes several tables to the output directory. The one to open first is `full_splice_positions_enhanced.tsv`, with one row per scored position:
 
-# Install package in editable mode (for development)
-pip install -e .
+```
+gene_name  chrom  position  strand  splice_type  donor_score  acceptor_score
+TP53       chr17  7668799   -       acceptor     0.000075     0.227227
+TP53       chr17  7669690   -       acceptor     0.000021     0.773957
+TP53       chr17  7670609   -       donor        0.995603     0.000004
 ```
 
-**Option C: Active Development Mode**
+Each position carries three scores that sum to one: donor, acceptor and neither. Coordinates are 1-based on the genome build of the base model.
 
-For active development where you're modifying the code:
-
-```bash
-# Create environment manually
-mamba create -n agentic-spliceai python=3.11
-mamba activate agentic-spliceai
-
-# Install in editable mode with dependencies
-pip install -e .
-
-# Or install with optional dev dependencies
-pip install -e ".[dev,bio]"
-```
-
-**Alternative: Using requirements.txt (backward compatibility)**
-
-```bash
-# Create environment manually
-mamba create -n agentic-spliceai python=3.11
-mamba activate agentic-spliceai
-
-# Install dependencies via pip
-pip install -r requirements.txt
-```
-
-> **Note**: The `agentic-ai` environment already contains all required dependencies (OpenAI, FastAPI, DuckDB, matplotlib, pandas, seaborn, etc.), so you can use it directly for `agentic_spliceai`. The `environment.yml` is the recommended approach for new installations. Use `pip install -e .` for development to enable import of `agentic_spliceai` modules from anywhere.
-
-### Step 2: Configure API Key
-
-**Option A: Use Existing Project .env (Recommended)**
-
-```bash
-# The .env file at the project root (agentic-ai-public/.env) is already used
-# No action needed if OPENAI_API_KEY is already set there
-```
-
-**Option B: Create Local .env**
-
-```bash
-# Copy environment template
-cp .env.example .env
-
-# Edit .env and add your OpenAI API key
-# OPENAI_API_KEY=sk-your-actual-key-here
-```
-
-> **Note**: Python's `dotenv` will automatically search parent directories for `.env` files, so the project root `.env` will be found automatically.
-
-### Step 3: Add Your Data
-
-```bash
-# Place your splice site dataset in the data/ directory
-# Example: data/splice_sites_enhanced.tsv
-```
-
-## 🎯 Usage Options
-
-### Option 1: REST API (Recommended)
-
-**Start the service:**
-
-```bash
-agentic-spliceai-server
-```
-
-**Access Swagger UI:**
-
-Open http://localhost:8004/docs in your browser
-
-**Try an analysis:**
-
-1. Click on `/analyze/template`
-2. Click "Try it out"
-3. Use this example request:
-
-```json
-{
-  "dataset_path": "data/splice_sites_enhanced.tsv",
-  "analysis_type": "high_alternative_splicing",
-  "model": "gpt-4o-mini"
-}
-```
-
-4. Click "Execute"
-5. Copy the generated code from the response
-6. Save it to a `.py` file and run it!
-
-### Option 2: Python Library
+## 2. The same thing from Python
 
 ```python
-from agentic_spliceai import create_dataset
-from agentic_spliceai.splice_analysis import generate_analysis_insight
-from openai import OpenAI
+import polars as pl
+from agentic_spliceai.splice_engine.api import quick_predict
 
-# Load dataset
-dataset = create_dataset("data/splice_sites_enhanced.tsv")
+results = quick_predict(genes=["TP53"])
+positions = results["positions"]          # a polars DataFrame
 
-# Generate analysis
-client = OpenAI()
-result = generate_analysis_insight(
-    dataset=dataset,
-    analysis_type="high_alternative_splicing",
-    client=client
-)
-
-# Save code
-with open("analysis.py", "w") as f:
-    f.write(result["chart_code"])
-
-# Execute
-exec(result["chart_code"])
+confident_donors = positions.filter(pl.col("donor_score") > 0.9)
+print(confident_donors.select("gene_name", "chrom", "position", "strand", "donor_score"))
 ```
 
-### Option 3: Command-Line Tool
+`results` is a dictionary. Besides `positions` it holds `gene_manifest` (which genes were processed) and `paths` (where the tables were written).
+
+## 3. Score the predictions against the annotation
 
 ```bash
-# Run quick start examples
-python examples/quick_start.py
-
-# Run full analysis suite
-python -m agentic_spliceai.examples.analyze_splice_sites \
-    --data data/splice_sites_enhanced.tsv \
-    --analysis all \
-    --output-dir output/analyses
+agentic-spliceai-predict --genes BRCA1 TP53 --evaluate --output-dir output/quickstart_eval
 ```
 
-## 📊 Available Analyses
+`--evaluate` compares the predictions with the annotated splice sites. Splice sites are a tiny fraction of positions, so read precision and recall, not accuracy.
 
-### 1. High Alternative Splicing
-Identifies genes with the most splice sites (potential for alternative splicing)
+## 4. A whole chromosome, in chunks
 
 ```bash
-analysis_type = "high_alternative_splicing"
+agentic-spliceai-predict --chromosomes 21 --chunk-size 500 --output-dir output/chr21
 ```
 
-### 2. Genomic Distribution
-Visualizes splice site distribution across chromosomes
+`--chunk-size` processes the genes in groups and saves after each one, which keeps memory bounded. If a run is interrupted, repeat the command with `--resume` and the same `--output-dir`.
+
+## 5. Look at a gene in the browser
 
 ```bash
-analysis_type = "splice_site_genomic_view"
+python -m server.bio.app
 ```
 
-### 3. Exon Complexity
-Analyzes transcript structure by exon count
+Open <http://localhost:8005>. The gene browser lists and filters genes; clicking one opens the genome view, which runs a prediction on demand and draws the donor and acceptor scores along the gene against its annotated sites. The pages are described in the [Bioinformatics Lab UI guide](bio_lab/README.md).
+
+## 6. A literature report on a splicing question
+
+This step calls hosted language models, so it needs an API key in `.env` ([setup page](SETUP.md#api-keys)).
 
 ```bash
-analysis_type = "exon_complexity"
+nexus "Cryptic splice sites activated by TDP-43 loss" --length brief
+nexus "Alternative splicing mechanisms in cancer" --pdf
 ```
 
-### 4. Strand Bias
-Analyzes strand distribution of splice sites
+The research agent plans the report, searches the literature, drafts and edits. `--length` takes `brief`, `standard`, `comprehensive` or `technical-paper`; `--pdf` also renders a PDF, which needs the [LaTeX setup](getting_started/LATEX_SETUP.md). A web interface is available with `nexus-server` at <http://localhost:8006>.
 
-```bash
-analysis_type = "strand_bias"
-```
+## Where next
 
-### 5. Transcript Diversity
-Identifies genes with most transcript isoforms
+| To | Go to |
+|---|---|
+| Understand the prediction options in full | [Splice prediction guide](base_layer/SPLICE_PREDICTION_GUIDE.md) |
+| Prepare data for your own genes or build | [Data preparation CLI](base_layer/DATA_PREPARATION_CLI.md) |
+| See what the meta layer adds to these base scores | [Results and findings](meta_layer/results/README.md) |
+| Train and evaluate a meta model end to end | [Meta-layer workflow](workflows/meta_layer/README.md) |
+| Work through the numbered example scripts | [`examples/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples) |
 
-```bash
-analysis_type = "gene_transcript_diversity"
-```
+## If something fails
 
-## 🔬 Custom Research Questions
-
-Ask your own questions:
-
-```python
-from agentic_spliceai.splice_analysis import generate_exploratory_insight
-
-result = generate_exploratory_insight(
-    dataset=dataset,
-    research_question="How do splice sites distribute by gene biotype?",
-    client=client
-)
-```
-
-**Example questions:**
-- "What is the relationship between gene length and splice site density?"
-- "Which chromosomes have the highest alternative splicing rates?"
-- "How do donor and acceptor sites differ in their genomic distribution?"
-
-## 📚 Nexus Research Agent (NEW)
-
-Generate comprehensive research reports on splicing topics:
-
-### CLI Usage
-
-```bash
-# Basic research report
-nexus "Alternative Splicing Mechanisms in Cancer"
-
-# With PDF generation
-nexus "SpliceAI Deep Learning Architecture" --pdf
-
-# Comprehensive report
-nexus "Splice Site Recognition by U1 snRNP" \
-  --model openai:gpt-4o \
-  --length comprehensive \
-  --pdf
-
-# Quick literature review
-nexus "Recent advances in splice site prediction" \
-  --model openai:gpt-4o-mini \
-  --length brief
-```
-
-### Python API
-
-```python
-from nexus.agents.research import ResearchAgent
-from nexus.core.config import Config
-
-# Initialize research agent
-config = Config()
-agent = ResearchAgent(config)
-
-# Generate research report
-result = agent.research(
-    topic="Splice Site Recognition by U1 snRNP",
-    length="standard",
-    generate_pdf=True
-)
-
-print(f"Report saved to: {result['output_path']}")
-```
-
-### Web Interface
-
-```bash
-# Start Nexus web server
-nexus-server
-
-# Access at http://localhost:8006
-```
-
-### Use Cases
-
-- **Literature Review**: Research latest splicing mechanisms before analysis
-- **Grant Proposals**: Generate comprehensive background sections
-- **Method Validation**: Validate analysis approaches with current research
-- **Stay Updated**: Keep up with latest splice prediction methods
-- **Self-Improvement**: Learn from research to enhance analysis methods
-
-## 🌐 API Examples
-
-### List Available Analyses
-
-```bash
-curl http://localhost:8004/analyses
-```
-
-### Template Analysis
-
-```bash
-curl -X POST http://localhost:8004/analyze/template \
-  -H "Content-Type: application/json" \
-  -d '{
-    "dataset_path": "data/splice_sites_enhanced.tsv",
-    "analysis_type": "high_alternative_splicing",
-    "model": "gpt-4o-mini"
-  }'
-```
-
-### Exploratory Analysis
-
-```bash
-curl -X POST http://localhost:8004/analyze/exploratory \
-  -H "Content-Type: application/json" \
-  -d '{
-    "dataset_path": "data/splice_sites_enhanced.tsv",
-    "research_question": "What is the distribution of splice sites across chromosomes?",
-    "model": "gpt-4o-mini"
-  }'
-```
-
-## 📁 Data Format
-
-Your dataset should have these columns:
-
-**Required:**
-- `chrom` - Chromosome (chr1, chr2, ..., chrX, chrY)
-- `position` - Genomic position
-- `site_type` - donor or acceptor
-- `strand` - + or -
-
-**Optional:**
-- `gene_name` - Gene symbol (TP53, BRCA1, etc.)
-- `transcript_id` - Transcript identifier
-- `exon_rank` - Exon number
-
-**Example:**
-
-```
-chrom  position  site_type  strand  gene_name  transcript_id  exon_rank
-chr1   12345     donor      +       TP53       NM_000546.6    5
-chr1   12678     acceptor   +       TP53       NM_000546.6    6
-```
-
-## 🎓 Next Steps
-
-1. **Try the examples** - Run `python examples/quick_start.py`
-2. **Explore the API** - Open http://localhost:8004/docs
-3. **Read the docs** - See [README.md](README.md) for detailed information
-4. **Customize analyses** - Modify generated code to fit your needs
-5. **Add new templates** - Extend `splice_analysis.py` with your own analyses
-
-## 🐛 Troubleshooting
-
-### API Key Not Found
-
-```bash
-# Make sure .env file exists and contains:
-OPENAI_API_KEY=sk-your-actual-key-here
-
-# Or export it:
-export OPENAI_API_KEY=sk-your-actual-key-here
-```
-
-### Dataset Not Found
-
-```bash
-# Check the path is relative to project root
-# Example: data/splice_sites_enhanced.tsv
-# NOT: /full/path/to/data/splice_sites_enhanced.tsv
-```
-
-### Port Already in Use
-
-```bash
-agentic-spliceai-server --port 8014
-
-# Or with an environment variable:
-SPLICE_AGENT_PORT=8014 agentic-spliceai-server
-```
-
-### Import Errors
-
-```bash
-# Make sure you're in the right environment
-mamba activate agentic-spliceai
-
-# Reinstall dependencies
-pip install -r requirements.txt
-```
-
-## 💡 Tips
-
-1. **Start with templates** - Use predefined analyses before custom questions
-2. **Review generated code** - Always check the code before executing
-3. **Use appropriate models** - `gpt-4o-mini` for speed, `gpt-4o` for quality
-4. **Cache datasets** - The API caches loaded datasets for performance
-5. **Batch processing** - Generate multiple analyses at once for efficiency
-
-## 📚 More Resources
-
-- [Full README](README.md) - Complete documentation
-- [API Reference](api/ENDPOINTS.md) - Detailed API documentation
-- [Biology Background](biology/README.md) - Splice site biology primer
-- [Examples](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples) - More example scripts
-
----
-
-**Questions?** Open an issue on GitHub or check the [documentation](README.md)!
+- **A genome, annotation or weights file is not found.** The paths and file names are listed on the [setup page](SETUP.md#reference-data). `python scripts/setup/verify_setup.py` reports which ones are missing.
+- **A command is not found.** Activate the environment (`mamba activate agentic-spliceai`); if it still fails, run `pip install -e ".[dev]"` again.
+- **A port is already in use.** The Lab UI uses 8005, the research agent 8006 (`NEXUS_PORT` changes it).

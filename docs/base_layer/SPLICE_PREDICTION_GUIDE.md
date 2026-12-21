@@ -3,7 +3,7 @@
 How to run base-layer splice-site prediction from the command line and from Python.
 
 !!! note "Reviewed 2026-12"
-    This page was written in March 2026. The commands, flags and Python entry points below were checked against the current code and still exist. The setup section was rewritten: the base layer is part of this package, and the predecessor project no longer needs to be installed.
+    This page was written in March 2026. The commands and flags below were checked against the current code. The Python examples were corrected to import `quick_predict` from `agentic_spliceai.splice_engine.api`; the name the page originally used is not importable. The setup section was rewritten: the base layer is part of this package, and the predecessor project no longer needs to be installed.
 
 ---
 
@@ -52,10 +52,10 @@ agentic-spliceai-predict --mode test --coverage sample --genes BRCA1
 ### Python API Usage
 
 ```python
-from agentic_spliceai.splice_engine import predict_splice_sites
+from agentic_spliceai.splice_engine.api import quick_predict
 
 # Simple prediction
-results = predict_splice_sites(genes=["BRCA1", "TP53"])
+results = quick_predict(genes=["BRCA1", "TP53"])
 
 # Access results
 positions = results["positions"]  # Polars DataFrame
@@ -88,9 +88,9 @@ agentic-spliceai-predict --base-model openspliceai --mode test --coverage sample
 
 ### Option 2: Python API Entry Point (Most Flexible)
 
-**Module**: `agentic_spliceai.splice_engine`
+**Module**: `agentic_spliceai.splice_engine.api`
 
-**Function**: `predict_splice_sites()` or `run_base_model_predictions()`
+**Function**: `quick_predict()` (or `run_base_model_predictions()` from `agentic_spliceai.splice_engine`)
 
 **Pros**:
 - ✅ Full programmatic control
@@ -144,10 +144,10 @@ api.export_predictions(results, "predictions.csv", format="csv")
 ### Example 1: Basic Gene Prediction
 
 ```python
-from agentic_spliceai.splice_engine import predict_splice_sites
+from agentic_spliceai.splice_engine.api import quick_predict
 
 # Predict splice sites for ALS-related genes
-results = predict_splice_sites(
+results = quick_predict(
     genes=["UNC13A", "STMN2", "TARDBP"],
     base_model="openspliceai"
 )
@@ -285,10 +285,10 @@ agentic-spliceai-predict \
 
 ### Core Functions
 
-#### `predict_splice_sites()`
+#### `quick_predict()`
 
 ```python
-def predict_splice_sites(
+def quick_predict(
     genes: Optional[List[str]] = None,
     chromosomes: Optional[List[str]] = None,
     base_model: str = "openspliceai",
@@ -444,8 +444,8 @@ agent = ResearchAgent()
 report = agent.research("UNC13A cryptic exon in ALS")
 
 # 2. Predict splice sites
-from agentic_spliceai.splice_engine import predict_splice_sites
-results = predict_splice_sites(genes=["UNC13A"])
+from agentic_spliceai.splice_engine.api import quick_predict
+results = quick_predict(genes=["UNC13A"])
 
 # 3. Analyze predictions in context of research
 high_conf = results["positions"].filter(pl.col("donor_score") > 0.9)

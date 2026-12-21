@@ -35,6 +35,8 @@ agentic-spliceai-predict --help
 python -c "import agentic_spliceai, torch; print('ok, torch', torch.__version__)"
 ```
 
+Once the reference data below is in place, `python scripts/setup/verify_setup.py` checks the whole chain (libraries, commands, genome, annotation, weights) and names anything missing.
+
 If a command is reported as not found after you change `pyproject.toml`, run `pip install -e ".[dev]"` again. Entry points are written at install time and go stale.
 
 ## Reference data
