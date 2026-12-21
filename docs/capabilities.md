@@ -11,13 +11,13 @@ its output satisfies the **per-nucleotide 3-class scoring protocol**
 - `BasePredictor` protocol + plugin registry: decorator for built-ins, YAML manifest for external/foundation-model-derived predictors
 - Same CLI (`agentic-spliceai-base`), same downstream consumers. Swapping a predictor is a registration concern, not an integration one
 - Three predictors currently registered; the set is open-ended. Adding a new predictor requires no changes to meta layer, variant analysis, or any other downstream application
-- See [`src/agentic_spliceai/applications/base_layer/protocol.py`](../src/agentic_spliceai/applications/base_layer/protocol.py) for the protocol and [`examples/foundation_models/`](../examples/foundation_models/) for prototype trainers (SpliceBERT, Evo2)
+- See [`src/agentic_spliceai/applications/base_layer/protocol.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/src/agentic_spliceai/applications/base_layer/protocol.py) for the protocol and [`examples/foundation_models/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/foundation_models/) for prototype trainers (SpliceBERT, Evo2)
 
 
 ## 2. Adaptive meta-learning
 **Multimodal deep learning**: Refine predictions using context-aware meta-models
 - **Foundation**: Base model predictions (canonical knowledge)
-- **Adaptor**: Multimodal feature fusion (base scores, conservation, epigenetic marks, chromatin accessibility, RNA-seq junction evidence, RBP eCLIP binding, DNA sequence, genomic context, gene annotations). See [Feature Catalog](multimodal_feature_engineering/feature_catalog.md) and [`examples/features/`](../examples/features/)
+- **Adaptor**: Multimodal feature fusion (base scores, conservation, epigenetic marks, chromatin accessibility, RNA-seq junction evidence, RBP eCLIP binding, DNA sequence, genomic context, gene annotations). See [Feature Catalog](multimodal_feature_engineering/feature_catalog.md) and [`examples/features/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/features/)
 - **Context embedding**: Patient variants, disease state, tissue type
 
 
@@ -56,7 +56,7 @@ A candidate's standing is then a function of the evidence available now, re-scor
 | **`BasePredictor` Protocol** | Single contract that makes the base layer model-agnostic: per-nucleotide 3-class scores (neither / acceptor / donor) aligned to genomic positions. Any predictor satisfying this protocol can be registered and served. |
 | **Plugin Registry** | Decorator-based in-process registration for built-ins + YAML manifest (`configs/predictors.yaml`) for foundation-model-derived checkpoints and external models. Adding a predictor requires no downstream code changes. |
 | **Classical Models** | SpliceAI (TF, GRCh37/Ensembl) and OpenSpliceAI (PyTorch, GRCh38/MANE), wrapped as thin adapters over the existing `BaseModelRunner`. |
-| **Foundation-Model-Derived Predictors** | SpliceBERT + dilated-CNN classifier head (trained via [`examples/foundation_models/07a`](../examples/foundation_models/07a_direct_shard_splice_predictor.py)) registered in the same catalog as classical models. Frozen-head and end-to-end fine-tuning pipelines for SpliceBERT, Evo2, HyenaDNA under [`foundation_models/`](../foundation_models/). |
+| **Foundation-Model-Derived Predictors** | SpliceBERT + dilated-CNN classifier head (trained via [`examples/foundation_models/07a`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/foundation_models/07a_direct_shard_splice_predictor.py)) registered in the same catalog as classical models. Frozen-head and end-to-end fine-tuning pipelines for SpliceBERT, Evo2, HyenaDNA under [`foundation_models/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/foundation_models/). |
 | **Multimodal Feature Fusion** | 106 feature columns across 9 active modalities (base scores, conservation, epigenetics, chromatin accessibility via ATAC-seq + DNase-seq, junction reads, RBP binding, DNA sequence, genomic context, annotations), rising to 114 with optional foundation-model embeddings (Evo2, SpliceBERT). See [Feature Catalog](multimodal_feature_engineering/feature_catalog.md) |
 | **YAML-Driven Configs** | 4 profiles (default, full_stack, isoform_discovery, meta_m3_novel); add or drop modalities per modeling objective |
 
@@ -70,7 +70,7 @@ A candidate's standing is then a function of the evidence available now, re-scor
 | **Sequence-Level (M*-S)** | Dilated-CNN meta model (~367K params) with logit-space residual blend. The promoted checkpoint is `m1s_v4_cleanannot`; see [Results: M1](meta_layer/results/m1_canonical.md). Same I/O protocol as base models |
 | **M2 Series** | Alternative splice site detection. The promoted checkpoint is `m2s_v4_cleanannot`. See [Results: M2](meta_layer/results/m2_alternative.md) |
 | **M3 Series** | Novel-site discovery (junction-supported). M3-S (`m3_v1`) is the best novel-site ranker — the only meta model to beat base on anti-circular D1/D2 truth; the M3-R candidate refiner is an instructive negative. See [Results: M3](meta_layer/results/m3_novel.md) |
-| **Variant Effect (M4)** | Per-variant delta scoring with splice consequence prediction, validated on 13 disease-gene variants; cryptic site positions match RNA-seq within 2bp. See [`examples/variant_analysis/`](../examples/variant_analysis/) |
+| **Variant Effect (M4)** | Per-variant delta scoring with splice consequence prediction, validated on 13 disease-gene variants; cryptic site positions match RNA-seq within 2bp. See [`examples/variant_analysis/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/variant_analysis/) |
 | **Smart Checkpointing** | Per-chromosome parquet saves, disk-backed gene cache, HDF5 shard packing, `--resume` support |
 
 

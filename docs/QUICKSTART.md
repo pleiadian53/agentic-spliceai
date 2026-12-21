@@ -399,7 +399,7 @@ pip install -r requirements.txt
 - [Full README](README.md) - Complete documentation
 - [API Reference](api/ENDPOINTS.md) - Detailed API documentation
 - [Biology Background](biology/README.md) - Splice site biology primer
-- [Examples](examples/) - More example scripts
+- [Examples](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples) - More example scripts
 
 ---
 

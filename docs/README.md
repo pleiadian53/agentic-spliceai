@@ -1,10 +1,22 @@
-# Agentic-SpliceAI Documentation
+# Agentic-SpliceAI
 
-Central documentation hub for **Agentic-SpliceAI**, an open-source framework for adaptive splice-site prediction and novel isoform discovery — combining foundation models, multimodal biological evidence, and agentic AI reasoning.
+Agentic-SpliceAI finds RNA isoforms that gene annotations do not contain. The splice sites annotations leave out, those specific to a disease, induced by a variant, or used in only one tissue, are a large and under-explored space of candidate drug targets. Finding them takes more than a better sequence model. It takes evidence from many sources, and a judgment about what that evidence supports.
+
+![A five-band architecture stack read bottom to top: RNA sequence and evidence tracks, a pluggable base layer of splice-site predictors, a shared multimodal representation carrying four heads (M1 canonical, M2 alternative, M3 novel, M4 perturbation-induced), an agentic layer of literature, expression, clinical and structure agents that sends evidence back down, and validated novel isoforms as the output.](images/agentic-spliceai-architecture.svg)
+
+***Figure 1.** The system, read from the bottom up. Foundation models score the sequence; one shared representation combines those scores with conservation, chromatin and RNA-seq evidence; four heads sit on it, one per question asked about a site; and agents check each candidate against evidence published and measured since the model was trained.*
+
+| Start with | |
+| --- | --- |
+| [Vision](vision.md) | What novel isoform discovery is for, and why incomplete annotations are a drug-discovery problem |
+| [Capabilities](capabilities.md) | What runs today, component by component |
+| [Architecture](architecture/README.md) | The layers in detail, with the [five-band workflow](architecture/workflow.md) |
+| [Results and findings](meta_layer/results/README.md) | Measured performance for M1 to M3, with evaluation protocols |
+| [Quick start](QUICKSTART.md) | First predictions, the Bioinformatics Lab UI, the research agent |
 
 ---
 
-## 📁 Topic Index
+## Topic index
 
 ### Getting Started
 
@@ -20,6 +32,7 @@ Central documentation hub for **Agentic-SpliceAI**, an open-source framework for
 | Document | Description |
 | --- | --- |
 | [architecture/README.md](architecture/README.md) | System architecture overview |
+| [architecture/workflow.md](architecture/workflow.md) | The five-band workflow, from genomic resources to validated output |
 | [architecture/STRUCTURE.md](architecture/STRUCTURE.md) | Full project directory structure |
 | [architecture/PACKAGE_ORGANIZATION.md](architecture/PACKAGE_ORGANIZATION.md) | Package organization guide |
 
@@ -169,7 +182,7 @@ M4 covers splicing changes induced by a perturbation. Work started with sequence
 
 ---
 
-## 📖 Documentation Conventions
+## Documentation conventions
 
 - **`docs/`** — Official, centralized documentation (mkdocs + Obsidian). All new tutorial and reference notes go here.
 - **Package-level `docs/`** (e.g., `src/agentic_spliceai/docs/`) — Temporary working notes close to the code. Promoted to `docs/<topic>/` when mature.
@@ -177,7 +190,7 @@ M4 covers splicing changes induced by a perturbation. Work started with sequence
 
 ---
 
-## 🎯 Find What You Need
+## Find what you need
 
 | I want to... | Go to |
 |---|---|

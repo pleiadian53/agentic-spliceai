@@ -194,6 +194,6 @@ This checks:
   - [`README.md`](README.md) - Project overview and vision
   - [`QUICKSTART.md`](QUICKSTART.md) - Quick start guide
   - [`architecture/STRUCTURE.md`](architecture/STRUCTURE.md) - Complete project structure
-  - [`docs/`](docs/) - Comprehensive documentation
+  - [`docs/`](README.md) - Comprehensive documentation
 - **Meta-SpliceAI**: https://github.com/pleiadian53/meta-spliceai
 - **Agentic AI Lab**: https://github.com/pleiadian53/agentic-ai-lab

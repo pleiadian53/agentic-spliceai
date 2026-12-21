@@ -35,9 +35,6 @@ comes next"; the ledger answers "what currently runs and how mature is
 it". Applications are curated bundles of example milestones; products
 (not yet any) are applications graduated to deployable commitments.
 
-See [`dev/system_design/`](../dev/system_design/) for the underlying R&D
-methodology (portable across projects).
-
 ---
 
 ## Phase Details

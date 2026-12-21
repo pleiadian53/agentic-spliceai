@@ -116,6 +116,10 @@ plugins:
       show_input: True
       no_input: False
 
+# Pages kept out of the navigation on purpose
+not_in_nav: |
+  /applications/_template.md
+
 # Navigation
 nav:
   - Home: README.md
@@ -143,6 +147,7 @@ nav:
       - Data Preparation CLI: base_layer/DATA_PREPARATION_CLI.md
       - Processing Architecture: base_layer/PROCESSING_ARCHITECTURE.md
       - Position & Coordinate Systems: base_layer/POSITION_COORDINATE_SYSTEMS.md
+      - Coordinate Adjustment: base_layer/COORDINATE_ADJUSTMENT.md
   - Multimodal Features:
       - Feature Catalog: multimodal_feature_engineering/feature_catalog.md
   - Meta Layer:
@@ -180,8 +185,23 @@ nav:
       - DeepSpeed Training: foundation_models/training/deepspeed_training.md
   - Applications:
       - Overview: applications/README.md
+      - Use Cases: applications/use_cases.md
+      - Application Ledger:
+          - Canonical Splice Prediction: applications/canonical_splice_prediction/README.md
+          - Adaptive Splice Prediction: applications/adaptive_splice_prediction/README.md
+          - Multimodal Features: applications/multimodal_features/README.md
+          - Genomic Data Preparation: applications/genomic_data_preparation/README.md
+          - Foundation Model Predictors: applications/foundation_model_predictors/README.md
+          - Variant Analysis: applications/variant_analysis/README.md
+          - Saturation Mutagenesis & Validation: applications/variant_analysis/saturation_mutagenesis_and_validation.md
+          - Novel Isoform Discovery: applications/novel_isoform_discovery/README.md
+          - Agentic Validation: applications/agentic_validation/README.md
+          - Bioinformatics Lab UI: applications/bioinformatics_lab_ui/README.md
+      - Products: products/README.md
       - Isoform Discovery: isoform_discovery/README.md
-      - Variant Analysis: variant_analysis/README.md
+      - Variant Analysis:
+          - Overview: variant_analysis/README.md
+          - Negative Strand & Variant Effects: variant_analysis/negative_strand_and_variant_effects.md
   - Agency:
       - Overview: agency/README.md
       - Memory Tutorial: agency/AGENTIC_MEMORY_TUTORIAL.md
@@ -204,6 +224,16 @@ nav:
       - Overview: biology/README.md
   - Bioinformatics:
       - Overview: bioinformatics/README.md
+      - Reference Genome Foundations: bioinformatics/reference_genome_foundations.md
+  - ML Engineering:
+      - I/O Bottlenecks & DataLoader: ml_engineering/data_pipeline/io_bottlenecks_dataloader.md
+      - Sharding & I/O Efficiency: ml_engineering/data_pipeline/sharding_and_io_efficiency.md
+      - Stochastic Training Data: ml_engineering/data_pipeline/stochastic_training_data.md
+      - Batch Size & Learning Rate: ml_engineering/optimization/batch_size_and_learning_rate.md
+      - Temperature Scaling: ml_engineering/probability_calibration/temperature_scaling.md
+  - Compute:
+      - Overview: compute/README.md
+      - Remote Training Options: compute/remote_training_options.md
   - Workflows:
       - Overview: workflows/README.md
       - Meta-Layer MLOps (M1-S/M2-S/M3):

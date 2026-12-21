@@ -1,4 +1,4 @@
-> The five bands of the pipeline, from genomic resources to validated output. The layer-by-layer design is in [Architecture overview](README.md); the entry point is the [repository README](../../README.md).
+> The five bands of the pipeline, from genomic resources to validated output. The layer-by-layer design is in [Architecture overview](README.md); the entry point is the [repository README](https://github.com/pleiadian53/agentic-spliceai#readme).
 
 # Workflow: prediction to discovery
 

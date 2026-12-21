@@ -1,4 +1,4 @@
-> Running the experimental foundation-model sub-project. Setup details are in [`foundation_models/README.md`](../../foundation_models/README.md).
+> Running the experimental foundation-model sub-project. Setup details are in [`foundation_models/README.md`](https://github.com/pleiadian53/agentic-spliceai/blob/main/foundation_models/README.md).
 
 # Foundation model experiments
 
@@ -35,6 +35,6 @@ sky launch foundation_models/configs/skypilot/train_classifier_a40.yaml
 | Classifier training | CPU only | Full precision | Full precision |
 | Evo2 40B | Not feasible | Tight | Comfortable |
 
-**See**: [`foundation_models/README.md`](../../foundation_models/README.md) for detailed setup
+**See**: [`foundation_models/README.md`](https://github.com/pleiadian53/agentic-spliceai/blob/main/foundation_models/README.md) for detailed setup
 
 ### Splice Site Prediction
