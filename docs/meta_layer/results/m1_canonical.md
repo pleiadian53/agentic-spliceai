@@ -4,7 +4,7 @@
 
 **Bottom line:** the base model is already strong on canonical sites, and M1-S removes about four in ten of its remaining errors: macro PR-AUC **0.982 → 0.991** over every position, with false positives 4,672 → 3,092 and false negatives 5,556 → 2,787 at each model's best-F1 threshold. The more interesting result is *which modality* delivers that reduction: the splice-junction evidence.
 !!! warning "Some figures on this page predate the exact metric (2026-12)"
-    PR-AUC used to be computed on a 1% background sample, with the near-perfect "neither" class averaged in, which is how this page came to report 0.9998. The bottom line above is the exact rerun over all 365,113,565 test positions. Tables further down, including the ablation, have not been rerun and are on the earlier metric; read them for direction and ranking, not for absolute values.
+    PR-AUC used to be computed on a 1% background sample, with the near-perfect "neither" class averaged in, which is how this page came to report 0.9998. The bottom line and the M1-S headline table are the exact rerun over all 365,113,565 test positions. The M1-P section, the ablation and the earlier rows of the version history have not been rerun and are on the earlier metric; read them for direction and ranking, not for absolute values.
 
 
 ---
@@ -39,15 +39,13 @@ The promoted canonical model: a ~367K-parameter three-stream dilated CNN over ba
 
 | | Base (OpenSpliceAI) | M1-S (v4) |
 |-|---------------------|-----------|
-| Macro PR-AUC | 0.9986 | **0.9998** |
-| Donor / acceptor PR-AUC | — | 0.99969 / 0.99974 |
-| Its own F1-optimal threshold | 0.40 | 0.99 |
-| Recall / precision there | 0.952 / 0.946 | **0.974 / 0.975** |
-| FP / FN there | 5,900 / 5,134 | **2,700 / 2,748** |
+| Macro PR-AUC, over every position | 0.982 | **0.991** |
+| Donor / acceptor PR-AUC | 0.983 / 0.981 | 0.988 / 0.993 |
+| Its own F1-optimal threshold | 0.44 | 0.99 |
+| Recall / precision there | 0.949 / 0.956 | **0.974 / 0.971** |
+| FP / FN there | 4,672 / 5,556 | **3,092 / 2,787** |
 
-Validation macro PR-AUC was 0.99835 at the best epoch (epoch 8).
-
-Each model is scored at *its own* F1-optimal threshold, because the two score distributions differ enough that one shared cutoff misrepresents at least one of them. On that footing M1-S wins on all four counts: higher recall, higher precision, 54% fewer false positives and 46% fewer false negatives.
+Each model is scored at *its own* F1-optimal threshold, because the two score distributions differ enough that one shared cutoff misrepresents at least one of them. On that footing M1-S wins on all four counts: higher recall, higher precision, 34% fewer false positives and 50% fewer false negatives.
 
 !!! warning "These counts were corrected in 2026-08"
     The sweep that produces them retains every splice site but only 1% of the "neither" positions, so a raw false-positive count off that sample understates the truth by about 100x. An earlier version of this page quoted **FP 346** at an F1-optimal threshold of 0.35. That figure was the subsampled count, and the threshold was itself an artifact of the same inflation: with false positives counted at 1% weight, loosening the threshold looks nearly free, so the apparent optimum slid down to 0.35.
@@ -79,7 +77,7 @@ Every entry below is the **same architecture** (`concat_fusion`). What changed w
 | prob blend | hyperparameter | probability-space blend of base + meta | val PR-AUC 0.9899, test 0.9994 |
 | logit blend | hyperparameter | learned logit-space blend (α = 0.535, per-class T = [1.18, 0.94, 1.14]) | val PR-AUC 0.9954, test 0.9996; FN 643, FP 13,427; recovers 93–95% of base signal on MYBPC3 donor-loss (prob blend: 68–71%) |
 | `encode_rbp` → `neuronal_rbp` | **corpus** | RBP channel widened to the neuronal union | superseded before promotion |
-| **`neuronal_rbp` → `cleanannot`** | **corpus** | minus-strand-corrected annotation | **current promoted model** — macro PR-AUC 0.9986 → 0.9998 |
+| **`neuronal_rbp` → `cleanannot`** | **corpus** | minus-strand-corrected annotation | **current promoted model** — macro PR-AUC 0.982 → 0.991 on the exact metric |
 
 Blend mode is a `config.pt` field, not a version — every checkpoint on disk now uses `logit`. The promoted model's canonical ID is **`m1s.concat_fusion.cleanannot`**; its directory keeps the historical name `m1s_v4_cleanannot`, where the `v4` is the corpus generation and never referred to the `xattn_fusion` architecture. See the [naming convention](../methods/naming_convention.md) and the [workflow overview](../../workflows/meta_layer/README.md#3-three-independent-config-levers).
 
@@ -87,6 +85,6 @@ Blend mode is a `config.pt` field, not a version — every checkpoint on disk no
 
 ## Takeaways
 
-- The canonical task is effectively saturated (macro PR-AUC 0.9998); improvements are now measured in hundreds of avoided errors, not PR-AUC points.
+- The base model is already strong on canonical sites (macro PR-AUC 0.982), and M1-S takes it to 0.991; in counts, that is about 4,300 fewer errors over 365 M positions.
 - **Junction support is the load-bearing modality** for canonical refinement, in both the position-level and sequence models.
 - Epigenetic / RBP / chromatin channels contribute little to *canonical* sites — a finding that turns out to matter a great deal for [M3](m3_novel.md), where the same tracks are asked to do more.

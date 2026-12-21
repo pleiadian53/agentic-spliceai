@@ -157,9 +157,9 @@ for stage in $STAGES; do
 done
 
 cat > "$OUT/MANIFEST.yaml" <<EOF
-status: candidate
+status: experimental
 produced_by:
-- examples/meta_layer/shared/ops_reeval_exact_prauc_pod.sh (stages: $STAGES; ablation: $ABLATION)
+- "examples/meta_layer/shared/ops_reeval_exact_prauc_pod.sh (stages: $STAGES; ablation: $ABLATION)"
 superseded_by: null
 notes: >
   Exact PR-AUC over every position for the promoted M1-S and M2-S models,

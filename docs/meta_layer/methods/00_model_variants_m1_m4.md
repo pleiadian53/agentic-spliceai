@@ -648,7 +648,7 @@ ref_probs, alt_probs, delta = model.predict_with_delta(
 
 | Variant | Status | Next milestone |
 |---------|--------|----------------|
-| M1-S | **Done** — v4_cleanannot (held-out test macro PR-AUC 0.9998, FN −94% vs base) | M2a/alt-site eval done (09) |
+| M1-S | **Done** — v4_cleanannot (held-out test macro PR-AUC 0.982 → 0.991 over every position; at each model's best-F1 threshold, FP 4,672 → 3,092 and FN 5,556 → 2,787) | M2a/alt-site eval done (09) |
 | M2a | Next | Evaluate M1-S on Ensembl \ MANE sites |
 | M2b | Planned | Evaluate M1-S on GENCODE \ MANE sites |
 | M2c-S | Planned | Train on GENCODE with tier-weighted labels |

@@ -104,8 +104,8 @@ produced_by:                  # required: command(s) or script(s) that produced 
 superseded_by: null           # null, or the name of the replacement artifact
 created: 2026-05-23           # optional: ISO date
 notes: >                      # one-paragraph human description
-  Canonical M1-S. Held-out macro PR-AUC 0.9998 vs base 0.9986;
-  at F1-opt, P/R/F1 ≈ 0.997. Promoted in settings.yaml.
+  Canonical M1-S. Held-out macro PR-AUC 0.991 vs base 0.982, exact over
+  every position; at F1-opt, P/R/F1 ≈ 0.97. Promoted in settings.yaml.
 tags:                         # optional: free-form labels for filtered views
   - demo:ui_integration
   - corpus:cleanannot
