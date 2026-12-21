@@ -45,6 +45,7 @@ rate, so a coordinate/build regression cannot pass silently.
 | 05 | `05_extract_kd_junctions.py` | `data/mane/GRCh38/m4_junctions/<experiment>_<file>.parquet` + `manifest.json` | position-level M4: junction read counts from ENCODE GRCh38 BAMs, streamed and deleted. `--targets all` = every HepG2 knockdown (232 + 26 controls, 516 BAMs, ~5 h on a pod) |
 | 06 | `06_pilot_junction_usage.py` | `data/mane/GRCh38/m4_junctions/pilot_report.json` (or `--report`) | label QC per knockdown: read quality, agreement with rMATS, replicate agreement, induced sites and their excess over a control-vs-control noise floor. `--workers` for all knockdowns |
 | 07 | `07_compare_counts_with_rmats.py` | `output/meta_layer/m4_labels/count_match/` | provenance check: matches every rMATS replicate (per-replicate skipping-junction counts) to the BAM it came from among all counted BAMs; per regulator and side, whether rMATS used the same knockdown and control libraries as our labels. About a minute on a laptop |
+| 08 | `08_build_position_labels.py` | `data/mane/GRCh38/m4_labels/position/` (site, junction and spanning-depth tables per sample) | position-level M4 labels: per-site usage with counts, under the transcript-compatibility denominator. `--validate` runs four correctness checks on one sample (seconds on a laptop); all 516 samples belong on a pod |
 
 ## Final label set (consumed by M4 training)
 

@@ -1,4 +1,4 @@
-# M4-P: labels and architecture for a position-level, regulator-conditional usage model
+# M4K-S: labels and architecture for a position-level, regulator-conditional usage model
 
 **Status:** design, 2026-12-19. Successor to [`m4_position_level_scoping.md`](m4_position_level_scoping.md),
 which established the question and the data. This note fixes the two things that note left open:
@@ -101,8 +101,10 @@ junction head (§4) from "later work" to part of the design.
 | Intron retention | No new sites; a **matched drop at both ends** of one intron, visible only if unspliced reads are counted |
 
 Two consequences for the build. First, intron retention needs a boundary-spanning read count that
-`regtools junctions extract` does not produce. Second, mutually exclusive exons are the clearest
-single argument for a junction-level output.
+the junction counter does not produce: it keeps only reads with an `N` in the CIGAR, so a read lying
+continuously across a splice site is discarded. Adding those reads is an edit to that loop, a second
+pass over the alignments. Second, mutually exclusive exons are the clearest single argument for a
+junction-level output.
 
 ### 1.6 Anchors, and why the model needs two heads
 
@@ -161,8 +163,11 @@ Three reasons, and one caveat.
 1. **It already produces the right object.** `MetaSpliceModel`
    (`src/agentic_spliceai/splice_engine/meta_layer/models/meta_splice_model_v3.py`) maps a 5,001 bp
    window of sequence, 3 base-score channels and 9 multimodal tracks to a per-position representation.
-   Everything that changes is downstream of the fusion blocks. `MetaSpliceConfig` already reserves the
-   `"M4-S"` variant string.
+   Everything that changes is downstream of the fusion blocks, and `MetaSpliceConfig`'s `variant`
+   field takes an arbitrary string, so a new variant needs no structural change. It cannot be
+   `"M4-S"`: that string is already documented on `predict_delta()` for reference-versus-alternate
+   variant scoring, which is M4V. The per-nucleotide knockdown model is **M4K-S**, following the
+   `<variant>.<arch>.<corpus>` convention, where the letter after M4 names the perturbation type.
 2. **It is trained on the sites that can have partial usage.** M1-S learns MANE, where nearly every
    site is constitutive at usage 1. M2-S is trained on Ensembl precisely to catch competing donors and
    minor isoforms.
@@ -177,7 +182,7 @@ interact with the position features. Sweep hidden width; do not inherit it.
 
 ---
 
-## 3. M4-P
+## 3. M4K-S
 
 ```
 sequence (4 ch) ─────────► sequence encoder ─┐
@@ -387,8 +392,10 @@ The P1 junction tables exist for all 232 HepG2 knockdowns, so nothing below wait
 
 ## 6. Open questions before P2a
 
-1. **Unspliced reads.** Intron retention needs them and `regtools junctions extract` does not produce
-   them. Second pass over the BAMs, or exclude retention from v1 and say so?
+1. **Unspliced reads.** Intron retention needs them and the junction counter discards them, keeping
+   only reads with an `N` in the CIGAR. The first version of the labels ships without them, so
+   retention is out of scope and exonic positions carry no label; the second pass over the alignments
+   comes before training.
 2. **Hidden width.** H = 32 was chosen for a classification head with no conditioning. FiLM on 32
    channels is a narrow bottleneck for 233 regulators.
 3. **Where φ is tied.** Per position is most flexible and easiest to abuse; per regulator, or per
