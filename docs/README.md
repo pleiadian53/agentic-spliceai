@@ -2,9 +2,13 @@
 
 Agentic-SpliceAI finds RNA isoforms that gene annotations do not contain. The splice sites annotations leave out, those specific to a disease, induced by a variant, or used in only one tissue, are a large and under-explored space of candidate drug targets. Finding them takes more than a better sequence model. It takes evidence from many sources, and a judgment about what that evidence supports.
 
+![An iceberg-style picture of one gene. Above a waterline sit the two isoforms a gene annotation contains. Below it, in deepening blue, lie many more isoforms the annotation leaves out; three are lit: a disease-specific one with a cryptic exon, a variant-induced one with a shifted splice site, and a tissue-specific one with an alternative exon. On the right, six sources of evidence converge on a single point of judgment, which casts light across the hidden isoforms and lifts one above the waterline as a candidate drug target.](images/agentic-spliceai-hidden-isoforms.svg)
+
+***Figure 1.** What annotations contain, and what they leave out. The hidden isoforms are found by bringing many kinds of evidence to bear and judging what they support; the one that surfaces is a candidate, not a certainty. The isoforms in this picture are drawings.*
+
 ![A five-band architecture stack read bottom to top: RNA sequence and evidence tracks, a pluggable base layer of splice-site predictors, a shared multimodal representation carrying four heads (M1 canonical, M2 alternative, M3 novel, M4 perturbation-induced), an agentic layer of literature, expression, clinical and structure agents that sends evidence back down, and validated novel isoforms as the output.](images/agentic-spliceai-architecture.svg)
 
-***Figure 1.** The system, read from the bottom up. Foundation models score the sequence; one shared representation combines those scores with conservation, chromatin and RNA-seq evidence; four heads sit on it, one per question asked about a site; and agents check each candidate against evidence published and measured since the model was trained.*
+***Figure 2.** The system, read from the bottom up. Foundation models score the sequence; one shared representation combines those scores with conservation, chromatin and RNA-seq evidence; four heads sit on it, one per question asked about a site; and agents check each candidate against evidence published and measured since the model was trained.*
 
 | Start with | |
 | --- | --- |

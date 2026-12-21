@@ -5,17 +5,23 @@
 
 Agentic-SpliceAI finds RNA isoforms that gene annotations do not contain. The splice sites annotations leave out, those specific to a disease, induced by a variant, or used in only one tissue, are a large and under-explored space of candidate drug targets. Finding them takes more than a better sequence model. It takes evidence from many sources, and a judgment about what that evidence supports.
 
+<p align="center">
+  <img src="docs/images/agentic-spliceai-hidden-isoforms.svg" width="860" alt="An iceberg-style picture of one gene. Above a waterline sit the two isoforms a gene annotation contains. Below it, in deepening blue, lie many more isoforms the annotation leaves out; three are lit: a disease-specific one with a cryptic exon, a variant-induced one with a shifted splice site, and a tissue-specific one with an alternative exon. On the right, six sources of evidence converge on a single point of judgment, which casts light across the hidden isoforms and lifts one above the waterline as a candidate drug target."/>
+</p>
+
+***Figure 1.** What annotations contain, and what they leave out. The hidden isoforms are found by bringing many kinds of evidence to bear and judging what they support; the one that surfaces is a candidate, not a certainty. The isoforms in this picture are drawings.*
+
 So the system is built as an **agentic AI system with hierarchical multi-task prediction**. Foundation models score the sequence; one shared multimodal representation combines those scores with conservation, chromatin and RNA-seq evidence; four task heads sit on that representation, one per question asked about a site; and a layer of agents checks each candidate against evidence published and measured since the model was trained.
 
 <p align="center">
   <img src="docs/images/agentic-spliceai-architecture.svg" width="860" alt="A five-band architecture stack read bottom to top. RNA sequence and six evidence tracks feed a pluggable base layer of splice-site predictors. Their scores join the evidence in one shared multimodal representation, on which four task heads sit: M1 canonical, M2 alternative, M3 novel, M4 perturbation-induced, each asking a different question about the same site. The heads pass candidate sites up to an agentic layer of literature, expression, clinical and structure agents, which sends evidence back down. The output is validated novel isoforms, prioritized targets and reclassified variants."/>
 </p>
 
-***Figure 1.** The system, read from the bottom up. The dashed arrow is the part that makes it agentic: evidence flows back down, so a candidate's standing is re-scored as more of it arrives.*
+***Figure 2.** The system, read from the bottom up. The dashed arrow is the part that makes it agentic: evidence flows back down, so a candidate's standing is re-scored as more of it arrives.*
 
 Three ideas carry the design.
 
-**One representation, many tasks.** Canonical, alternative, novel and perturbation-induced splice sites are not four separate problems. They share a substrate: the same sequence, the same chromatin state, the same conservation. The system learns that substrate once (as the wide bar in Figure 1) and puts a task-specific head on top of it. Evidence that a site is real is reusable; what differs between tasks is which sites count as the answer.
+**One representation, many tasks.** Canonical, alternative, novel and perturbation-induced splice sites are not four separate problems. They share a substrate: the same sequence, the same chromatin state, the same conservation. The system learns that substrate once (as the wide bar in Figure 2) and puts a task-specific head on top of it. Evidence that a site is real is reusable; what differs between tasks is which sites count as the answer.
 
 **Four questions, not four difficulty levels.** The heads are not a ladder someone set out to climb. Each asks a different question about a splice site, and the questions come from the biology. M1 asks where the sites are that a curated annotation describes, which is the question a conventional splice-site predictor answers. M2 asks which sites are used in one context and not another, which is the point at which context stops being optional. M3 asks what is there that nobody has written down, so the evidence has to come from reads rather than from a catalogue. M4 asks what changes when the cell's regulatory state changes, which no annotation can answer even in principle, because the answer is a measurement rather than a catalogue entry.
 
@@ -25,15 +31,15 @@ That the four happen to get harder in that order is a consequence, not the reaso
   <img src="docs/images/agentic-spliceai-task-hierarchy.svg" width="860" alt="The same four-exon gene drawn four times, once per question. M1 marks the splice sites a curated annotation already contains. M2 adds an alternative acceptor inside an exon, present in a broader annotation but scored low by the base model. M3 adds a cryptic exon sitting in an intron, absent from every annotation and visible only as RNA-seq junction reads. M4 adds a site silent in control cells and used only after a regulator is knocked down. Down the four rows the question sits further from what any annotation records, so the evidence that can answer it gets thinner."/>
 </p>
 
-***Figure 2.** One locus, four questions. Each head is asking something different about the same stretch of RNA, and the kind of evidence that can answer it changes with the question. The genes and reads in this picture are drawings.*
+***Figure 3.** One locus, four questions. Each head is asking something different about the same stretch of RNA, and the kind of evidence that can answer it changes with the question. The genes and reads in this picture are drawings.*
 
-**Evidence that does not stand still.** What is known about splicing changes with the experiments. A site no dataset supported last year may be supported by one published since, and a variant's clinical standing is revised as submissions accumulate. A prediction scored once and filed is out of date by construction, so the top band of Figure 1 is not a reporting step: the agents gather current literature, expression and clinical evidence, weigh it, and state what it supports.
+**Evidence that does not stand still.** What is known about splicing changes with the experiments. A site no dataset supported last year may be supported by one published since, and a variant's clinical standing is revised as submissions accumulate. A prediction scored once and filed is out of date by construction, so the top band of Figure 2 is not a reporting step: the agents gather current literature, expression and clinical evidence, weigh it, and state what it supports.
 
 <p align="center">
   <img src="docs/images/agentic-spliceai-evidence-over-time.svg" width="860" alt="Two candidate splice sites tracked left to right as agents gather evidence. Both start at a similar score from the model. A cryptic exon in a patient gene rises as a published report, then patient RNA-seq, then a clinical association support it. A site that looked disease-specific falls instead: the expression agent finds the same junction in healthy controls and no clinical association is found."/>
 </p>
 
-***Figure 3.** Why validation is a re-scoring step and not a reporting one. Evidence cuts both ways, and the second candidate is the reason the layer is worth building: without it, a plausible-looking site stays plausible.*
+***Figure 4.** Why validation is a re-scoring step and not a reporting one. Evidence cuts both ways, and the second candidate is the reason the layer is worth building: without it, a plausible-looking site stays plausible.*
 
 ## The four questions
 
