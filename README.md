@@ -9,7 +9,7 @@ Agentic-SpliceAI finds RNA isoforms that gene annotations do not contain. The sp
   <img src="docs/images/agentic-spliceai-hidden-isoforms.svg" width="860" alt="An iceberg-style picture of one gene. Above a waterline sit the two isoforms a gene annotation contains. Below it, in deepening blue, lie many more isoforms the annotation leaves out; three are lit: a disease-specific one with a cryptic exon, a variant-induced one with a shifted splice site, and a tissue-specific one with an alternative exon. On the right, six sources of evidence converge on a single point of judgment, which casts light across the hidden isoforms and lifts one above the waterline as a candidate drug target."/>
 </p>
 
-***Figure 1.** What annotations contain, and what they leave out. The hidden isoforms are found by bringing many kinds of evidence to bear and judging what they support; the one that surfaces is a candidate, not a certainty. The isoforms in this picture are drawings.*
+***Figure 1.** Most of a gene lies below the waterline. Annotations chart the few isoforms above it; the disease-specific, variant-induced and tissue-specific ones stay submerged until evidence from many sources is weighed together and one of them is brought to the surface as a candidate drug target.*
 
 So the system is built as an **agentic AI system with hierarchical multi-task prediction**. Foundation models score the sequence; one shared multimodal representation combines those scores with conservation, chromatin and RNA-seq evidence; four task heads sit on that representation, one per question asked about a site; and a layer of agents checks each candidate against evidence published and measured since the model was trained.
 
@@ -31,7 +31,7 @@ That the four happen to get harder in that order is a consequence, not the reaso
   <img src="docs/images/agentic-spliceai-task-hierarchy.svg" width="860" alt="The same four-exon gene drawn four times, once per question. M1 marks the splice sites a curated annotation already contains. M2 adds an alternative acceptor inside an exon, present in a broader annotation but scored low by the base model. M3 adds a cryptic exon sitting in an intron, absent from every annotation and visible only as RNA-seq junction reads. M4 adds a site silent in control cells and used only after a regulator is knocked down. Down the four rows the question sits further from what any annotation records, so the evidence that can answer it gets thinner."/>
 </p>
 
-***Figure 3.** One locus, four questions. Each head is asking something different about the same stretch of RNA, and the kind of evidence that can answer it changes with the question. The genes and reads in this picture are drawings.*
+***Figure 3.** One locus, four questions. Each head is asking something different about the same stretch of RNA, and the kind of evidence that can answer it changes with the question.*
 
 **Evidence that does not stand still.** What is known about splicing changes with the experiments. A site no dataset supported last year may be supported by one published since, and a variant's clinical standing is revised as submissions accumulate. A prediction scored once and filed is out of date by construction, so the top band of Figure 2 is not a reporting step: the agents gather current literature, expression and clinical evidence, weigh it, and state what it supports.
 
