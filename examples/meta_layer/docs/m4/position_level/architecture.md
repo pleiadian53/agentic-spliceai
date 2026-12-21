@@ -1,6 +1,6 @@
 # M4K-S: labels and architecture for a position-level, regulator-conditional usage model
 
-**Status:** design, 2026-12-19. Successor to [`m4_position_level_scoping.md`](m4_position_level_scoping.md),
+**Status:** design, 2026-12-19. Successor to [`scoping.md`](scoping.md),
 which established the question and the data. This note fixes the two things that note left open:
 **what exactly the label is**, and **what the model looks like**.
 
@@ -174,7 +174,7 @@ Three reasons, and one caveat.
 3. **The architecture question is already answered.** The M2-S search found cat-fusion, local
    cross-attention and wider dilations all tie near PR-AUC 0.80, with global attention worse; the
    leverage was upstream in features and labels
-   (`m2/architecture_and_inductive_bias_lessons.md`). There is no case for a new fusion mechanism.
+   (`../../m2/architecture_and_inductive_bias_lessons.md`). There is no case for a new fusion mechanism.
 
 **Caveat:** that invariance was measured for a classification target with no conditioning input. It
 says fusion is not the lever; it does not promise H = 32 suffices once a regulator embedding must
@@ -203,7 +203,7 @@ regulator R ─► z_R (motif, ESM, binding) ─► γ(z_R), β(z_R)
   motif, ESM embedding, binding summary statistics) and emit per-channel scale and shift,
   `h_i ← γ(z_R) ⊙ h_i + β(z_R)`. FiLM is the smallest explicit interaction that touches every channel
   and preserves the trunk; the bilinear `hᵀ W z_R` of
-  [`02_model_architecture.md`](02_model_architecture.md) §3.2 is the general version.
+  [`02_model_architecture.md`](../event_level/02_model_architecture.md) §3.2 is the general version.
 
 Apply FiLM to the **last two** of the four fusion blocks. Early modulation makes the regulator rewrite
 low-level sequence features, which is harder to fit and biologically backwards.
@@ -243,7 +243,7 @@ tracks the depth actually available. Clip the offset to about ±8.
 
 **The baseline must not share noise with the label.** This is the trap measured at event level, where
 a no-learning rule beat every trained model because the same control noise sat on both sides
-([`01_training_data.md`](01_training_data.md) §5). The offset form *increases* the exposure, since
+([`01_training_data.md`](../event_level/01_training_data.md) §5). The offset form *increases* the exposure, since
 `u₀` enters the prediction directly. Per control batch: split the control replicates, estimate `ũ₀`
 from one side, take label counts from the knockdown only, and never recycle the replicate that
 produced `ũ₀`. Where replicates are too few, fall back to the out-of-batch baseline. **Verify** by
@@ -374,7 +374,7 @@ Does not buy: transcripts. Two junctions supported by different short reads need
 molecule, so isoforms with usage proportions remain a separate problem needing non-overlap
 constraints and, realistically, long reads. This is also why "molecular inclusion" stayed
 unidentifiable in §1.4. See
-[`../../../../docs/meta_layer/methods/03_virtual_transcripts_and_junction_pairing.md`](../../../../docs/meta_layer/methods/03_virtual_transcripts_and_junction_pairing.md).
+[`../../../../../docs/meta_layer/methods/03_virtual_transcripts_and_junction_pairing.md`](../../../../../docs/meta_layer/methods/03_virtual_transcripts_and_junction_pairing.md).
 
 ---
 

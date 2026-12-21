@@ -1,6 +1,9 @@
 # M4 Evaluation Settings and Modeling Assumptions
 
-This is the reference definition of the M4 evaluation settings (S0–S3), the support budget k, and the modeling assumptions every M4 result depends on. [Tutorial part 3](03_training_and_evaluation.md) explains the settings with examples; when the two differ, this document is the definition. It applies to both M4 tracks: event-level ΔPSI regression and position-level junction usage (section 6).
+> **Parked track.** This page describes the event-level M4, which needs the competing sites to be known in advance. The current direction is the [position level](../position_level/); [this track's README](README.md) records what the event-level work established and the caveats that apply to every number here.
+
+
+This is the reference definition of the M4 evaluation settings (S0–S3), the support budget k, and the modeling assumptions every M4 result depends on. [Part 3](03_training_and_evaluation.md) explains the settings with examples; when the two differ, this document is the definition. It applies to the event-level track. The position-level track is defined separately; see section 6.
 
 ---
 
@@ -30,7 +33,7 @@ Two things can be new when a prediction is made: the **regulator** (has M4 seen 
 
 There is no S4. "Seen" refers to **response labels** only: in every setting the target event's features (sequence, base scores, conservation, chromatin, GTEx usage, eCLIP binding, out-of-batch control baseline) are available. S3 is "response-unseen", not "nothing known".
 
-**S0 is not in-sample fit.** Scoring a model on cells it was trained on is training error, not a setting. S0 holds out cells whose event and regulator both appear elsewhere in training. (Tutorial part 3 described S0 as "in-sample fit"; this corrects it.)
+**S0 is not in-sample fit.** Scoring a model on cells it was trained on is training error, not a setting. S0 holds out cells whose event and regulator both appear elsewhere in training. (Part 3 described S0 as "in-sample fit"; this corrects it.)
 
 **Not settings:** the method, the feature set (compact or full), and k. Any method can be scored in any setting.
 
@@ -43,6 +46,8 @@ k changes how much is known about the regulator; the setting fixes what is known
 ## 4. Implementation contract (event-level benchmark)
 
 Verified in `examples/meta_layer/m4/01_m4_fewshot_benchmark.py` (`--setting S2|S3`):
+
+Two defaults shape every number and are easy to miss: the pooled fit is uniformly subsampled to 400,000 rows (`--pooled-max-rows`), and `--regulators N` scores only the N held-out regulators with the most significant test events.
 
 | Data role | S2 | S3 |
 |---|---|---|
@@ -63,25 +68,20 @@ Verified in `examples/meta_layer/m4/01_m4_fewshot_benchmark.py` (`--setting S2|S
 | A1 | Events in one gene share sequence, expression and evidence, so they are not independent | splits group by gene (by chromosome); an event-level random split would overstate generalisation to new genes |
 | A2 | Knockdowns that share control libraries share label noise | regulator folds keep whole control batches; the baseline PSI leaves out the row's batch |
 | A3 | Only information available before the knockdown is measured may enter X | `psi_kd`, `fdr`, `pvalue`, knockdown counts and the row's own control PSI are excluded ([part 1, section 5](01_training_data.md#5-columns-that-must-never-enter-x)) |
-| A4 | The regulator's identity is not an input | regulator information enters only through eCLIP binding (20 columns, null for 81 regulators) or support examples |
+| A4 | The regulator's identity is not an input | regulator information enters only through eCLIP binding (20 columns, of which 18 are null for the 81 regulators without eCLIP; the two indicator columns are 0 or 1 and never null) or support examples |
 | A5 | One cell context: all knockdowns are HepG2 | no claim of transfer to other cell types or tissues |
-| A6 | An unmeasured cell is unknown | missing cells are never imputed as 0 |
-| A7 | One label per (event, regulator), replicates pooled by rMATS | label noise enters through the significance filter and weights, not a noise model (planned: count likelihood) |
+| A6 | An unmeasured cell is unknown | missing cells are never imputed as 0, with one exception: the S2 response-history baseline predicts 0 for a query event that no training regulator has moved |
+| A7 | One label per (event, regulator), replicates pooled by rMATS | label noise enters through the significance filter and weights, not a noise model. A count likelihood was planned here and is now part of the position-level design instead |
 | A8 | Candidate events are supplied (rMATS's A3SS/A5SS calls) | the event-level task does not discover sites |
 | A9 | Each (regulator, alternative-site pair) carries total weight 1 | a site pair measured against several flanking exons is not over-counted |
 | A10 | Direction is scored only where it is defined | direction accuracy and sign AUROC on prespecified significant events (FDR < 0.05, \|ΔPSI\| ≥ 0.1, ≥ 20 reads per condition), always reported with magnitude error; macro-averaged over regulators |
 
 ## 6. Position-level
 
-The position-level task asks: given a genomic region, a perturbation and permitted biological context, at which nucleotide positions does donor or acceptor usage change, and by how much? A target is no longer one cell per event but a per-position profile over the region, and **no candidate sites are supplied**: every position is scored, so a site outside any rMATS event can be found.
+The position-level track has its own label definition, target and settings, and they are not these. It is defined in [`../position_level/architecture.md`](../position_level/architecture.md).
 
-The same four settings apply, with "event" read as "position in a gene": S1 predicts a known regulator's profile on held-out chromosomes, S3 a new regulator's profile on held-out chromosomes with no response labels from those genes. Genes are split with the same chromosome preset so the two tracks can be compared. Assumptions A1–A6, A9 and A10 carry over; A7 and A8 change:
-
-- **A7:** labels are changes in site usage computed from junction counts, with per-replicate counts kept so uncertainty can be modelled. A position whose partner sites have fewer than 20 reads in either condition is masked (unknown); a position with no junction reads counts as unchanged only where coverage was sufficient to observe it.
-- **A8:** nothing is supplied as a candidate. Annotation, GTEx and control junctions may enter only as input features, and discovery is evaluated by ranking all positions of held-out regions.
-
-The first position-level experiment uses S1, the cheapest setting in which regulator information can show its value.
+Two of the assumptions below cannot carry over to it even in spirit. A9 weights each (regulator, alternative-site pair) cluster, which has no meaning where no candidate list is supplied. A10 is defined on the prespecified significant set, which is an rMATS construct: a false-discovery rate, a minimum change and a read floor on an event. The position-level labels keep read counts per site instead and apply no threshold, so the set A10 describes does not exist there.
 
 ## Sources
 
-First defined in the M4 benchmark plan (2026-10-16); explained in [tutorial part 3](03_training_and_evaluation.md); implemented for S2/S3 in `examples/meta_layer/m4/01_m4_fewshot_benchmark.py`; results in [m4_fewshot_benchmark.md](m4_fewshot_benchmark.md).
+First defined in the M4 benchmark plan (2026-10-16); explained in [part 3](03_training_and_evaluation.md); implemented for S2/S3 in `examples/meta_layer/m4/01_m4_fewshot_benchmark.py`; results in [m4_fewshot_benchmark.md](fewshot_benchmark.md).

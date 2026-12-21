@@ -139,5 +139,5 @@ validate the **de-repression sign** on held-out SF3B1 and TDP-43 anchors.
 ## Related
 
 - Design + findings: [`../../meta_layer/docs/m4/`](../../meta_layer/docs/m4/)
-  (`m4_conditional_design.md`).
+  (`conditional_design.md`).
 - Sibling label workflow: [`../m3/README.md`](../m3/README.md) (novel splice sites).

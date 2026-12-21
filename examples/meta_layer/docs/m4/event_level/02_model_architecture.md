@@ -1,6 +1,9 @@
-# M4 Tutorial 2: Model Architecture
+# Event-level M4, part 2: model architecture
 
-*Part 2 of 4. Previous: [1. Training data](01_training_data.md). Next: [3. Training and evaluation](03_training_and_evaluation.md).*
+> **Parked track.** This page describes the event-level M4, which needs the competing sites to be known in advance. The current direction is the [position level](../position_level/); [this track's README](README.md) records what the event-level work established and the caveats that apply to every number here.
+
+
+*Part 2 of 5. Previous: [1. Training data](01_training_data.md). Next: [3. Training and evaluation](03_training_and_evaluation.md).*
 
 Part 1 defined one example $(e, R)$, its label $y = \Delta\mathrm{PSI}$, and a 229-column feature vector $X$. This part describes the models that consume it today, compares them with the conditional architecture M4 is meant to become, and works through a key design decision: should M4 predict the change directly, or predict the perturbed state and derive the change?
 
@@ -138,12 +141,14 @@ An event with 5 reads then contributes little, and an event with 500 reads a lot
 
 ### 4.4 Recommendation
 
+The log-odds offset in the first row survived into the position-level design; the rest of this table did not. The current form is in [`../position_level/architecture.md`](../position_level/architecture.md), which anchors the offset on the control usage of a position rather than on an event's baseline, keeps read counts as the label, and adds a dispersion head.
+
 | Choice | Recommendation |
 |---|---|
 | Output | perturbed PSI via a log-odds offset from $p_0$; report $\Delta$PSI as a derived quantity |
 | $p_0$ | an independent baseline (out-of-batch now; replicate split when feasible) |
 | Loss | beta-binomial on knockdown read counts; Huber on $\Delta$PSI as the baseline to beat |
-| Interaction | start with factorisation (section 3.2), then $g(h_e, z_R)$ with $z_R$ from computable sources |
+| Interaction | FiLM conditioning from a computed perturbation descriptor $z_R$, on the last fusion blocks. Factorisation (section 3.2) was the earlier recommendation and is not the current design |
 | Context $c$ | keep the slot; it is constant in this corpus |
 | Evaluation | always on $\Delta$PSI against held-out regulators and genes, with control batches kept whole |
 

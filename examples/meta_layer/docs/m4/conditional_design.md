@@ -1,8 +1,11 @@
 # M4 — Perturbation-Induced Splicing: one conditional model, not many variants
 
+> **Framing, independent of level.** This page argues for one conditional model with the perturbation as an input. Its worked examples come from the event-level track, which is [parked](event_level/README.md); the current direction is the [position level](position_level/). The roadmap section near the end describes event-level next steps that were not taken.
+
+
 **Status:** design note + first-instance validation (TDP-43/ALS). 2026-05-23.
 
-> **Update 2026-10-19: benchmark v1.** Step 2 has a held-out-regulator benchmark on the event-level corpus (`kd_events.parquet`, full geometry including the partner site); the corpus is **HepG2**, not K562/HepG2. Results in [`m4_fewshot_benchmark.md`](m4_fewshot_benchmark.md): zero-shot prediction on new genes is near chance (0.52); TabPFN learns from 256 examples (0.565, above 0.75 for U2AF1/U2AF2/SF3A3); an event's response to other knockdowns predicts a new one (0.669); and a no-learning rule based on the bounds of PSI (0.624) beats every learned zero-shot method. Knockdowns share control samples in 27 batches, so any comparison across regulators must keep batch-mates together.
+> **Update 2026-10-19: benchmark v1.** Step 2 has a held-out-regulator benchmark on the event-level corpus (`kd_events.parquet`, full geometry including the partner site); the corpus is **HepG2**, not K562/HepG2. Results in [`event_level/fewshot_benchmark.md`](event_level/fewshot_benchmark.md): zero-shot prediction on new genes is near chance (0.52); TabPFN learns from 256 examples (0.565, above 0.75 for core 3′ splice-site factors); an event's response to other knockdowns predicts a new one (0.669); and a no-learning rule based on the bounds of PSI (0.624) beats every learned zero-shot method. Knockdowns share control samples in 27 batches, so any comparison across regulators must keep batch-mates together.
 >
 > **Update 2026-07-28 — the labels now exist.** Roadmap step 1 (§6) is **built**:
 > the perturbation-paired ΔPSI corpus is `data/mane/GRCh38/m4_labels/kd_dpsi.parquet`
@@ -175,7 +178,7 @@ Genome-wide neuronal TDP-43 binding fetched via
 | Detection of the UNC13A cryptic donor | base P(splice)=**0.000** → **M2-S ≈0.5** (over threshold) | M2-S *detects* a cryptic site the base model misses entirely |
 | STMN2 cryptic acceptor | M2-S P≈**0.99** | detected |
 | TDP-43 ablation counterfactual (KO − WT) | Δ ≈ **−0.04** (donor) — **wrong sign** | de-repression **not** learned |
-| Integrated Gradients at the donor | **57% sequence / 43% multimodal**; `rbp_n_bound` top multimodal channel | the detection is mostly intrinsic splice grammar; RBP a real but secondary, *non-directional* signal |
+| Integrated Gradients at the donor | **67% sequence / 33% multimodal**; among multimodal channels, conservation leads, then H3K36me3, then `rbp_n_bound` | the detection is mostly intrinsic splice grammar; RBP a real but secondary, *non-directional* signal |
 
 **Root cause of the negative (two layers, both data not architecture):**
 1. **Identity-blind channel** (§4): the model never sees "TDP-43," only a generic
@@ -226,5 +229,5 @@ The honest negative is itself the result — and the spec for the next step.
 - Feature substrate: `splice_engine/features/dense_feature_extractor.py`
   (`_query_rbp`, the `rbp_n_bound` channel); RBP union parquet under
   `data/mane/GRCh38/rbp_data/`.
-- Related docs: `../meta_model_variants_m1_m4.md`, `../M3/m3_prerequisites.md`,
-  `../ood_generalization.md`.
+- Related docs: `../shared/meta_model_variants_m1_m4.md`, `../m3/m3_prerequisites.md`,
+  `../m2/ood_generalization.md`.

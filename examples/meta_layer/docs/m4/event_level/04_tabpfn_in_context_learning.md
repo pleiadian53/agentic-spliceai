@@ -1,6 +1,9 @@
-# M4 Tutorial 4: TabPFN and In-Context Learning
+# Event-level M4, part 4: TabPFN and in-context learning
 
-*Part 4 of 4. Previous: [3. Training and evaluation](03_training_and_evaluation.md).*
+> **Parked track.** This page describes the event-level M4, which needs the competing sites to be known in advance. The current direction is the [position level](../position_level/); [this track's README](README.md) records what the event-level work established and the caveats that apply to every number here.
+
+
+*Part 4 of 5. Previous: [3. Training and evaluation](03_training_and_evaluation.md).*
 
 Part 3 ended with a problem: given only 16 to 256 labelled events of a new regulator, a gradient-boosted model trained from scratch overfits and does worse than predicting zero. This part explains a different kind of model, a **tabular foundation model**, which does not train on those examples at all, and shows exactly how M4 uses one.
 
@@ -115,7 +118,7 @@ The three questions:
 2. **Does `pooled_tabpfn` beat `pooled`?** Yes (0.545 vs 0.520 at $k = 256$), but it is worse than `tabpfn` alone: the pooled prior carries little S3 signal, so correcting it is a weaker start than learning from the shots directly.
 3. **Which regulators does it learn?** The best are 3′ splice-site and core spliceosome factors (U2AF1 0.811, U2AF2 0.756, SF3A3 0.752, RBM25 0.764), QKI (0.813, a strong motif), and MAGOH (0.762, exon-junction complex): regulators with strong, consistent programs.
 
-The comparison with matrix factorisation (part 2) is the next experiment.
+Matrix factorisation (part 2) was to be the next experiment on this track. It was not run: the track is parked, and the bound structure that motivated it is now built into the position-level target instead.
 
 ---
 

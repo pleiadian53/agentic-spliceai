@@ -1,5 +1,8 @@
 # M4 benchmark: predicting a new regulator's splicing response
 
+> **Parked track.** This page describes the event-level M4, which needs the competing sites to be known in advance. The current direction is the [position level](../position_level/); [this track's README](README.md) records what the event-level work established and the caveats that apply to every number here.
+
+
 **Status:** v1, 2026-10-19. The first run (v0, 2026-10-17) leaked shared control noise between regulators (section 3.1); v1 reruns every method with control-batch-grouped folds and an out-of-batch baseline feature, and adds TabPFN v2. Development-stage results. Artifact: `output/meta_layer/m4_fewshot/` (registered, tag `m4`).
 
 M4 asks a conditional question that M1–M3 cannot: *if we knock down this RNA-binding protein, which splicing choices change, and in which direction?* This document records the first benchmark that answers it with held-out regulators, explains how the benchmark was built so that its gains are real, and states what the first numbers do and do not show.
@@ -136,7 +139,7 @@ Most of v0's apparent zero-shot signal was shared control noise.
 
 **A few hundred examples of a regulator help, if the learner has a prior.** TabPFN improves steadily with $k$ and overtakes XGBoost from $k = 64$; at $k = 256$ it reaches 0.565 overall and above 0.75 for core splicing factors. XGBoost trained on the same shots overfits. Stacking TabPFN on the pooled model (`pooled_tabpfn`) does not help, because the pooled prior itself carries little signal in S3.
 
-**The bound structure of PSI is the largest untapped signal.** A rule with no learning, predicting that events near full usage fall and events near zero rise, scores 0.624 in S3, above every trained method. The pooled model has the out-of-batch baseline as a feature but does not exploit it: squared-error regression on targets that are almost all near zero learns to predict tiny changes. Building the bound into the model (perturbed PSI through a log-odds offset from an independent baseline, [tutorial part 2](02_model_architecture.md)) is the most direct next step.
+**The bound structure of PSI is the largest untapped signal.** A rule with no learning, predicting that events near full usage fall and events near zero rise, scores 0.624 in S3, above every trained method. The pooled model has the out-of-batch baseline as a feature but does not exploit it: squared-error regression on targets that are almost all near zero learns to predict tiny changes. Building the bound into the model (perturbed PSI through a log-odds offset from an independent baseline, [part 2](02_model_architecture.md)) is the most direct next step.
 
 **An event's behaviour under other knockdowns predicts a new one.** On profiled genes, the event prior reaches 0.669, and the pooled model (which sees those responses through training) adds regulator-specific gains for about a quarter of regulators. This is the cold-start structure that matrix factorisation is built for.
 

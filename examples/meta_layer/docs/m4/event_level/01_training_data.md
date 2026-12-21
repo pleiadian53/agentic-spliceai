@@ -1,6 +1,9 @@
-# M4 Tutorial 1: How the Training Set Is Composed (X and y)
+# Event-level M4, part 1: how the training set is composed (X and y)
 
-*Part 1 of 4 in the M4 tutorial series. Next: [2. Model architecture](02_model_architecture.md).*
+> **Parked track.** This page describes the event-level M4, which needs the competing sites to be known in advance. The current direction is the [position level](../position_level/); [this track's README](README.md) records what the event-level work established and the caveats that apply to every number here.
+
+
+*Part 1 of 5. Next: [2. Model architecture](02_model_architecture.md).*
 
 M4 predicts how a splicing choice responds when an RNA-binding protein (RBP) is knocked down. Before looking at any model, it helps to be precise about what one training example is, what the label $y$ measures, and what goes into the feature vector $X$. This part builds that picture from a single real observation outward.
 
@@ -101,7 +104,7 @@ Geometry (alternative-site distance, two junction spans, three exon lengths, eve
 
 ### 4.4 The assembled vector
 
-The default *compact* representation (`examples/meta_layer/m4/_m4_common.py`) has 229 columns:
+The default *compact* representation has 229 columns. The shared helper `examples/meta_layer/m4/_m4_common.py` builds the full set; the compact selection, which drops the `long__` and `short__` blocks, happens in `01_m4_fewshot_benchmark.py`:
 
 $$
 X_{e,R} = \big[\ \underbrace{g_e}_{7}\ ,\ \underbrace{s_{\text{long}} - s_{\text{short}}}_{100}\ ,\ \underbrace{s_{\text{partner}}}_{100}\ ,\ \underbrace{b_e}_{2}\ ,\ \underbrace{r_{e,R}}_{20}\ \big]

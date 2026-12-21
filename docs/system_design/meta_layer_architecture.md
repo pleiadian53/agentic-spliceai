@@ -152,7 +152,7 @@ M4 asks how splicing changes when something is perturbed. The current work uses 
 | Per-position labels | not built |
 | Perturbation-conditioned model | not built; output form undecided |
 
-Research notes: [event-level benchmark](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/m4_fewshot_benchmark.md), [position-level scoping](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/m4_position_level_scoping.md), [conditional design](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/m4_conditional_design.md).
+Research notes: [event-level benchmark](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/event_level/fewshot_benchmark.md), [position-level scoping](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/scoping.md), [conditional design](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/conditional_design.md).
 
 **Variants.** Reference-versus-alternate scoring exists today. It runs M1-S or M2-S on two sequences and is not trained on variant effects. For a single-nucleotide change, the multimodal tracks are the same for both alleles, so only sequence and base scores can differ.
 

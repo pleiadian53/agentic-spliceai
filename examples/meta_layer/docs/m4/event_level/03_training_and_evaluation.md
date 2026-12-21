@@ -1,6 +1,9 @@
-# M4 Tutorial 3: Training and Evaluation
+# Event-level M4, part 3: training and evaluation
 
-*Part 3 of 4. Previous: [2. Model architecture](02_model_architecture.md). Next: [4. TabPFN](04_tabpfn_in_context_learning.md).*
+> **Parked track.** This page describes the event-level M4, which needs the competing sites to be known in advance. The current direction is the [position level](../position_level/); [this track's README](README.md) records what the event-level work established and the caveats that apply to every number here.
+
+
+*Part 3 of 5. Previous: [2. Model architecture](02_model_architecture.md). Next: [4. TabPFN](04_tabpfn_in_context_learning.md).*
 
 The question M4 must answer is not "does the model fit the knockdowns it was trained on?" but "can it predict a regulator it has **never seen**?" This part explains how the benchmark is constructed to ask exactly that, how each method is trained, how predictions are scored, and where the results stand.
 
@@ -115,7 +118,7 @@ Direction is scored only on significant events (FDR < 0.05, $\lvert y \rvert \ge
 
 ## 8. Results
 
-From the v1 benchmark (2026-10-19; full tables in [`m4_fewshot_benchmark.md`](m4_fewshot_benchmark.md)):
+From the v1 benchmark (2026-10-19; full tables in [`fewshot_benchmark.md`](fewshot_benchmark.md)):
 
 | Setting | Method | Direction acc. | Spearman |
 |---|---|---:|---:|

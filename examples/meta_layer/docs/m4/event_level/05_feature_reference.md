@@ -1,4 +1,7 @@
-# M4 Tutorial 5: Feature Reference (All 229 Columns)
+# Event-level M4, part 5: feature reference (all 229 columns)
+
+> **Parked track.** This page describes the event-level M4, which needs the competing sites to be known in advance. The current direction is the [position level](../position_level/); [this track's README](README.md) records what the event-level work established and the caveats that apply to every number here.
+
 
 [Part 1](01_training_data.md) explains how one training row is built and shows a handful of its values. This part is the lookup table behind it: every column the benchmark feeds a model, with its exact name, how it is calculated, its units, which site it describes, where its data come from, what happens when the data are missing, and its value in one real row.
 
@@ -239,7 +242,7 @@ Two conventions hold throughout:
 | `rbp_max_signal` | Strongest binding | max peak signalValue among overlapping peaks | eCLIP enrichment (values 3 to 13 suggest log2 scale) | 5.736 | 3.978 | 3.978 | 0 |
 | `rbp_max_neg_log10_pvalue` | Most significant overlapping peak | max peak −log10 p | −log10 p (capped at 400) | 29.627 | 30.298 | 30.298 | 0 |
 | `rbp_has_splice_regulator` | 1 if a known splicing regulator binds | any overlapping RBP in a 29-name list of SR, hnRNP and core factors | 0 or 1 | 1 | 1 | 1 | 0 |
-| `rbp_n_sr_proteins` | SR proteins bound | distinct RBPs from the SR family (SRSF1–11, TRA2A/B) | count | 0 | 0 | 0 | 0 |
+| `rbp_n_sr_proteins` | SR proteins bound | distinct RBPs from the SR family: SRSF1, 3, 4, 5, 7, 9, 10, 11 and TRA2A/TRA2B (SRSF2, SRSF6 and SRSF8 are not in the list) | count | 0 | 0 | 0 | 0 |
 | `rbp_n_hnrnps` | hnRNP proteins bound | distinct RBPs from the hnRNP family | count | 0 | 0 | 0 | 0 |
 | `rbp_cell_line_breadth` | Cell lines with binding | distinct cell lines among overlapping peaks | count 0–2 | 2 | 1 | 1 | 0 |
 | `rbp_mean_signal` | Average binding | mean signalValue over overlapping peaks | same as rbp_max_signal | 5.069 | 3.754 | 3.754 | 0 |

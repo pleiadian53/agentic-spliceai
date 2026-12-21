@@ -1,5 +1,8 @@
 # Scoping: a position-level M4 that finds induced splice sites
 
+> **Partly superseded.** This page scoped the data and the task in October 2026. [`architecture.md`](architecture.md) is the design of record and replaces four things here: the label is the transcript-compatibility usage, not a read-weighted average over partners (the average scores a constitutive donor near 0.59); read counts are kept for every position and **no threshold is stored in the label data**; the choice of label unit is settled rather than open; and the model and phase sections are replaced by the architecture note's. One factual correction: the 27 control batches inferred from read counts do not match ENCODE's 26 controls, as said below. They were reconciled as 22 real control experiments plus 5 artifacts of regulators whose published tables pooled a second experiment.
+
+
 **Status:** scoping, 2026-10-19; **P0 pilot done 2026-10-20** (section 10). Data availability below was checked against the ENCODE portal API on 2026-10-19.
 
 ## 1. The problem with the current M4

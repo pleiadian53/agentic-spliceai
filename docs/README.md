@@ -59,7 +59,7 @@ Central documentation hub for **Agentic-SpliceAI**, an open-source framework for
 | --- | --- |
 | [Model Variants (M1–M4)](meta_layer/methods/00_model_variants_m1_m4.md) | What each model predicts: M1 canonical, M2 alternative, M3 novel, M4 perturbation-induced sites |
 | [Results & Findings](meta_layer/results/README.md) | Evaluated results for M1–M4: [M1](meta_layer/results/m1_canonical.md), [M2](meta_layer/results/m2_alternative.md), [M2 modality attribution](meta_layer/results/m2_ablation.md), [M3](meta_layer/results/m3_novel.md) |
-| [M4: perturbation response](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/README.md) | M4 research notes (RNA-binding-protein knockdown): data, benchmark, position-level scoping |
+| [M4: perturbation response](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/README.md) | M4 research notes (RNA-binding-protein knockdown): the position-level direction, and the parked event-level baseline |
 | [meta_layer/README.md](meta_layer/README.md) | Meta layer overview (April 2026) |
 | [MLOps Workflow (M1-S/M2-S)](workflows/meta_layer/README.md) | End-to-end train → eval → report golden path |
 | [Ablation studies](workflows/ablation/README.md) | Measuring what each modality contributes |
@@ -92,7 +92,7 @@ M4 covers splicing changes induced by a perturbation. Work started with sequence
 
 | Document | Description |
 | --- | --- |
-| [M4 research notes](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/README.md) | **Current direction:** knockdown response, event-level benchmark and position-level work |
+| [M4 research notes](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/README.md) | **Current direction:** knockdown response at the position level; the event-level benchmark is kept as a parked baseline |
 | [M4 variant arm: status](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/variant_analysis/results/m4_variant_arm_status.md) | **Paused:** what was built and measured, corrections pending, and why labels are the limit |
 | [Variant effect analysis](applications/variant_analysis/README.md) | Reference-versus-alternate scoring with M1-S / M2-S (April 2026 snapshot, v2 models) |
 | [Variant scoring scripts](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/variant_analysis/README.md) | Delta scores, splice consequences, ClinVar and MutSpliceDB benchmarks |
