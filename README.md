@@ -105,14 +105,14 @@ Agent and LLM features need API keys: copy `.env.example` to `.env` and fill in 
 - [Meta-SpliceAI](https://github.com/pleiadian53/meta-spliceai), the predecessor by the same author, holds the base and meta-layer research this grew out of.
 - [Agentic AI Lab](https://github.com/pleiadian53/agentic-ai-lab) holds the Nexus research agent and the agentic workflows.
 
-**Sibling labs asking M4's question on other data.** M4 asks what changes when a cell's regulatory state is perturbed. Two sibling projects ask the same kind of question about gene expression, and the three share methods and findings.
+**Sibling labs asking M4's question on other data.** M4 asks what changes when a cell's regulatory state is perturbed. Two sibling projects ask the same kind of question about gene expression, each developing a different method for it.
 
-| Project | The parallel with M4 | Where to look |
-|---|---|---|
-| [ssl-lab](https://github.com/pleiadian53/ssl-lab) | Generates the cell population a genetic perturbation would produce, including gene combinations nobody has measured. Both projects start from the same observation: a simple rule already explains much of a perturbation's effect. There it is that two single-gene effects roughly add; here it is that a splice site already in full use can only lose usage, and a silent one can only gain. M4 builds that rule into what the model predicts, so the model's capacity goes to what the rule cannot explain | [perturbation response study](https://github.com/pleiadian53/ssl-lab/tree/main/examples/perturbation_response) |
-| [tabular-icl-lab](https://github.com/pleiadian53/tabular-icl-lab) | Tests whether a tabular in-context learner (TabPFN) can predict the part of a combined perturbation that is not additive. An earlier M4 baseline study used the same learner to predict a new regulator's effect from a handful of examples | [perturbation response study](https://github.com/pleiadian53/tabular-icl-lab/tree/main/examples/perturbation_response) |
+| Project | What it develops | The link to M4 | Where to look |
+|---|---|---|---|
+| [ssl-lab](https://github.com/pleiadian53/ssl-lab) | Generative models built on self-supervised representations: a representation learned without labels is given a prior and a decoder, so it can generate the dataset an experiment would have produced | Both predict the outcome of a perturbation nobody has measured: there a population of cells, here the splice sites that change | [generating perturbed cell populations](https://github.com/pleiadian53/ssl-lab/tree/main/examples/perturbation_response) · [the method](https://github.com/pleiadian53/ssl-lab/blob/main/docs/generative_jepa/index.md) |
+| [tabular-icl-lab](https://github.com/pleiadian53/tabular-icl-lab) | Tabular foundation models that learn in context: given a few measured examples, they predict the rest in one forward pass, with no training or tuning | The same few-shot setting M4 faces for a regulator with only a handful of measured effects | [in-context learning of genetic interactions](https://github.com/pleiadian53/tabular-icl-lab/tree/main/examples/perturbation_response) |
 
-What carries across all three: start from the simple rule and ask the model for what lies beyond it, hold out whole perturbations rather than rows, and describe a perturbation by features that can be computed for one never seen in training.
+What carries across all three: hold out whole perturbations rather than rows, and describe a perturbation by features that can be computed for one never seen in training.
 
 ## Citation
 
