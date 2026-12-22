@@ -31,7 +31,7 @@ That the four happen to get harder in that order is a consequence, not the reaso
   <img src="docs/images/agentic-spliceai-task-hierarchy.svg" width="860" alt="The same four-exon gene drawn four times, once per question. M1 marks the splice sites a curated annotation already contains. M2 adds an alternative acceptor inside an exon, present in a broader annotation but scored low by the base model. M3 adds a cryptic exon sitting in an intron, absent from every annotation and visible only as RNA-seq junction reads. M4 adds a site silent in control cells and used only after a regulator is knocked down. Down the four rows the question sits further from what any annotation records, so the evidence that can answer it gets thinner."/>
 </p>
 
-***Figure 3.** One locus, four questions. Each head is asking something different about the same stretch of RNA, and the kind of evidence that can answer it changes with the question.*
+***Figure 3.** One locus, four questions, and what each contributes to finding targets. **M1** sharpens the sites an annotation already lists, which fixes the reference that anything unusual is measured against. **M2** finds sites used in one tissue or condition and not another, the raw material for isoform-selective targets. **M3** ranks candidate sites that no annotation contains, which is where disease-specific cryptic exons sit, so the ones most worth following up come first. **M4** asks which sites appear or vanish when a regulator is lost, tying a site to a mechanism a therapy could act on.*
 
 **Evidence that does not stand still.** What is known about splicing changes with the experiments. A site no dataset supported last year may be supported by one published since, and a variant's clinical standing is revised as submissions accumulate. A prediction scored once and filed is out of date by construction, so the top band of Figure 2 is not a reporting step: the agents gather current literature, expression and clinical evidence, weigh it, and state what it supports.
 
@@ -47,7 +47,7 @@ That the four happen to get harder in that order is a consequence, not the reaso
 |---|---|---|---|
 | **M1** | Where are the sites a curated annotation describes? | built, benchmarked | [notes](examples/meta_layer/docs/m1/README.md) · [code](examples/meta_layer/m1/) · [results](docs/meta_layer/results/m1_canonical.md) |
 | **M2** | Which sites are used in one context and not another? | built, benchmarked | [notes](examples/meta_layer/docs/m2/README.md) · [code](examples/meta_layer/m2/) · [results](docs/meta_layer/results/m2_alternative.md) |
-| **M3** | What is here that nobody has written down? | built; the best novel-site ranker so far | [notes](examples/meta_layer/docs/m3/README.md) · [code](examples/meta_layer/m3/) · [results](docs/meta_layer/results/m3_novel.md) |
+| **M3** | What is here that nobody has written down? | a first ranker of candidate sites is built; still work in progress, with the current focus on M4 | [notes](examples/meta_layer/docs/m3/README.md) · [code](examples/meta_layer/m3/) · [results](docs/meta_layer/results/m3_novel.md) |
 | **M4** | What changes when the regulatory state changes? | active research | [notes](examples/meta_layer/docs/m4/README.md) · [code](examples/meta_layer/m4/) · [labels](examples/data_preparation/m4/README.md) |
 
 The models share one training script and one architecture, described in [model variants](docs/meta_layer/methods/00_model_variants_m1_m4.md) and under [`examples/meta_layer/shared/`](examples/meta_layer/shared/).
