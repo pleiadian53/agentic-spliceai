@@ -114,6 +114,6 @@ Session notes and logs written before 2026-10-20 use the old flat names.
 | [`docs/m1/`](docs/m1/) | M1-P full-genome results, M1-S logit-blend results, M1-S modality ablation |
 | [`docs/m2/`](docs/m2/) | Alternative-site evaluation, M2-S Ensembl-trained results, out-of-distribution generalization, architecture lessons |
 | [`docs/m3/`](docs/m3/) | Design, prerequisites, training data, label audit, Phase D evaluation, M3-R results ([README](docs/m3/README.md)) |
-| [`docs/m4/`](docs/m4/) | Split by grain: `position_level/` (current direction: architecture, scoping) and `event_level/` (parked baseline: parts `01`–`05`, evaluation settings, benchmark), plus level-independent conditional design ([README](docs/m4/README.md)) |
+| [`docs/m4/`](docs/m4/) | Split by grain: `position_level/` (current direction: part `01` the label, `01a` the knockdown data, part `02` the model, `02a` conditioning on any intervention) and `event_level/` (parked baseline: parts `01`–`05`, evaluation settings, benchmark), plus level-independent conditional design ([README](docs/m4/README.md)) |
 
 Before 2026-10-20 these lived in `docs/` (flat), `docs/M2/`–`docs/M4/` and `results/`; file names are unchanged.

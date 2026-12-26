@@ -7,9 +7,9 @@ Before a model can learn that, two questions need exact answers.
 1. **What number do we attach to a splice site?** "How much a site is used" sounds obvious and is not. This page builds the definition, called the label, from one small example. It is implemented and checked.
 2. **What model predicts that number?** [Part 2](02_model_architecture.md) describes the model. It is a design that has not been built yet.
 
-To follow this page you need only two ideas: a gene is copied into RNA, and pieces called introns are then cut out of that RNA. Everything else is introduced where it is first used. This page follows [`scoping.md`](scoping.md), which set out the question and the data.
+To follow this page you need only two ideas: a gene is copied into RNA, and pieces called introns are then cut out of that RNA. Everything else is introduced where it is first used. Where the read counts come from, and the checks made before trusting them, are in [supplement 1a](01a_knockdown_data.md).
 
-*Part 1 of 2. Next: [part 2, the model](02_model_architecture.md).*
+*Part 1 of 2. Next: [part 2, the model](02_model_architecture.md). Supplement: [1a, the knockdown data behind the labels](01a_knockdown_data.md).*
 
 ---
 

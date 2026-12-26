@@ -106,6 +106,7 @@ The current design is written up in three pages:
 | [Part 1: how much is a splice site used?](position_level/01_usage_labels.md) | the label. Built from one worked example, implemented and checked |
 | [Part 2: the model](position_level/02_model_architecture.md) | what is predicted and how. A design, not yet built |
 | [Supplement 2a: conditioning on any intervention](position_level/02a_general_conditioning.md) | the general question, and what covering drugs or stress would take |
+| [Supplement 1a: the knockdown data behind the labels](position_level/01a_knockdown_data.md) | the experiments, how reads are counted, and the checks made on the counts |
 
 ## 7. Limits
 

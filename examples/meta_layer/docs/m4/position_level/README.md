@@ -7,9 +7,9 @@ Predict, for any position in a region and any perturbed regulator, the change in
 | Page | Status |
 |---|---|
 | [`01_usage_labels.md`](01_usage_labels.md) | part 1, the label, implemented and checked. Built from one worked example with figures: each molecule gets one vote at a site |
+| [`01a_knockdown_data.md`](01a_knockdown_data.md) | supplement to part 1. The knockdown experiments the labels rest on, how junction reads are counted, and four checks on the counts, two of which shaped the design |
 | [`02_model_architecture.md`](02_model_architecture.md) | part 2, the model, a design not yet built. A shift in log-odds on measured control usage, the regulator as a binding track and as an adjustment to the trunk, a loss on read counts, and a junction output |
 | [`02a_general_conditioning.md`](02a_general_conditioning.md) | supplement to part 2. The general question (any intervention, any reference condition, any cell context), how the knockdown model is a special case of it, and what covering drugs or stress would take |
-| [`scoping.md`](scoping.md) | the earlier scoping of the data and the task; parts superseded by the two pages above, as its banner says |
 
 Pages are numbered in reading order. A supplement to a page takes its number and a letter, as `02a` does for part 2.
 

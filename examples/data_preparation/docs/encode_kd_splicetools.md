@@ -8,7 +8,7 @@ answers one question for one regulator:
 
 > *When RBP **R** is knocked down, which of the alternative-splicing events rMATS tested change in usage, and by how much?*
 
-These are measurements, not predictions. Every event is a set of competing sites that rMATS assembled before testing, so the tables say nothing about a site rMATS did not test. Predicting which sites respond, including unlisted ones, is the task of the [position-level M4 model](../../meta_layer/docs/m4/position_level/scoping.md).
+These are measurements, not predictions. Every event is a set of competing sites that rMATS assembled before testing, so the tables say nothing about a site rMATS did not test. Predicting which sites respond, including unlisted ones, is the task of the [position-level M4 model](../../meta_layer/docs/m4/README.md).
 
 Concretely it is **rMATS JCEC output** for **185 RBP knockdowns** (each vs its
 matched control), split by alternative-splicing event type. This is the project's

@@ -216,7 +216,7 @@ Two properties follow, and both are wanted:
 
 The binomial assumes each read is an independent coin flip. If that were all, site B would be pinned down to within 0.01, and two replicates of the same experiment would agree to that precision.
 
-They do not. In the pilot, the change measured in one replicate against the change in the other correlated only moderately, more for some regulators than for others. Cell cultures differ, sample preparation differs, and the usage of a site in a given sample wanders around its typical value by more than read sampling explains.
+They do not. Across the knockdowns, the change measured in one replicate agrees only moderately with the change measured in the other, more for some regulators than for others ([supplement 1a, section 1a.6](01a_knockdown_data.md)). Cell cultures differ, sample preparation differs, and the usage of a site in a given sample wanders around its typical value by more than read sampling explains.
 
 A model trained with the plain binomial takes deep sites at their word. A few sites with thousands of reads would dominate training, and the model would be pushed to fit their sample-to-sample wander.
 
@@ -372,6 +372,12 @@ The junction counts already exist for every knockdown and control sample, so not
 | **With the regulator** | the binding track and the trunk adjustment of 2.5 | beat the previous step on **regulators held out of training**. This is the only test that separates "the model uses the regulator" from "the model learned which sites are generally unstable". Also compare with simpler ways of feeding the regulator in, such as appending its description to the inputs |
 | **Junctions** | the pair scorer with row and column losses | reproduce the direction of known alternative donor and acceptor events, and recover matching inner pairs on cassette exons |
 
+Beyond these go or no-go tests, results will be reported on three measures, all computed on proteins and chromosomes held out of training, with knockdowns that share a control kept on the same side of the split:
+
+- **Finding changes.** Rank every position in the test genes by predicted change. How many of the largest real changes are among the top-ranked positions?
+- **Finding new sites.** Of the sites that were silent in control and in use after the knockdown, how many does the model rank highly?
+- **Agreement with known events.** Where a published table reports an alternative donor or acceptor event, does the model give the same direction of change?
+
 ## 2.12 Open questions
 
 1. **Reads without a gap.** Intron retention needs reads that run across a site unspliced, and the junction counter does not keep them. The first labels ship without them, so retention is out of scope and positions inside exons carry no label. A second pass over the alignments comes before training, and two things must be settled with it. Such a read observes the "passed through" outcome of part 1 directly, so it must replace the rival-site inference there, not be added to it, or those molecules vote twice. And some of these reads come from RNA that has not finished splicing, which is not a decision against the site.
@@ -381,6 +387,7 @@ The junction counts already exist for every knockdown and control sample, so not
 5. **Whether the baseline should also inform the trunk.** As designed, control usage enters only at the last step, where the shift is added to it. A site's starting usage may itself say something about how it will respond, in which case it should also be an input.
 6. **Which kind of new case the model handles.** New genes, regulators it has not seen, and new cellular contexts are three different tests. Each will be reported separately, and success on one is not evidence for another.
 7. **Other interventions.** Drugs and stress conditions fit the general question of 2.1. What that would take is in [supplement 2a](02a_general_conditioning.md).
+8. **Indirect effects.** Losing one protein disturbs others, so many sites move without the knocked-down protein binding anywhere near them. A description built from where the protein binds cannot explain those. How much of the response is direct is not known, and it sets a ceiling on what the binding track can add ([supplement 1a, section 1a.8](01a_knockdown_data.md)).
 
 ## Summary
 

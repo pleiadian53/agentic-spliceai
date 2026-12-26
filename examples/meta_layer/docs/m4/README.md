@@ -12,8 +12,9 @@ M4 is one model that takes the cause of the change as an **input**. It is not a 
 | what "usage of a splice site" means and how it is measured | [Part 1: how much is a splice site used?](position_level/01_usage_labels.md) |
 | what the model predicts and how it is trained | [Part 2: the model](position_level/02_model_architecture.md) |
 | how the same model would cover drugs or stress | [Supplement 2a: conditioning on any intervention](position_level/02a_general_conditioning.md) |
+| where the data come from and whether they can be trusted | [Supplement 1a: the knockdown data behind the labels](position_level/01a_knockdown_data.md) |
 
-The three numbered pages are written to be read in order by someone new to the topic. Each carries one worked example through, with figures.
+The numbered pages are written to be read in order by someone new to the topic, with the lettered supplements as side reading. Each carries one worked example through, with figures.
 
 ![The model at a glance: inputs, encoders, a shared trunk adjusted by the regulator, and four outputs](position_level/figures/model-overview.svg)
 
@@ -56,7 +57,7 @@ The kind of change is a letter after M4: **M4K** for a regulator knockdown, **M4
 - [`position_level/01_usage_labels.md`](position_level/01_usage_labels.md): part 1, the label. Each molecule gets one vote at a site, and each splicing pattern leaves a recognisable mark on per-site usage.
 - [`position_level/02_model_architecture.md`](position_level/02_model_architecture.md): part 2, the model design. A shift in log-odds added to measured control usage, the regulator entering as a binding track and as an adjustment to the trunk, a loss on read counts, and a junction output for partner choice.
 - [`position_level/02a_general_conditioning.md`](position_level/02a_general_conditioning.md): supplement to part 2. The general question for any intervention, and what covering drugs or stress would take.
-- [`position_level/scoping.md`](position_level/scoping.md): the earlier scoping of the data and the task. Parts of it are superseded by the pages above, as its banner says.
+- [`position_level/01a_knockdown_data.md`](position_level/01a_knockdown_data.md): supplement to part 1. The knockdown experiments the labels rest on, how junction reads are counted, and the checks made on the counts.
 
 **Event level (parked baseline)**
 
