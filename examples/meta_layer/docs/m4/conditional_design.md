@@ -1,233 +1,120 @@
-# M4 — Perturbation-Induced Splicing: one conditional model, not many variants
+# M4: one conditional model, with the cause of the change as an input
 
-> **Framing, independent of level.** This page argues for one conditional model with the perturbation as an input. Its worked examples come from the event-level track, which is [parked](event_level/README.md); the current direction is the [position level](position_level/). The roadmap section near the end describes event-level next steps that were not taken.
+M4 asks what happens to splicing when the cell's regulatory state changes: a splicing regulator is lost, a drug is applied, the cell is put under stress. This page explains the one design decision that everything else in M4 follows from, and the experiment that showed why it was needed.
 
+It is the place to start. The pages that build on it are listed at the end.
 
-**Status:** design note + first-instance validation (TDP-43/ALS). 2026-05-23.
+---
 
-> **Update 2026-10-19: benchmark v1.** Step 2 has a held-out-regulator benchmark on the event-level corpus (`kd_events.parquet`, full geometry including the partner site); the corpus is **HepG2**, not K562/HepG2. Results in [`event_level/fewshot_benchmark.md`](event_level/fewshot_benchmark.md): zero-shot prediction on new genes is near chance (0.52); TabPFN learns from 256 examples (0.565, above 0.75 for core 3′ splice-site factors); an event's response to other knockdowns predicts a new one (0.669); and a no-learning rule based on the bounds of PSI (0.624) beats every learned zero-shot method. Knockdowns share control samples in 27 batches, so any comparison across regulators must keep batch-mates together.
->
-> **Update 2026-07-28 — the labels now exist.** Roadmap step 1 (§6) is **built**:
-> the perturbation-paired ΔPSI corpus is `data/mane/GRCh38/m4_labels/kd_dpsi.parquet`
-> (3.17M signed per-site rows, 185 ENCODE-KD RBPs; 104 also have eCLIP binding, incl.
-> TARDBP). Builder + characterization: `examples/data_preparation/m4/`. Dataset
-> provenance + column reference: `examples/data_preparation/docs/encode_kd_splicetools.md`.
-> **Scope of the current corpus is A3SS/A5SS** (alternative splice-site choice) — the
-> SE cassette-exon events (UNC13A/STMN2-type §5) are a documented follow-up, not yet
-> ingested. Everything below (the conditional principle, the honest TDP-43 negative,
-> "data not architecture") stands; only the label-availability status has advanced.
+## 1. Where M4 sits
 
-M4 is the **conditional / counterfactual** arm of the meta layer: model a disease
-as a *regulator perturbation* and predict the resulting **splicing change**.
-It is distinct from its siblings, which are all *unconditional*:
+The meta layer asks four different questions about a splice site. Three of them describe splicing as it stands. The fourth describes how it moves.
 
-| Variant | Question | Conditioning |
+| Model | The question | What it is told besides the sequence and evidence |
 |---|---|---|
-| M1-S | Where are the canonical splice sites? | none |
-| M2-S | …and the alternative ones (beyond MANE)? | none |
-| M3-S | …and *novel* ones (annotation-independent)? | none |
-| **M4** | **What does perturbing regulator R do to splicing?** | **the perturbation R** |
+| M1 | Where are the sites a curated annotation describes? | nothing |
+| M2 | Which sites are used in one context and not another? | nothing |
+| M3 | What is here that no annotation contains? | nothing |
+| **M4** | **What changes when the regulatory state changes?** | **what changed** |
 
-This note records the design principle that keeps M4 general, why the naive
-"a model per disease gene" approach is the wrong axis, what actually makes one
-M4 work (data, not architecture), and what the TDP-43/ALS demo taught us.
+That last column is the whole difference. M4 is the only one of the four that takes a second input: a description of the change.
 
----
+## 2. Two sides of a perturbation
 
-## 1. The core principle: separate the *regulator* from the *target*
+Any change that alters splicing has two sides, and they behave very differently.
 
-A perturbation that changes splicing has two sides:
-
-- **Target** — the cryptic / aberrant exon that appears (UNC13A poison exon,
-  STMN2 cryptic exon, an SF3B1 neo-3′SS, …). Targets are **open-ended**: there
-  are thousands, gene by gene. They are the model's **output**.
-- **Regulator** — the *trans*-acting cause that was perturbed (TDP-43, SF3B1,
-  U2AF1, RBFOX, MBNL, hnRNPs, core spliceosome). Regulators are a **finite set**
-  (~1,500 RBPs; far fewer dominant splicing regulators). They are the
-  perturbation **input**.
-
-> **Design rule:** model the **regulator → splicing map once**, and take *which
-> regulator is perturbed* (and how much) as a **conditioning input** — never as
-> architecture. One conditional M4; the disease is a different input, not a
-> different model. The gene whose cryptic exon lights up is a *prediction*,
-> never a parameter.
-
-This is the same instinct that scoped M3 as unconditional ("don't let ~150
-TDP-43 cryptic exons drive the architecture for the whole problem"). A bespoke
-`tdp43` channel, or an `M4-UNC13A` variant, is the use-case-dependence trap:
-it detects one story and generalizes to nothing.
-
-```
-   WRONG axis (combinatorial)              RIGHT axis (conditional)
-   ──────────────────────────             ─────────────────────────
-   M4_TDP43  → UNC13A, STMN2              ┌─────────────────────────┐
-   M4_SF3B1  → ...                        │  one M4(features,        │
-   M4_MBNL   → ...                        │        perturbation=R)   │
-   M4_<gene> → ...   (∞ variants)         │  trained on many R's     │
-                                          └─────────────────────────┘
-                                            R = TDP-43 | SF3B1 | ...
-```
-
----
-
-## 2. Why one model generalizes (no combinatorial explosion)
-
-The regulatory **grammar is shared across regulators**: an RBP acts through its
-*sequence motif* + *position relative to the splice site* + *binding* +
-*local context*. A model that learns this grammar from many regulators predicts
-the effect of any regulator it has seen acting — TDP-43 (UG-rich intronic
-binding ↦ repression) is one instance of the same code.
-
-So **RBP-specificity should emerge from the motif/context, not from naming the
-protein.** This matches the project's standing rule: *the same features serve
-every meta-model; only the learned weights differ.* Represent the regulator
-**generically**:
-
-- today: the single `rbp_n_bound` count channel (all evidence, identity-blind —
-  see §4) + the DNA sequence (which carries the motif);
-- if needed: a **shared RBP embedding** or per-RBP channels (all RBPs as input
-  dimensions, TARDBP just one of ~168) — **not** a hand-built `tdp43` channel.
-
-An embedding additionally buys generalization to *held-out* regulators with
-similar binding preferences — something per-protein channels cannot.
-
----
-
-## 3. What actually makes one M4 work: perturbation-paired labels
-
-The missing ingredient is **not architecture — it is paired training labels.**
-To learn the *direction* of a perturbation, the model must see **both states**:
-
-```
-   regulator PRESENT  (WT)         regulator DEPLETED (KD/KO)
-   target exon OFF         ──────►  target exon ON          = ΔPSI
-   (the only state we                (the de-repressed state the
-    have in normal-tissue              model must learn from)
-    annotations today)
-```
-
-The data substrate that supplies this, across many regulators:
-
-- **ENCODE shRNA-knockdown RNA-seq + ΔPSI** for ~200+ RBPs (the 185 in this corpus are HepG2): the
-  causal chain *RBP → aberrant binding → neo-splice site*, measured.
-- disease-/tissue-specific KD where the generic panel doesn't reach (e.g.
-  TDP-43 knockdown in a neuronal line for the ALS arc).
-
-Train one conditional M4 on this multi-RBP KD→ΔPSI corpus; condition at
-inference by **ablating the perturbed regulator's contribution** (the data-level
-counterfactual, §4). Because training spans many regulators, the model learns
-the general map and applies to any perturbation by changing the input — ALS
-(TDP-43 loss), MDS (SF3B1), DM1 (MBNL sequestration), etc.
-
-> **Cancer-induced framing (companion insight):** cancer-dysregulated RBP
-> binding from K562/HepG2 eCLIP is a *liability* for M1/M2 canonical prediction
-> but the **primary signal** for M4 — the signature {high RBP binding, low
-> conservation, low junction breadth, dysregulated RBP} *defines* an induced
-> neo-splice site. Do not filter "cancer artifacts" from M4 training; they are
-> the positive examples. A generic `rbp_n_cancer_dysregulated` flag (planned)
-> makes the signal explicit without naming a protein.
-
----
-
-## 4. The current feature substrate and its limits
-
-The RBP modality is **one channel, `rbp_n_bound`**, resolved internally like the
-epigenetic/conservation channels (no per-script flags; harness all evidence by
-default). It is a **count of overlapping eCLIP peaks** at each position
-(`DenseFeatureExtractor._query_rbp`), drawn from the all-cell-line union
-`data/mane/GRCh38/rbp_data/eclip_peaks_neuronal.parquet`
-(ENCODE K562/HepG2 ∪ neuronal SH-SY5Y/H9 TARDBP).
-
-Two consequences matter for M4:
-
-1. **The channel is identity-blind.** It collapses *which* RBP and *which* cell
-   line into a single scalar. The parquet keeps `rbp`/`cell_line`, but the model
-   sees only "N peaks bound here," never "TDP-43 bound here." Overlapping peaks
-   *stack* (the same RBP across 4 cell lines adds +4); `signal_value`/p-value are
-   ignored. So the model cannot condition on a specific regulator *from the
-   channel alone* — regulator identity must come from the sequence motif (today)
-   or a regulator-resolved feature (future, §2).
-2. **The counterfactual is done at the data level.** "Knock out regulator R" =
-   drop `rbp == R` rows from the parquet and recompute the channel. This works
-   precisely because the parquet retains identity even though the channel does
-   not — the manipulation lives in the data, not in something the model must
-   name.
-
----
-
-## 5. First-instance validation: TDP-43 / ALS
-
-The TDP-43 cryptic-splicing story is M4's **first validation instance** —
-deliberately *not* the thing the architecture is built around.
-
-**Biology.** TDP-43 (TARDBP) binding *represses* two well-characterized cryptic
-events; they appear when TDP-43 is **lost** (ALS/FTD):
-- **STMN2** (chr8,+): cryptic exon in intron 1 with a premature polyA →
-  truncated, non-functional STMN2.
-- **UNC13A** (chr19,−): a 128-bp "poison" cassette exon → frameshift/PTC → NMD.
-
-(Curated GRCh38 coordinates: `examples/UI_integration/als_cryptic_sites.py`.
-Genome-wide neuronal TDP-43 binding fetched via
-`examples/UI_integration/fetch_encori_tardbp.py`.)
-
-**What the demo showed** (`03_cryptic_site_detection`, `04_tdp43_ablation_counterfactual`,
-`05_explainability_integrated_gradients`, `06_demo_synthesis`):
-
-| Observation | Result | Reading |
+| | The cause | The sites that change |
 |---|---|---|
-| Detection of the UNC13A cryptic donor | base P(splice)=**0.000** → **M2-S ≈0.5** (over threshold) | M2-S *detects* a cryptic site the base model misses entirely |
-| STMN2 cryptic acceptor | M2-S P≈**0.99** | detected |
-| TDP-43 ablation counterfactual (KO − WT) | Δ ≈ **−0.04** (donor) — **wrong sign** | de-repression **not** learned |
-| Integrated Gradients at the donor | **67% sequence / 33% multimodal**; among multimodal channels, conservation leads, then H3K36me3, then `rbp_n_bound` | the detection is mostly intrinsic splice grammar; RBP a real but secondary, *non-directional* signal |
+| What it is | whatever was perturbed: a regulator lost or mutated, a drug, a stress | the splice sites whose usage moves, including hidden exons that switch on |
+| Examples | loss of TDP-43; a mutation in SF3B1; loss of MBNL | the hidden exon in UNC13A; the one in STMN2 |
+| How many | a limited set. A few hundred proteins dominate splicing regulation | open-ended: thousands, gene by gene |
+| Role in the model | **input** | **output** |
 
-**Root cause of the negative (two layers, both data not architecture):**
-1. **Identity-blind channel** (§4): the model never sees "TDP-43," only a generic
-   count — so it cannot learn a TDP-43-specific rule.
-2. **No perturbed state in training:** labels are normal-tissue only (TDP-43
-   present, cryptic OFF). With no de-repressed examples, there is nothing to
-   learn the *sign* from — exactly the gap §3 fills.
+The tempting way to organise the work is by disease: build a model for TDP-43 loss, tune it on the two or three hidden exons everyone knows, then build another for the next disease. That puts the cause inside the model and ties each model to its known targets.
 
-**Conclusion.** Detection works from sequence + binding; the *mechanism*
-(repression → de-repression on knockout) requires perturbation-paired labels and
-(optionally) regulator-resolved features. This parallels the receptive-field
-finding elsewhere in the project: the lever is data/labels, not architecture.
-The honest negative is itself the result — and the spec for the next step.
+![One model per disease, each tied to its known targets, against one conditional model that takes the cause as an input](figures/one-conditional-model.svg)
 
----
+M4 does the opposite.
 
-## 6. Roadmap
+> **The design rule.** Learn the map from "what changed" to "which sites move" once. The cause is an input, never part of the model's structure. The gene whose hidden exon lights up is a prediction, never a setting.
 
-1. **Labels:** assemble multi-RBP knockdown → ΔPSI (ENCODE shRNA-KD, ~200 RBPs)
-   + a neuronal TDP-43 KD set for the ALS arc. — **DONE (2026-07-28)** for the
-   A3SS/A5SS ENCODE-KD panel (`data/mane/GRCh38/m4_labels/kd_dpsi.parquet`, 185 RBPs;
-   `examples/data_preparation/m4/`). Remaining: SE cassette events + the neuronal
-   TDP-43 KD arm.
-2. **Train one conditional M4** on that corpus; perturbation via data-level
-   ablation of the regulator. Generic features only.
-3. **(If warranted) regulator-resolved features:** RBP embedding / per-RBP
-   channels — added because the data shows it helps, not by speculation.
-4. **Validate de-repression:** knockout should *raise* P(splice) at TDP-43
-   cryptic targets (the sign §5 could not produce).
-5. **Generalize:** the same model + a different perturbation input → SF3B1,
-   U2AF1 (cancer), MBNL (DM1), etc. No new variants.
+A dedicated input channel for one protein, or a model variant named after one gene, would break this rule. It would detect one story and tell us nothing about the next.
 
-## 7. Honest limits
+## 3. Why one model can cover many causes
 
-- Generalizes **within the regulators and cell-type contexts it trained on**.
-  TDP-43's *neuronal* cryptic targets are out-of-distribution for ENCODE
-  HepG2 KD data → that arm needs neuronal data, not a new model.
-- Truly novel regulators / unseen contexts: motif embeddings extend reach but
-  remain research-open.
-- Annotation-derived labels carry circularity risk; validate against a held-out
-  long-read truth set (see the meta-layer design notes).
+Splicing regulators do not each follow private rules. A regulator acts by recognising a short sequence pattern, at some position relative to a splice site, in some local context. Those ingredients are shared. A model that has watched many regulators act can learn the common rules, of which TDP-43 repressing a hidden exon by binding nearby is one instance.
 
-## References
+Two consequences shape the design.
 
-- Scripts: `examples/UI_integration/{03_cryptic_site_detection,
-  04_tdp43_ablation_counterfactual, 05_explainability_integrated_gradients,
-  06_demo_synthesis}.py`; `als_cryptic_sites.py`; `fetch_encori_tardbp.py`.
-- Feature substrate: `splice_engine/features/dense_feature_extractor.py`
-  (`_query_rbp`, the `rbp_n_bound` channel); RBP union parquet under
-  `data/mane/GRCh38/rbp_data/`.
-- Related docs: `../shared/meta_model_variants_m1_m4.md`, `../m3/m3_prerequisites.md`,
-  `../m2/ood_generalization.md`.
+- **The regulator is described, not named.** If the model were given a regulator's name, it could say nothing about a protein it had not trained on. Described by things that can be computed for any protein (the pattern it binds, a representation of the protein, a summary of where it binds), an unseen regulator still gets a description.
+- **Nothing limits the cause to a regulator.** The same model shape accepts any description of a change. A drug or a stress condition needs a different description, not a different model. [Supplement 2a](position_level/02a_general_conditioning.md) works this out, including what it would take to show that it works.
+
+## 4. What makes it learnable: both states
+
+A model can only learn the direction of a change if it has seen both ends of it.
+
+![With the regulator bound, the hidden exon is skipped; after the regulator is lost, the hidden exon is included](figures/two-states.svg)
+
+Ordinary annotations and ordinary tissue data record the top row: the regulator is present and the hidden exon is off. A model trained on that alone has never seen the exon switch on, and has nothing to learn the direction from.
+
+What supplies the bottom row is a **knockdown experiment**: the same cells measured twice, once untouched and once with a regulator removed. The ENCODE project did this for a large panel of splicing regulators in one cell line, each paired with control samples. That panel is M4's training material.
+
+One point follows that is easy to get backwards. Binding data from cancer cell lines are a nuisance when the question is where normal splice sites are, because regulators behave abnormally in those cells. For M4 that abnormal behaviour is the subject. Sites that appear because a regulator is misbehaving are the examples M4 wants, so they are kept in, not filtered out.
+
+## 5. A first test, and what it showed
+
+The first test of these ideas used the best-known case in neurology, and it was run before any knockdown data were in the model.
+
+**The biology.** TDP-43 is a regulator that binds inside introns and keeps certain hidden exons from being used. In ALS and frontotemporal dementia, TDP-43 is lost from the nucleus and those exons appear. Two are well characterised:
+
+- **STMN2**: a hidden exon in the first intron cuts the transcript short, and the protein is lost.
+- **UNC13A**: a hidden exon of 128 bases is included, which shifts the reading frame and leads the cell to destroy the transcript.
+
+**What was tried.** M2, which has no input describing a cause, was asked about these two sites. Then TDP-43's binding was deleted from M2's evidence and it was asked again. If M2 had learned that TDP-43 holds these exons off, deleting its binding should have raised their scores.
+
+| Question | Result | Reading |
+|---|---|---|
+| Does M2 see the UNC13A hidden-exon donor at all? | yes: the base predictor scores it near 0, M2 puts it at about 0.5 | the site is recognisable from sequence and evidence |
+| Does M2 see the STMN2 hidden-exon acceptor? | yes, at about 0.99 | the same |
+| Does deleting TDP-43's binding raise the score? | no: it moves by about 0.04 in the wrong direction | **the release from repression was not learned** |
+| What is the detection based on? | about two thirds sequence, one third evidence; among the evidence, conservation first, binding third | M2 recognises a plausible site. It does not know who is holding it off |
+
+**Why it failed.** There were two reasons, and neither was the architecture.
+
+1. **The binding evidence did not say whose binding it was.** M2's binding channel counts how many regulator binding sites overlap a position. It does not record which regulator. The model could see "something binds here", never "TDP-43 binds here", so it had no way to learn a rule specific to TDP-43.
+2. **The model had never seen the second state.** Its labels came from normal tissue, where TDP-43 is present and the hidden exons are off. With no example of an exon switching on, there was nothing to learn the direction from.
+
+The negative result was the useful one. It said exactly what the next design had to contain: knowledge of which regulator is involved, and labels from both states.
+
+## 6. What the design became
+
+Each finding above has a direct answer in the current design.
+
+| What the first test showed | What the design does about it |
+|---|---|
+| The binding evidence did not say whose binding it was | the perturbed regulator's own binding map is an input, along with a description of the regulator |
+| The model had never seen the second state | labels come from knockdown experiments, with control and knockdown measured for every site |
+| The direction of the change could not be learned | the model predicts a shift relative to the measured control, so direction is the thing being learned |
+| The known cases were two sites someone already found | every position is scored, with no list of candidates, so a site that no annotation contains can be found |
+
+The last row is why M4 works at the level of individual positions. An earlier line of work scored pre-defined splicing events, which can only grade sites that were already known. It is [kept as a parked baseline](event_level/README.md).
+
+The current design is written up in three pages:
+
+| Page | What it covers |
+|---|---|
+| [Part 1: how much is a splice site used?](position_level/01_usage_labels.md) | the label. Built from one worked example, implemented and checked |
+| [Part 2: the model](position_level/02_model_architecture.md) | what is predicted and how. A design, not yet built |
+| [Supplement 2a: conditioning on any intervention](position_level/02a_general_conditioning.md) | the general question, and what covering drugs or stress would take |
+
+## 7. Limits
+
+- **The model can be trusted only near what it trained on.** The knockdown panel comes from one liver-derived cell line. TDP-43's targets in neurons are a different setting, and testing them needs neuronal knockdown data, not a new model.
+- **Unseen regulators are an open question.** Describing a regulator by computable features makes prediction for an unseen one possible. It does not make it work. That is tested by holding whole regulators out of training.
+- **Annotation-based labels can be circular.** Where labels lean on annotations, results should be checked against a truth set the annotations did not shape, such as long-read data.
+
+## Where the code is
+
+- The first test: `examples/UI_integration/03_cryptic_site_detection.py`, `04_tdp43_ablation_counterfactual.py`, `05_explainability_integrated_gradients.py` and `06_demo_synthesis.py`, with the site coordinates in `als_cryptic_sites.py`.
+- The binding channel used in that test: `_query_rbp` in `src/agentic_spliceai/splice_engine/features/dense_feature_extractor.py`.
+- The knockdown data and the label builder: [`examples/data_preparation/m4/`](../../../data_preparation/m4/README.md).
