@@ -22,7 +22,8 @@ The event-level work is kept as background, and it does not characterize M4. Its
 
 ## Position level (current)
 
-- [`position_level/architecture.md`](position_level/architecture.md): the design of record. Part 1 builds the label from worked examples and figures (each molecule gets one vote at a site) and shows how each splicing pattern looks in it; Part 2 is the model: the M2-S trunk with an eCLIP channel and FiLM conditioning, heads for the log-odds offset and the dispersion, and a junction-level pair scorer.
+- [`position_level/01_usage_labels.md`](position_level/01_usage_labels.md): part 1, the label. It builds "how much is a splice site used" from one worked example with figures: each molecule gets one vote at a site, and each splicing pattern leaves a recognisable mark on per-site usage.
+- [`position_level/02_model_architecture.md`](position_level/02_model_architecture.md): part 2, the model design. A shift in log-odds added to measured control usage, the regulator entering as a binding track and as an adjustment to the trunk, a loss on read counts, and a junction output for partner choice. Its supplement, [`position_level/02a_general_conditioning.md`](position_level/02a_general_conditioning.md), states the general question for any intervention (drug treatment, stress) and what covering those would take.
 - [`position_level/scoping.md`](position_level/scoping.md): the earlier scoping of the data and the task. Parts of it are superseded by the design note; see its banner.
 
 ## Event level (parked baseline)

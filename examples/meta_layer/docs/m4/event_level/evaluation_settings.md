@@ -78,7 +78,7 @@ Two defaults shape every number and are easy to miss: the pooled fit is uniforml
 
 ## 6. Position-level
 
-The position-level track has its own label definition, target and settings, and they are not these. It is defined in [`../position_level/architecture.md`](../position_level/architecture.md).
+The position-level track has its own label definition, target and settings, and they are not these. The label is defined in [`../position_level/01_usage_labels.md`](../position_level/01_usage_labels.md), and the target and settings in [`../position_level/02_model_architecture.md`](../position_level/02_model_architecture.md).
 
 Two of the assumptions below cannot carry over to it even in spirit. A9 weights each (regulator, alternative-site pair) cluster, which has no meaning where no candidate list is supplied. A10 is defined on the prespecified significant set, which is an rMATS construct: a false-discovery rate, a minimum change and a read floor on an event. The position-level labels keep read counts per site instead and apply no threshold, so the set A10 describes does not exist there.
 

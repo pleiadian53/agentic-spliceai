@@ -6,8 +6,12 @@ Predict, for any position in a region and any perturbed regulator, the change in
 
 | Page | Status |
 |---|---|
-| [`architecture.md`](architecture.md) | the design of record. Part 1 builds the label from worked examples and figures: each molecule gets one vote at a site, and the page shows how each splicing pattern looks in the result. Part 2 is the model: the M2-S trunk with an eCLIP channel and FiLM conditioning, the offset and dispersion heads, and the junction-level pair scorer |
-| [`scoping.md`](scoping.md) | the earlier scoping of the data and the task; parts superseded by the design note, which its banner names |
+| [`01_usage_labels.md`](01_usage_labels.md) | part 1, the label, implemented and checked. Built from one worked example with figures: each molecule gets one vote at a site |
+| [`02_model_architecture.md`](02_model_architecture.md) | part 2, the model, a design not yet built. A shift in log-odds on measured control usage, the regulator as a binding track and as an adjustment to the trunk, a loss on read counts, and a junction output |
+| [`02a_general_conditioning.md`](02a_general_conditioning.md) | supplement to part 2. The general question (any intervention, any reference condition, any cell context), how the knockdown model is a special case of it, and what covering drugs or stress would take |
+| [`scoping.md`](scoping.md) | the earlier scoping of the data and the task; parts superseded by the two pages above, as its banner says |
+
+Pages are numbered in reading order. A supplement to a page takes its number and a letter, as `02a` does for part 2.
 
 ## Where the work stands
 

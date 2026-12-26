@@ -141,7 +141,7 @@ An event with 5 reads then contributes little, and an event with 500 reads a lot
 
 ### 4.4 Recommendation
 
-The log-odds offset in the first row survived into the position-level design; the rest of this table did not. The current form is in [`../position_level/architecture.md`](../position_level/architecture.md), which anchors the offset on the control usage of a position rather than on an event's baseline, keeps read counts as the label, and adds a dispersion head.
+The log-odds offset in the first row survived into the position-level design; the rest of this table did not. The current form is in [`../position_level/02_model_architecture.md`](../position_level/02_model_architecture.md), which anchors the offset on the control usage of a position rather than on an event's baseline, keeps read counts as the label, and adds a dispersion head.
 
 | Choice | Recommendation |
 |---|---|
