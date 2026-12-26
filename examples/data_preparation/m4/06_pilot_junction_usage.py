@@ -78,8 +78,8 @@ def site_usage(kd: pl.DataFrame, ctrl: pl.DataFrame) -> pl.DataFrame:
     exon comes out near 0.59 rather than 1.00. That is adequate for the comparisons this script
     makes, which are between knockdown and control under the same rule, and wrong as a target. The
     ``delta`` column below is therefore a screening signal for which regulators move anything, and
-    nothing should train on it. The training label is built by ``08_build_position_labels.py`` under
-    the transcript-compatibility denominator.
+    nothing should train on it. The training label is built by ``08_build_position_labels.py``, which
+    gives each molecule one vote at a site.
     """
     u = (kd.rename({"reads": "n_kd"}).join(ctrl.rename({"reads": "n_ctrl"}), on=J, how="full",
                                             coalesce=True)

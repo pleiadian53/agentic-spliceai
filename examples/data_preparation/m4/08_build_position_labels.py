@@ -8,21 +8,28 @@ from ``05_extract_kd_junctions.py`` into those numbers, one sample at a time.
 
 Usage is a fraction, so the whole question is what goes in the denominator. Pooling every read
 that touches a site's partners is wrong: it scores a constitutive donor flanking a cassette exon
-at roughly 0.6 rather than 1.0, because the skipping reads at the partner get counted against a
-site they never competed with. The rule used here is transcript compatibility. A read counts
-against site ``s`` only when no single molecule could carry both that read and a use of ``s``:
+at roughly 0.6 rather than 1.0, because reads from the far junction of the included exon get
+counted against a site they say nothing about. The rule used here gives each molecule one vote
+at site ``s``, according to what that molecule did there:
 
-1. the read is spliced over ``s`` (``s`` lies strictly inside the read's intron, so that molecule
-   removed it), or
-2. the read uses a same-side site that cannot co-occur with ``s``, meaning every junction observed
-   out of ``s`` reaches past that site.
+1. it spliced at ``s``: a read on a junction that ends at ``s``. A vote for.
+2. it cut ``s`` out: a read on a junction whose intron contains ``s``. A vote against.
+3. it passed through ``s`` without splicing. A vote against, but junction reads cannot show it
+   directly, so it is inferred from rival sites: a same-side site inside ``s``'s shortest observed
+   intron can never share a molecule with a use of ``s``, so a molecule that used the rival did
+   not use ``s``.
 
-The two cases are disjoint: the first puts ``s`` downstream of the read's own site, the second
-upstream, so a read is never counted twice. For donors, case 2 reduces to "the competing donors
-that sit inside ``s``'s shortest observed intron"; for acceptors it mirrors.
+A molecule that did none of these (it never reached ``s``, or its read lies elsewhere) has no
+vote. Case 3 needs one correction to keep the count at one vote per molecule. Some molecules that
+use a rival entered that stretch through an opposite-side site lying between ``s`` and the rival;
+they either cut ``s`` out, and voted under case 2, or left an earlier rival, and voted there. So
+the reads at each rival are discounted by the reads that entered the stretch before it. Without
+the discount a mutually exclusive exon pair counts the other isoform twice against the two sites
+that face each other. One ambiguity remains that junction counts cannot resolve: a rival that is
+the first exon of a transcript starting after ``s`` looks the same as a pass-through.
 
 Counts are the output, not ratios. ``k`` is the reads using the site, ``n`` is ``k`` plus the
-incompatible reads, and the ``usage`` column is for inspection only: the loss consumes ``k`` and
+votes against, and the ``usage`` column is for inspection only: the loss consumes ``k`` and
 ``n`` so that a site seen on 2,000 reads outweighs one seen on 12.
 
 Three tables per sample (``--out-dir``):
@@ -129,7 +136,7 @@ def can_cooccur(sites: pl.DataFrame, splice_type: Literal["donor", "acceptor"]) 
     For donors ``d`` before ``d'`` in transcription order, they can co-occur when some observed
     junction out of ``d`` lands at or before ``d'``: that junction supplies the intervening exon.
     Mirrored for acceptors, looking upstream. The builder does not materialise these pairs (the
-    prefix sums in :func:`incompatible_reads` give the same answer without the quadratic blowup);
+    window bounds in :func:`incompatible_reads` give the same answer without the quadratic blowup);
     this is the readable form, used by the validation mode and by tests.
     """
     side = sites.filter(pl.col("splice_type") == splice_type)
@@ -157,7 +164,7 @@ def can_cooccur(sites: pl.DataFrame, splice_type: Literal["donor", "acceptor"]) 
     )
 
 
-# ── The compatibility rule ───────────────────────────────────────────────
+# ── The rule: one vote per molecule ──────────────────────────────────────
 
 
 def _spanned(istart: np.ndarray, iend: np.ndarray, reads: np.ndarray,
@@ -176,47 +183,72 @@ def _spanned(istart: np.ndarray, iend: np.ndarray, reads: np.ndarray,
     return opened - closed
 
 
-def _window_sum(pos: np.ndarray, weight: np.ndarray, lo: np.ndarray,
-                hi: np.ndarray) -> np.ndarray:
-    """Sum of ``weight`` over positions in the open interval ``(lo, hi)``, per query."""
-    o = np.argsort(pos, kind="stable")
-    p, c = pos[o], np.concatenate([[0], np.cumsum(weight[o])])
-    upper = c[np.searchsorted(p, hi - 1, side="right")]
-    lower = c[np.searchsorted(p, lo, side="right")]
-    return np.maximum(upper - lower, 0)
+def _range_max(values: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> np.ndarray:
+    """Maximum of ``values[lo:hi + 1]`` per query; an empty range (``lo > hi``) gives ``-inf``."""
+    n = len(values)
+    table = [values.astype(np.float64)]
+    span = 1
+    while 2 * span <= n:
+        prev = table[-1]
+        table.append(np.maximum(prev[: n - 2 * span + 1], prev[span: n - span + 1]))
+        span *= 2
+    out = np.full(len(lo), -np.inf)
+    ok = lo <= hi
+    if ok.any():
+        left, right = lo[ok], hi[ok]
+        level = np.floor(np.log2(right - left + 1)).astype(np.int64)
+        res = np.empty(len(left))
+        for lv in np.unique(level):
+            m = level == lv
+            res[m] = np.maximum(table[lv][left[m]], table[lv][right[m] - (1 << lv) + 1])
+        out[ok] = res
+    return out
+
+
+def _passed_through(t: np.ndarray, k: np.ndarray, is_donor: np.ndarray,
+                    reach: np.ndarray) -> np.ndarray:
+    """Molecules that passed through each site unspliced, inferred from its rival sites.
+
+    Inputs are one chromosome and strand, sorted by transcription coordinate ``t``. For a donor
+    the rivals are the donors strictly between it and the end of its shortest intron (``reach``).
+    Walking downstream, reads that leave at a rival are first matched against reads that entered
+    the stretch through an acceptor since the site; only the unmatched remainder passed through
+    the site. That remainder is the largest value the running total (rival reads minus entering
+    reads) reaches, floored at zero, which one range maximum over a prefix sum returns. Acceptors
+    mirror this, walking upstream with the roles of the two site types exchanged.
+    """
+    n = len(t)
+    prefix = np.concatenate([[0], np.cumsum(np.where(is_donor, k, -k))])  # prefix[m] = sum of first m
+    idx = np.arange(n)
+    # Donor i: rivals at indices (i, end) with t < reach. Running total after index j is
+    # prefix[j + 1] - prefix[i + 1], so query prefix over [i + 2, end].
+    end = np.searchsorted(t, reach, side="left")
+    don_best = _range_max(prefix, idx + 2, end) - prefix[idx + 1]
+    # Acceptor i: rivals at indices [start, i) with t > reach. Walking upstream from i - 1 to j
+    # the running total is prefix[j] - prefix[i], so query prefix over [start, i - 1].
+    start = np.searchsorted(t, reach, side="right")
+    acc_best = _range_max(prefix, start, idx - 1) - prefix[idx]
+    best = np.where(is_donor, don_best, acc_best)
+    return np.maximum(best, 0).astype(np.int64)
 
 
 def incompatible_reads(junctions: pl.DataFrame, sites: pl.DataFrame) -> pl.DataFrame:
-    """Reads transcript-incompatible with each site, split into the rule's two cases.
+    """Votes against each site, one per molecule, split by what the molecule did there.
 
-    ``spanned``: the read removed the site. ``competing``: the read used a same-side site that
-    cannot co-occur with this one, which for a donor is a donor inside its shortest intron.
+    ``spanned``: the molecule cut the site out (its read's intron contains the site).
+    ``competing``: the molecule passed through the site unspliced, inferred from reads at rival
+    sites and discounted so that no molecule votes twice (see :func:`_passed_through`).
     """
     frames = []
     for (chrom, strand), grp in sites.group_by(["chrom", "strand"]):
         jn = junctions.filter((pl.col("chrom") == chrom) & (pl.col("strand") == strand))
-        istart = jn["intron_start"].to_numpy()
-        iend = jn["intron_end"].to_numpy()
-        reads = jn["reads"].to_numpy()
-
-        g = grp.sort(["splice_type", "t_pos"])
-        spanned = _spanned(istart, iend, reads, g["position"].to_numpy())
-
-        competing = np.zeros(len(g), dtype=np.int64)
-        for stype in ("donor", "acceptor"):
-            mask = (g["splice_type"] == stype).to_numpy()
-            if not mask.any():
-                continue
-            t = g["t_pos"].to_numpy()[mask]
-            k = g["k"].to_numpy()[mask]
-            reach = g["reach"].to_numpy()[mask]
-            if stype == "donor":
-                # Donors strictly between this site and the end of its shortest intron.
-                competing[mask] = _window_sum(t, k, t, reach)
-            else:
-                # Acceptors strictly between the start of its shortest intron and this site.
-                competing[mask] = _window_sum(t, k, reach, t)
-
+        g = grp.sort(["t_pos", "splice_type"])
+        spanned = _spanned(jn["intron_start"].to_numpy(), jn["intron_end"].to_numpy(),
+                           jn["reads"].to_numpy(), g["position"].to_numpy())
+        competing = _passed_through(
+            g["t_pos"].to_numpy(), g["k"].to_numpy(),
+            (g["splice_type"] == "donor").to_numpy(), g["reach"].to_numpy(),
+        )
         frames.append(g.with_columns(
             spanned=pl.Series(spanned, dtype=pl.Int64),
             competing=pl.Series(competing, dtype=pl.Int64),
@@ -225,7 +257,7 @@ def incompatible_reads(junctions: pl.DataFrame, sites: pl.DataFrame) -> pl.DataF
 
 
 def site_usage_marginal(junctions: pl.DataFrame, sites: pl.DataFrame) -> pl.DataFrame:
-    """Anchor-free per-site usage: ``k`` reads through the site, ``n = k + incompatible``."""
+    """Per-site usage: ``k`` reads using the site, ``n = k`` plus one vote per molecule against."""
     return (
         incompatible_reads(junctions, sites)
         .with_columns(n=pl.col("k") + pl.col("spanned") + pl.col("competing"))
@@ -237,7 +269,7 @@ def site_usage_marginal(junctions: pl.DataFrame, sites: pl.DataFrame) -> pl.Data
 def conditional_usage(junctions: pl.DataFrame, sites: pl.DataFrame) -> pl.DataFrame:
     """Per-junction usage from both sides: its share of the donor's reads and the acceptor's.
 
-    This is the partner-anchored quantity. It needs no compatibility test, because two junctions
+    This is the partner-anchored quantity. It needs no vote counting, because two junctions
     out of one donor can never sit on one molecule, so the donor's own total is the denominator.
     """
     donors = (sites.filter(pl.col("splice_type") == "donor")
@@ -429,8 +461,26 @@ def _t(strand: str, position: int) -> int:
     return position if strand == "+" else -position
 
 
+def _synthetic_usage(rows: list[tuple[int, int, int]], strand: str) -> dict[int, float]:
+    """Usage per site for a hand-built locus: ``rows`` are (donor, acceptor, reads) in
+    transcription order, placed on the given strand."""
+    sign = 1 if strand == "+" else -1
+    don = [sign * d + (0 if sign == 1 else 10_000) for d, _, _ in rows]
+    acc = [sign * a + (0 if sign == 1 else 10_000) for _, a, _ in rows]
+    jn = pl.DataFrame({
+        "chrom": ["1"] * len(rows), "strand": [strand] * len(rows), "donor": don, "acceptor": acc,
+        "intron_start": [min(d, a) + 1 for d, a in zip(don, acc, strict=True)],
+        "intron_end": [max(d, a) - 1 for d, a in zip(don, acc, strict=True)],
+        "reads": [r for _, _, r in rows], "motif": ["GT-AG"] * len(rows),
+    }).with_columns(t_donor=sign * pl.col("donor"), t_acceptor=sign * pl.col("acceptor"))
+    out = site_usage_marginal(jn, build_site_index(jn))
+    back = {(sign * d + (0 if sign == 1 else 10_000)): d for d, _, _ in rows}
+    back.update({(sign * a + (0 if sign == 1 else 10_000)): a for _, a, _ in rows})
+    return {back[pos]: u for pos, u in zip(out["position"], out["usage"], strict=True)}
+
+
 def validate(junctions: pl.DataFrame, marginal: pl.DataFrame, min_reads: int) -> dict:
-    """The four checks the rule has to pass, as a report with pass/fail per check."""
+    """The five checks the rule has to pass, as a report with pass/fail per check."""
     don = _usage_map(marginal, "donor")
     acc = _usage_map(marginal, "acceptor")
     nb = _Neighbourhood(marginal)
@@ -546,6 +596,17 @@ def validate(junctions: pl.DataFrame, marginal: pl.DataFrame, min_reads: int) ->
     report["check4_gtag_by_strand"] = {
         "frac_gtag": motif, "pass": bool(motif) and all(v >= 0.95 for v in motif.values()),
     }
+
+    # Check 5: one vote per molecule. Two mutually exclusive exons, a on 120 molecules and b on
+    # 80. Isoform b is incompatible with the donor of exon a twice over (it splices across that
+    # donor, and it uses a rival donor inside that donor's intron), so a rule that counts reads
+    # rather than molecules scores the donor at 0.43 while the acceptor of the same exon is 0.60.
+    # Real data has no clean population of such loci, so this one is built by hand, per strand.
+    mxe = [(100, 200, 120), (250, 600, 120), (100, 400, 80), (450, 600, 80)]
+    want = {100: 1.0, 200: 0.6, 250: 0.6, 400: 0.4, 450: 0.4, 600: 1.0}
+    worst = max(abs(_synthetic_usage(mxe, strand)[pos] - u)
+                for strand in ("+", "-") for pos, u in want.items())
+    report["check5_one_vote_per_molecule"] = {"max_abs_dev": worst, "pass": worst < 1e-12}
     return report
 
 
