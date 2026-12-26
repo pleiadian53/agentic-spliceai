@@ -22,7 +22,7 @@ The event-level work is kept as background, and it does not characterize M4. Its
 
 ## Position level (current)
 
-- [`position_level/architecture.md`](position_level/architecture.md): the design of record. The label definition under the transcript-compatibility rule, the usage signature of each splicing mode, the M2-S trunk with an eCLIP channel and FiLM conditioning, heads for the log-odds offset and the dispersion, and a junction-level pair scorer.
+- [`position_level/architecture.md`](position_level/architecture.md): the design of record. Part 1 builds the label from worked examples and figures (each molecule gets one vote at a site) and shows how each splicing pattern looks in it; Part 2 is the model: the M2-S trunk with an eCLIP channel and FiLM conditioning, heads for the log-odds offset and the dispersion, and a junction-level pair scorer.
 - [`position_level/scoping.md`](position_level/scoping.md): the earlier scoping of the data and the task. Parts of it are superseded by the design note; see its banner.
 
 ## Event level (parked baseline)

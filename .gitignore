@@ -82,6 +82,7 @@ output/
 !docs/**/*.png
 !docs/**/*.jpg
 !docs/**/*.svg
+!examples/**/docs/**/*.svg
 
 # Nexus research agent outputs
 src/nexus/output/
