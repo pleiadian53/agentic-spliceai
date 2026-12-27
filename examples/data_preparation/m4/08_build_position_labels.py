@@ -59,6 +59,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import multiprocessing
 import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
@@ -631,7 +632,7 @@ def main() -> int:
                    help="sample ids (<experiment>_<file>), experiments, files, or 'all'")
     p.add_argument("--workers", type=int, default=1)
     p.add_argument("--validate", action="store_true",
-                   help="run the four correctness checks on the first sample and report")
+                   help="run the five correctness checks on the first sample and report; writes no files")
     p.add_argument("--min-reads", type=int, default=20,
                    help="minimum junction reads for a locus to enter a validation check")
     p.add_argument("--force", action="store_true", help="rebuild samples already written")
@@ -662,7 +663,9 @@ def main() -> int:
     print(f"building labels for {len(samples)} samples -> {args.out_dir}")
     results = []
     if args.workers > 1:
-        with ProcessPoolExecutor(max_workers=args.workers) as pool:
+        # spawn, not fork: a forked child can deadlock inside Polars' thread pool.
+        ctx = multiprocessing.get_context("spawn")
+        with ProcessPoolExecutor(max_workers=args.workers, mp_context=ctx) as pool:
             futures = {pool.submit(build_sample, args.junction_dir, args.out_dir, e, f): (e, f)
                        for e, f in samples}
             for fut in as_completed(futures):

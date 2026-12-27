@@ -15,4 +15,4 @@ Pages are numbered in reading order. A supplement to a page takes its number and
 
 ## Where the work stands
 
-The label builder is written and validated: `examples/data_preparation/m4/08_build_position_labels.py` turns junction counts into per-site usage with counts retained. Each molecule gets one vote at a site: for if it spliced there, against if it cut the site out or passed through it, and none if its reads say nothing about the site. Labels exist for the validation sample; the run over every knockdown and control sample is next. The model itself is not built.
+The label builder is written and validated: `examples/data_preparation/m4/08_build_position_labels.py` turns junction counts into per-site usage with counts retained. Each molecule gets one vote at a site: for if it spliced there, against if it cut the site out or passed through it, and none if its reads say nothing about the site. The labels are built for all 516 knockdown and control samples. The model itself is not built.

@@ -23,7 +23,7 @@ The numbered pages are written to be read in order by someone new to the topic, 
 | Piece | Status |
 |---|---|
 | Knockdown data: junction read counts for every knockdown and control sample | done |
-| The label: per-site usage with read counts kept | the builder is implemented and passes its checks; labels exist for the validation sample, and the run over every sample is next |
+| The label: per-site usage with read counts kept | done: built for all 516 samples, with the builder's checks passing |
 | The model | designed, not yet built |
 
 ## Two levels, and which one is current

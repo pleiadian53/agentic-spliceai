@@ -304,7 +304,12 @@ python examples/data_preparation/m4/08_build_position_labels.py \
     --samples ENCSR003EKR_ENCFF383BBD --validate
 ```
 
-Labels exist for this validation sample. Building them for every knockdown and control sample is the next run.
+```bash
+# every sample, in parallel (a few minutes on a multi-core machine)
+python examples/data_preparation/m4/08_build_position_labels.py --samples all --workers 16
+```
+
+The labels are built for all 516 knockdown and control samples: about 174 million site rows in total, some 337,000 per sample. Across the whole set, no site has more votes for than votes in total, no site appears twice, and the reads in every sample's tables add up to the junction reads that went in.
 
 ## Summary
 

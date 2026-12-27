@@ -366,7 +366,7 @@ The junction counts already exist for every knockdown and control sample, so not
 
 | Step | What is added | The test |
 |---|---|---|
-| **Labels** | site usage, junction shares and spliced-over depth, with counts, per sample (part 1) | Done on the validation sample: all checks in part 1, section 1.10 pass. The run over every sample is next |
+| **Labels** | site usage, junction shares and spliced-over depth, with counts, per sample (part 1) | Done for all 516 samples: the checks in part 1, section 1.10 pass |
 | **Noise floor** | the same labels computed between pairs of control samples, at matched read depth, where nothing was knocked down | any "change" found there is noise. The floor must come with a spread across many control pairs, not rest on one pair per batch |
 | **No regulator** | the M2-S trunk with the shift and spread outputs and the beta-binomial loss. The model is not told which regulator was removed | beat "no change anywhere" on chromosomes held out of training. If it cannot, the labels or the baseline split are wrong |
 | **With the regulator** | the binding track and the trunk adjustment of 2.5 | beat the previous step on **regulators held out of training**. This is the only test that separates "the model uses the regulator" from "the model learned which sites are generally unstable". Also compare with simpler ways of feeding the regulator in, such as appending its description to the inputs |
