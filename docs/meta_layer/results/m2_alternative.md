@@ -1,81 +1,121 @@
-# M2 — Alternative Splice Sites
+# M2: finding the splice sites a reference transcript leaves out
 
-**Task.** Recognize the **alternative** splice sites that the curated MANE annotation leaves out — defined as the set difference **Ensembl ∖ MANE**: competing donors/acceptors, minor isoforms, and tissue-specific sites. This is the regime where multimodal refinement produces its largest, most clear-cut win.
+A human gene is usually spliced in more than one way, but the curated references that splice models train on keep **one transcript per gene**. Every real splice site outside that chosen transcript is therefore labelled, during training, as *not a splice site*.
 
-**Bottom line:** the promoted **M2-S** roughly doubles what the base model does on alternative sites. Scored against every background position, alternative-site PR-AUC rises from **0.224 to 0.453**, and with each model at its own best-F1 threshold the share of alternative sites found rises from **25% to 59%**. Across all Ensembl sites, PR-AUC rises from **0.731 to 0.845** at level precision.
+M2 is the model that goes back for them. This page builds up what those sites are, why a reference-trained model misses them, how the result is measured, and what M2-S recovers.
 
-!!! warning "Corrected 2026-12: earlier figures on this page were overstated"
-    This page used to report alternative-site PR-AUC as 0.911 → 0.990. That evaluation scored the alternative sites without background positions, so there were almost no negatives to rank against, and other PR-AUCs used a 1% background sample. The evaluator now counts every position (627,642,681 here), and macro PR-AUC is the mean of donor and acceptor only. The model, weights and test genes are unchanged; only the measurement is. The gain is real and smaller than first reported, and alternative sites remain a hard target: at its best-F1 threshold M2-S still misses about four in ten.
+To follow it you need two ideas: a gene is copied into RNA, and pieces called **introns** are then cut out. Everything else is introduced where it is first used.
 
----
+**Status:** `m2s.concat_fusion.cleanannot` is trained, evaluated and promoted. It is the model the Lab UI serves for alternative sites.
 
-## Why M2 exists: the OOD problem
-
-M1-S is trained on MANE, so alternative (non-MANE) sites are **out-of-distribution** for it. Evaluated there, the first M1-S blend actually scored *below the base model* — Ensembl-alt PR-AUC **0.704** vs base **0.749** — a genuine OOD regression. The v2 logit-blend fixed the regression (**0.775**), but 0.775 is still far from usable: a MANE-only model, however well blended, cannot recognize sites its training annotation never contained.
-
-That motivated training a model directly on the broader Ensembl annotation — **M2-S**. The full narrative is in [`ood_generalization.md`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m2/ood_generalization.md).
+*Related: [M1, canonical sites](m1_canonical.md) · [what carries this result](m2_ablation.md) · [M3, sites in no annotation at all](m3_novel.md)*
 
 ---
 
-## Current results (v4)
+## 1. What an alternative splice site is
 
-Model `m2s_v4_cleanannot` — same architecture as M1-S, trained on Ensembl labels ([Workflow Stage 5](../../workflows/meta_layer/05_training_m2s.md)) and evaluated with the dedicated alternative-site protocol ([Stage 6](../../workflows/meta_layer/06_evaluation.md#m2-s-alternative-sites-the-metric-that-matters-for-m2)).
+A **donor** is the position where an intron starts, an **acceptor** is where it ends.
 
-**Alternative sites** (Ensembl ∖ MANE; 70,923 alt sites / 14,724 genes, paralog-cleaned):
+Two annotations describe the same genes at different resolutions. **MANE** picks one representative transcript per gene, so it is clean and incomplete. **Ensembl** keeps many transcripts per gene, so it records sites MANE never mentions.
 
-| | Base (OpenSpliceAI) | M2-S (v4) |
-|-|---------------------|-----------|
-| Alt-site macro PR-AUC, against all background | 0.224 | **0.453** |
-| Donor / acceptor PR-AUC | 0.237 / 0.212 | 0.437 / 0.469 |
-| Alt sites found at the model's own best-F1 threshold | 24.8% | **59.1%** |
-| Top-k recall, k = number of true sites per gene | 0.419 | **0.659** |
+An **alternative splice site** is one in that gap: annotated in Ensembl, absent from MANE.
 
-Sites shared with MANE are left out of this table, so it measures alternative sites only. The base model ranks them poorly because it was never trained on them; M2-S ranks them about twice as well, and still leaves a large share unfound.
+![The same gene drawn three times: the single MANE transcript with four splice sites, several Ensembl transcripts two of which cut elsewhere, and all six sites on one line with the two Ensembl-only sites in red](../../images/m2-alternative-sites.svg)
 
-On the **overall** Ensembl test set, each model scored at its own F1-optimal threshold:
+On the held-out genes used throughout this page the split is:
 
-| | Base (OpenSpliceAI) | M2-S (v4) |
-|-|---------------------|-----------|
+| Site type | Count | What it means |
+|---|---:|---|
+| Shared, in MANE and Ensembl | 111,939 | the base model was trained to call these |
+| **Alternative, Ensembl only** | **70,923** | the base model was trained to call these *negative* |
+
+These are annotated sites, not speculation. Something in the reference databases records a transcript that splices there.
+
+## 2. Why a reference-trained model misses them
+
+Consider one position that is a real alternative donor, and follow it through training.
+
+| Stage | What happens at that position |
+|---|---|
+| Building labels from MANE | it is not in the chosen transcript, so it is labelled "neither" |
+| Training | the model is penalised whenever it scores the position highly |
+| Prediction | the model has learned to score it low, and does |
+
+The model is not failing. It is reproducing its training signal faithfully. The limitation lives in the label, not the architecture, which is why a bigger or deeper version of the same base model does not fix it.
+
+The measured consequence: at its default call, the base model finds **about 94%** of canonical sites and **about 17%** of alternative ones.
+
+This also explains why M1-S cannot stand in for M2-S. M1-S refines the base model using MANE labels, so it inherits the same blind spot; refining a model with the annotation that created the gap does not close it.
+
+## 3. What M2-S changes
+
+Two things, in order of how much they matter.
+
+**It trains on the broader annotation.** Labels come from Ensembl rather than MANE, so alternative sites are positives during training rather than negatives.
+
+**It reads measured evidence alongside the sequence.** Nine channels per position: conservation across species, two histone marks, two measures of chromatin accessibility, RNA-seq junction reads, and RNA-binding-protein occupancy. The base model's scores enter as a prior, which the meta layer corrects rather than replaces.
+
+The network itself is the same design as M1-S, about 367,000 parameters. The leverage is upstream, in the labels and the evidence. [What carries this result](m2_ablation.md) measures which of the two.
+
+## 4. How the result is measured
+
+This matters more than usual here, because the task is a needle search and a metric read without its context is meaningless.
+
+**The pool.** Every nucleotide of 14,724 held-out genes, which is 627,642,681 positions. Test genes sit on chromosomes 1, 3, 5, 7 and 9, which the model never trained on, and genes with close sequence relatives in the training set are removed so that memorised paralogs cannot inflate the result.
+
+**The target.** For the alternative-site evaluation, the positives are the 70,923 Ensembl-only sites. The 111,939 shared sites are set aside entirely, counting as neither positive nor negative. Everything else, about 627 million positions, is background.
+
+**The floor.** Positives are roughly **one position in 17,200**. A model that ranked positions at random would score a PR-AUC of about 0.00006, so that, and not 0.5, is the number these results should be read against. ([Why that is the floor](../../workflows/meta_layer/06_evaluation.md).)
+
+**The operating point.** The base model and a meta model refined from it produce differently shaped score distributions, so a single shared cutoff flatters one of them. Each model is therefore scored at **its own** best-F1 threshold, which is 0.23 for the base model and 0.98 for M2-S.
+
+## 5. The result
+
+![Two panels. Left: share of alternative sites found at each model's own best-F1 threshold, 25 percent for the base model and 59 percent for M2-S. Right: PR-AUC on the same task, 0.224 against 0.453, with a red line on the axis marking the 0.00006 a random ranker would score](../../images/m2-alternative-result.svg)
+
+| Alternative sites (Ensembl ∖ MANE) | Base | M2-S |
+|---|---:|---:|
+| Macro PR-AUC, against all background | 0.224 | **0.453** |
+| Share found, each model at its own best-F1 threshold | 24.8% | **59.1%** |
+| Per-gene top-k, k = that gene's alternative-site count | 41.9% | **65.9%** |
+
+The gain is recall, not a looser cutoff. Across all annotated Ensembl sites both models sit at about **84% precision** at their own thresholds, while recall moves from 66% to 83%:
+
+| All Ensembl sites | Base | M2-S |
+|---|---:|---:|
 | Macro PR-AUC | 0.731 | **0.845** |
-| Its own F1-optimal threshold | 0.23 | 0.98 |
-| Precision / recall | 0.842 / 0.658 | 0.835 / **0.828** |
-| Macro F1 | 0.739 | **0.831** |
-| FP / FN | 22,545 / 62,507 | 30,012 / **31,440** |
+| Precision at own best-F1 threshold | 0.84 | 0.84 |
+| Recall at own best-F1 threshold | 0.66 | **0.83** |
+| Best F1 | 0.739 | **0.831** |
 
-Precision is level and recall rises from 0.66 to 0.83, so M2-S halves the missed sites for a modest rise in false positives. The thresholds differ by 4x, which is why quoting either model at the other's cutoff is misleading.
+So M2-S roughly doubles what the base model recovers from the annotation gap, at the same precision. It also leaves about four alternative sites in ten unfound, which is the honest shape of the result.
 
-!!! note "The Lab UI now uses the same yardstick"
-    Both numbers above are scored on Ensembl, never on MANE — scoring a model built to find non-MANE sites against MANE alone counts every success as an error. Until 2026-08-10 the genome view did exactly that, because it took ground truth from the *base* model's annotation. It now resolves to the overlaid meta model's training annotation and labels every count with the truth set used, so the page and this table agree. See [Reading the numbers](../../bio_lab/05_reading_the_numbers.md#which-yardstick).
+## 6. Reading these numbers correctly
 
-!!! warning "Alternative-site recovery is a discovery-mode tradeoff"
-    At a fixed argmax threshold M2-S calls 90% of alternative sites against the base model's 17%, a figure this page used to lead with. It is a true count and a misleading one: at argmax M2-S also makes about a million false calls (1,006,348 against 13,163 for base), because argmax sits near 0.5 and M2-S is calibrated to operate near 0.98. Judge it by PR-AUC and by precision and recall at each model's own F1-optimal point (above), not by argmax counts.
+**Do not score either model at 0.5.** Splice sites are under 0.5% of positions, so 0.5 is not a meaningful cutoff for a model calibrated to operate near 0.98. At a fixed 0.5 call, M2-S appears to find 90% of alternative sites against the base model's 17%, but it also returns 1,006,132 false positives against 13,163. Both halves of that comparison are artifacts of the wrong cutoff. Use PR-AUC, which needs no threshold, or each model's own best-F1 point.
 
-!!! note "Corrected 2026-08"
-    An earlier version quoted **precision 0.97 / recall 0.94 / F1 0.956 at threshold 0.65** here. Those came from a sweep whose negatives are 1%-subsampled, which inflates precision and pulls the apparent optimum down. See the [M1-S page](m1_canonical.md) for the mechanism. Recall-side numbers (the 17% → 90% headline, the FN reduction) were never affected.
+**A PR-AUC below 0.5 is not a weak result here.** The floor is 0.00006. The alternative-site subset is also the pessimistic view by construction: it excludes every canonical site the model already handles, which makes the target two and a half times rarer than the full annotation while leaving all 627 million background positions in place.
 
-**Cross-annotation check (GENCODE).** An earlier run on GENCODE ∖ MANE showed the same direction of effect (M2-S 0.907; M1-S v2 0.728 against base 0.637). Those figures predate the exact metric and have not been rerun, so read them as direction only.
+**These models are not tissue-specific.** The junction and chromatin channels are summaries across tissues, so M2-S predicts whether a position is used as a splice site somewhere, not whether it is used in a particular tissue.
 
-**Modality contribution.** The lift comes from the evidence channels, and junction support carries it. With every evidence channel zeroed, M2-S scores 0.719 on all Ensembl sites, slightly below the base model's 0.731; zeroing the two junction channels alone gives 0.717. The full model's 0.845 is therefore the evidence at work, not the retrained sequence pathway.
+!!! note "The Lab UI scores against the same yardstick"
+    The genome view takes its ground truth from the overlaid meta model's own training annotation, and labels every count with the truth set used. Scoring a model built to find non-MANE sites against MANE alone would count each success as an error. See [Reading the numbers](../../bio_lab/05_reading_the_numbers.md#which-yardstick).
 
----
+## 7. What is open
 
-## Version history
+- **Four in ten alternative sites are still missed** at the operating point. Where they sit, and whether they share a property, is not yet characterised.
+- **Only the Ensembl definition has been measured.** "Alternative" could equally be drawn against GENCODE, and the result under that definition has not been measured on this protocol.
+- **Whether the evidence or the annotation does the work** is answered, with caveats, in [M2-S modality attribution](m2_ablation.md).
+- **Variant effects do not inherit the gain.** Better site recognition has not translated into better pathogenicity ranking, for a structural reason set out in the variant analysis notes.
 
-The PR-AUC and recall columns are on the earlier metric (no background for PR-AUC, argmax for recall). They are kept to show the order of the versions and are not comparable with the tables above. Only v4 has been rerun on the exact metric.
+## Reproducing this
 
-| Version | Alt-site PR-AUC (earlier metric) | Alt-site recall at argmax | Notes |
-|---------|-----------------|-----------------|-------|
-| v1 | 0.967 | ~59% | first Ensembl-trained model |
-| v2 | 0.9665 | ~66% | learned blend (α = 0.665) |
-| **v4 (`cleanannot`)** | 0.990 | ~90% | **current promoted model**; exact metric: 0.453 against background, 59% found at best-F1 |
+```bash
+python examples/meta_layer/m2/01_evaluate_alternative_sites.py \
+    --checkpoint output/meta_layer/m2s_v4_cleanannot/best.pt \
+    --annotation-source ensembl \
+    --cache-dir output/meta_layer/gene_cache_ensembl_cleanannot \
+    --base-scores-dir data/ensembl/GRCh38/openspliceai_eval/precomputed
+```
 
-!!! note "Reconciling older numbers"
-    Earlier docs report the v1/v2 alternative-site result two ways (recall ~59% vs ~66%) because one table predates the v2 retrain. Both are **superseded** by v4 — treat the v4 row above as authoritative and the earlier figures as historical context only.
-
----
-
-## Takeaways
-
-- Alternative-site recognition is where the meta layer adds the most over the base model: alternative-site PR-AUC 0.224 → 0.453, and the share found at each model's best-F1 threshold 25% → 59%. It is also far from solved.
-- The win comes from **what goes in, not from the fusion architecture**: the broader training annotation (Ensembl) and the evidence channels. M2-S shares M1-S's design. The architecture-search post-mortem ([`m2/architecture_and_inductive_bias_lessons.md`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m2/architecture_and_inductive_bias_lessons.md)) reached the same conclusion: leverage is upstream in features and labels, not in fusion.
-- Junction evidence carries the multimodal signal, consistent with M1, and a useful contrast with [M3](m3_novel.md), where junction is deliberately withheld as the prediction target. On the exact metric, blanking the junction channels at inference removes the entire lift over the base model. See [M2-S Modality Attribution](m2_ablation.md) for what that does and does not establish.
+Paralog removal is on by default. The script reports the overall and alternative-site blocks separately, and each model's best-F1 threshold.
