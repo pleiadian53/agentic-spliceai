@@ -115,10 +115,16 @@ discovering truly novel ones (M3).
 ### What it does
 
 M1 recalibrates base model predictions for canonical splice sites — the
-GT-AG donor-acceptor pairs annotated in reference transcriptomes. This is
-the "easy" task: the base model (SpliceAI or OpenSpliceAI) already achieves
-~99.5% accuracy. M1 adds multimodal context to push error rates lower,
-primarily by reducing false positives and rescuing false negatives.
+GT-AG donor-acceptor pairs annotated in reference transcriptomes. The base
+model is already strong here, reaching a macro PR-AUC of 0.982 on held-out
+genes, so M1 is the control experiment of the meta layer: it holds the
+training annotation fixed and changes only the inputs. Measured results are
+on the [M1 page](../results/m1_canonical.md).
+
+Accuracy is never the metric to judge this by. Splice sites are about one
+position in 6,800, so a model that called nothing at all would still score
+above 99.9%. Where accuracy appears in the tables below it is reported as
+the historical record of a run, not as evidence.
 
 ### The setup
 
@@ -138,7 +144,11 @@ believe it will help for harder tasks.
 
 ### What we learned
 
-**M1-P (position-level, XGBoost)** on chr19-22 (466K positions):
+**M1-P (position-level, XGBoost)** on chr19-22 (466K positions). This is a
+tabular baseline scored on *sampled* positions, a different protocol from
+the sequence models, so its figures are not comparable with the
+[M1 results page](../results/m1_canonical.md) and are kept for the
+feature-importance work they support:
 
 | Model | Accuracy | PR-AUC (donor) | PR-AUC (acceptor) |
 |-------|----------|----------------|-------------------|
@@ -158,8 +168,12 @@ genes, SpliceAI chromosome split):
 | OpenSpliceAI (base) | — | — | 5M params, 10kb context |
 | M1-S (v4_cleanannot, best epoch 8) | **99.99%** | **0.9984** | 367K params, 400bp + 9ch multimodal |
 
-M1-S achieves near-perfect canonical accuracy with 14x fewer parameters
-than the base model. The 2-stream dilated CNN + residual blending
+Those are validation-set figures recorded during training, used for
+checkpoint selection. The held-out test result, measured over every
+position of 5,459 genes, is macro PR-AUC 0.982 for the base model and
+0.991 for M1-S; see the [M1 results page](../results/m1_canonical.md).
+M1-S reaches that with 14x fewer parameters than the base model. The
+2-encoder dilated CNN + residual blending
 architecture validates that multimodal context (conservation, epigenetic,
 chromatin, junction, RBP) carries genuine complementary signal to base
 model scores.
@@ -515,14 +529,17 @@ This is possible because the YAML-driven feature pipeline makes
 modalities composable. Switching junction from feature to target is a
 one-line config change — swap `full_stack.yaml` for `meta_m3_novel.yaml`.
 
-### Progressive difficulty
+### Four questions, not four difficulty levels
 
-The variants form a progression from easiest to hardest:
+The variants ask four different questions about a position. Each sits
+further from what an annotation records than the last, so the labels
+available to answer it get thinner, but that is a consequence of the
+question rather than the reason the four exist:
 
 ```
 M1 (canonical)     →  "Is this a known splice site?"
                        Labels: abundant (millions from GTF)
-                       Base model: excellent (99.5%+)
+                       Base model: strong (PR-AUC 0.982)
                        Room for improvement: minimal
 
 M2 (alternative)   →  "Is this an alternative splice site?"
@@ -541,10 +558,20 @@ M4 (induced)       →  "Does this perturbation create/destroy a splice site?"
                        Room for improvement: unknown (label bottleneck)
 ```
 
-Each step increases the value of multimodal evidence. At M1, base scores
-alone achieve 99.5%. At M3, base scores are necessary but far from
-sufficient — conservation, chromatin state, and RBP binding carry the
-marginal information that separates true novel sites from noise.
+The value of multimodal evidence does **not** increase monotonically along
+this list, which was the original expectation and turned out to be wrong.
+It is decisive for M2, where blanking the evidence channels removes the
+entire lift over the base model. It is nearly irrelevant for M3: the same
+channels add about 0.016 to within-gene novel-site ranking, and a candidate
+refiner built on them tied the base model outright.
+
+The reason is that conservation, chromatin and binding tracks are measured
+over windows far wider than the spacing between candidate positions inside
+a gene, so they carry locus-level rather than position-level information.
+That distinguishes *which gene* is worth searching, which is what M2 partly
+needs, and not *which base* is the site, which is what M3 needs. See
+[M3 novel sites](../results/m3_novel.md) and
+[what carries the M2 result](../results/m2_ablation.md).
 
 ### Shared infrastructure
 
@@ -568,7 +595,7 @@ The only things that change between variants are:
 
 ## Sequence-Level Architecture (M*-S models)
 
-The sequence-level meta-layer is a **two-pass, three-stream refinement
+The sequence-level meta-layer is a **two-pass, two-encoder refinement
 model** implemented in `meta_splice_model_v3.py` (class: `MetaSpliceModel`,
 config: `MetaSpliceConfig`).
 
@@ -585,17 +612,23 @@ meta-layer then refines these using multimodal evidence. A learnable
 residual blend (`α × refined + (1-α) × base`) ensures the meta-layer
 never degrades below the base model.
 
-### Three-stream architecture
+### Two-encoder architecture
 
 ```
-Stream A: DNA sequence [B, 4, L]       → dilated 1D CNN (8 blocks) → [B, H, L]
-Stream B: Base model scores [B, L, 3]  → per-position MLP          → [B, H, L]
-Stream C: Multimodal features [B, C, L] → 1D CNN (4 blocks)        → [B, H, L]
+Encoder A: DNA sequence [B, 4, L]                  → dilated 1D CNN (8 blocks) → [B, H, L]
+Encoder B: base_scores + mm_features [B, 3+C, L]   → 1D CNN (4 blocks)         → [B, H, L]
                         |
-                cat → [B, 3H, L] → fusion CNN (4 blocks) → [B, H, L]
+                cat → [B, 2H, L] → fusion CNN (4 blocks) → [B, H, L]
                         |
                 output head → logits [B, L, 3] → residual blend → [B, L, 3]
 ```
+
+The base model's three scores enter as extra channels of encoder B rather
+than through an encoder of their own. That is the `merge_base_scores=True`
+setting, which every promoted checkpoint uses. Setting it to `False` gives
+the base scores a dedicated MLP and makes this a three-stream model; the
+code keeps that path and labels it legacy. Documents describing a
+"three-stream" meta layer are describing that older configuration.
 
 - **H=32** (hidden dim), **~370K parameters**
 - Dilated convolutions with rates [1,1,1,1,4,4,4,4] → **400 bp receptive field**

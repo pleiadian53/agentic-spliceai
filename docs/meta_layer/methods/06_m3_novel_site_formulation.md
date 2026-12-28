@@ -83,7 +83,7 @@ The positives are dominated by **SpliceVault**: about 153.8K cryptic splicing ev
 
 ## 4. Recognizer formulation (M3-S)
 
-M3-S starts from the M2-S backbone: the v3 `MetaSpliceConfig` architecture, hidden width 32, and a three-stream convolutional network that sees about 400 bp of context around each position. It differs from M2-S in two training-loop changes and one input change.
+M3-S starts from the M2-S backbone: the v3 `MetaSpliceConfig` architecture, hidden width 32, and a two-encoder convolutional network that sees about 400 bp of context around each position. It differs from M2-S in two training-loop changes and one input change.
 
 - **Input change.** The junction channels are dropped (`mm_channels = 7`, section 2).
 - **Loss masking.** Annotated positions carry the sentinel label `255` and are **masked out of the loss** (PyTorch's `ignore_index`). The model is neither rewarded nor penalized on them. This is what avoids the identical-motif contradiction from section 1: annotated sites are simply not part of the learning signal.

@@ -17,7 +17,7 @@ Every model in the AgenticSpliceAI pipeline — base models (SpliceAI, OpenSplic
 DNA sequence (L nucleotides) → [L, 3] scores (donor, acceptor, neither)
 ```
 
-M2 is not a different architecture. It is the same MetaSpliceModel (three-stream CNN, ~370K params, residual blending with base scores) trained and evaluated under different protocols. The three-stream architecture processes:
+M2 is not a different architecture. It is the same MetaSpliceModel (two-encoder CNN, ~370K params, residual blending with base scores) trained and evaluated under different protocols. The two encoders process:
 
 ```
 Stream A: DNA sequence [B, 4, L_seq] → dilated CNN → [B, H, L]

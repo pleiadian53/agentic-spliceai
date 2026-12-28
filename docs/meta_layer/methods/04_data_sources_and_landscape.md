@@ -1,7 +1,7 @@
 # Data Sources, Derivation Strategies, and Landscape Analysis
 
 **Created**: March 2026
-**Prerequisite**: `01_alternative_splice_prediction_analysis.md`, `02_virtual_transcripts.md`
+**Prerequisite**: [`01_label_hierarchy_and_weak_supervision.md`](01_label_hierarchy_and_weak_supervision.md), [`03_virtual_transcripts_and_junction_pairing.md`](03_virtual_transcripts_and_junction_pairing.md)
 
 ---
 

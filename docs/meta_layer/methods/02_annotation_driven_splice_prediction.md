@@ -1,12 +1,17 @@
 # Annotation-Driven Splice Prediction: From Label Sets to Latent Variables
 
+!!! info "A design document, and what was built instead"
+    This page works through the reasoning that led to M2, and it argues for training on GENCODE comprehensive minus MANE. **The model that was built, M2-S, trains on Ensembl**, for the practical reasons noted in section [Why GENCODE comprehensive \\ MANE Beats Ensembl \\ MANE](#why-gencode-comprehensive-mane-beats-ensembl-mane): the GENCODE route needs the tier-weighted labelling described below, which was never implemented. Read this for the framing; read the [M2 results](../results/m2_alternative.md) for what the built model does, and the [annotation supplement](../results/m2_annotations.md) for what the two annotations actually cover.
+
 ## The Problem We're Solving
 
-Canonical splice site prediction is solved. SpliceAI and its descendants achieve >99.5% accuracy on the canonical sites: GT-AG dinucleotides at exon boundaries, with clear sequence context rules. If the problem were just "is this position a splice donor or acceptor," we'd be done.
+Canonical splice site prediction is close to saturated. On the curated canonical sites, GT-AG dinucleotides at exon boundaries with clear sequence context, a strong base model reaches a macro PR-AUC of 0.982 and a meta layer pushes that to 0.991. If the problem were just "is this position a splice donor or acceptor," we would be most of the way done.
+
+(Accuracy is not the metric to quote here. Splice sites are roughly one position in 6,800, so a model that called nothing at all would still be over 99.9% accurate.)
 
 The real frontier is context-dependent splicing. A site is active in liver but silent in brain. It's used only under oxidative stress. It depends on the presence of an RNA-binding protein, or the chromatin state, or the developmental stage. These are the sites the base model struggles with because they violate the "sequence determines structure determines function" assumption.
 
-This is where M2 lives. The canonical base model (M1) operates in a single sequence-to-structure namespace. M2's job is to ask: given that the base model sees this site as marginal (intermediate score, not high confidence), what multimodal context rescues it? Or dismisses it as noise?
+This is where M2 lives. The base model, and the M1 meta layer built on top of it, both operate in a single sequence-to-structure namespace: they are trained on one annotation and they read sequence. M2's job is to ask: given that the base model sees this site as marginal, with an intermediate score rather than high confidence, what multimodal context rescues it? Or dismisses it as noise?
 
 To build M2, we need a training set of sites the base model has never reliably seen. That's not in MANE.
 
@@ -123,7 +128,7 @@ Recent models point in the same direction as AgenticSpliceAI—toward context-co
 
 All of these point toward the same insight: sequence alone doesn't determine splicing. Context does. AlphaGenome and Splice Ninja condition on genomic or cellular context; TrASPr conditions on design objectives; SpliceTransformer surfaces the link between change and phenotype.
 
-AgenticSpliceAI differs in one critical way: it separates the base model (M1: high-accuracy canonical prediction) from the context layer (M2-M4: increasingly sophisticated reasoning about why sites are used). This is a meta-learning architecture, not an end-to-end model. That separation lets us debug, extend, and reason about each layer independently.
+AgenticSpliceAI differs in one critical way: it separates the frozen base model, which scores sequence, from the meta layer above it, which reads that score alongside measured evidence. M1 to M4 all live in that meta layer and ask different questions of a position. This is a meta-learning architecture rather than an end-to-end model, and the separation lets each layer be debugged, swapped and reasoned about independently.
 
 ## Building M2: The Experimental Setup
 
@@ -148,7 +153,7 @@ With that grounding, the experimental setup:
 - Train on GENCODE labels with annotation-tier weighting (M2c)
 - Train on GENCODE labels with junction-informed weighting (M2d)
 
-**Features (all variants):** The MetaSpliceModel's three streams consume sequence (one-hot, dilated CNN), base model scores (OpenSpliceAI `[L, 3]`, MLP), and 9 dense multimodal channels (PhyloP, PhastCons, H3K36me3, H3K4me3, ATAC-seq, DNase-seq, junction log1p, junction support, RBP binding count).
+**Features (all variants):** The MetaSpliceModel consumes sequence (one-hot, dilated CNN), base model scores (OpenSpliceAI `[L, 3]`) and 9 dense multimodal channels. The promoted architecture uses two encoders, one over sequence and one over the base scores and evidence channels together, fused before the output head; an earlier design described three separate streams. The channels are (PhyloP, PhastCons, H3K36me3, H3K4me3, ATAC-seq, DNase-seq, junction log1p, junction support, RBP binding count).
 
 **Baseline:** OpenSpliceAI base scores at B \ A sites. Expect low recall — the base model was trained on MANE-like data and has never seen these alternative sites as positive examples.
 

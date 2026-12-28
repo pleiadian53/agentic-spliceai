@@ -39,7 +39,7 @@ Every token states its own axis, so there is nothing left to infer.
 
 ## Axis 1 — Variant (the prediction problem)
 
-Pattern **M{task}-{level}**. Task number 1–4, ordered easiest to hardest;
+Pattern **M{task}-{level}**. Task number 1–4, one per question asked of a position;
 level `S` (sequence-level) or `P` (position-level).
 
 | Model | Training labels | Purpose |
