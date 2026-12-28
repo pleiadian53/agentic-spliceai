@@ -267,3 +267,74 @@ svg("meta-layer-junction-role.svg", 350,
     "the label instead: junction reads at positions no annotation lists. If M3-S could read junction reads as input "
     "it would copy its own label.",
     "THE SAME EVIDENCE, TWO ROLES", b)
+
+# ───────────────────────── 6. recognise, then look up (M3) ─────────────────────────
+GREEN, GREEN_D, GREEN_BG = "#27ae60", "#1e7e45", "#f0f7f3"
+MONO = 'font-family="ui-monospace, SFMono-Regular, Menlo, monospace"'
+
+
+def pill(x, y, s, fill, ink, stroke=None, bold=False, dash=False):
+    w = round(len(s) * 5.9 + 20)
+    ex = 'stroke-dasharray="4 3"' if dash else ""
+    return w, [rect(x, y, w, 22, fill, stroke, 1.2, 11, ex), t(x + w / 2, y + 15, s, 10.5, ink, 700 if bold else 400, "middle")]
+
+
+b = [line(60, 118, 800, 118, LINE, 1.5)]
+for x, name, sub in [(220, "Site A", "listed in the annotation"), (640, "Site B", "real, and in no annotation")]:
+    b += [t(x, 66, name, 12.5, INK, 700, "middle"), t(x, 82, sub, 10.5, MUTE, 400, "middle"),
+          rect(x - 62, 106, 124, 24, "#ffffff", LINE, 1.3, 4), t(x, 123, "CAG|GTAAGT", 11.5, MID, 600, "middle", MONO)]
+b += [t(430, 100, "same motif, same surroundings", 10.5, MUTE, 400, "middle"),
+      rect(24, 160, 392, 150, "#fef9f8", RED, 1.3, 5), t(40, 184, "Tempting: train a \"novel or not\" classifier", 12.5, RED_D, 700)]
+x = 40
+for s in ["Site A: label \"not novel\"", "Site B: label \"novel\""]:
+    w, els = pill(x, 198, s, "#ffffff", MID, "#cbd5e1")
+    b += els
+    x += w + 8
+b += [t(40, 250, "Two inputs the model cannot tell apart, with opposite labels.", 10.5, MID),
+      t(40, 266, "The difference is a database lookup, which is not an input.", 10.5, MID),
+      t(40, 292, "The model can only hedge.", 11, RED_D, 700),
+      rect(444, 160, 392, 150, GREEN_BG, GREEN, 1.4, 5), t(460, 184, "M3: recognise first, look up afterwards", 12.5, GREEN_D, 700),
+      t(460, 212, "1. Recognise", 10.5, MID, 700)]
+x = 560
+for s in ["A: splice site", "B: splice site"]:
+    w, els = pill(x, 197, s, "#ffffff", GREEN_D, GREEN)
+    b += els
+    x += w + 8
+b.append(t(460, 246, "2. Subtract", 10.5, MID, 700))
+w, els = pill(560, 231, "A: in the annotation, removed", "#ffffff", LINE, "#cbd5e1", dash=True)
+b += els
+w, els = pill(560, 261, "B: reported as a novel site", GREEN, "#ffffff", bold=True)
+b += els
+b += [t(460, 298, "Step 1 is learned. Step 2 is an exact lookup.", 10.5, MID),
+      t(24, 336, "\"Novel\" means absent from a database. It is a property of the model's output, decided after prediction, and never something the model is asked to learn.", 10.5, MUTE)]
+svg("m3-recognise-then-look-up.svg", 352,
+    "M3 recognises splice sites first and decides novelty afterwards by lookup",
+    "Two donor sites in one gene share the same motif and surroundings. Site A is listed in the annotation and site B "
+    "is real but in no annotation. A tempting design would train a classifier with site A labelled not novel and site "
+    "B labelled novel, which gives the model two indistinguishable inputs with opposite labels, so it can only hedge. "
+    "M3 instead recognises both as splice sites, then subtracts every site in the annotation, leaving site B as the "
+    "novel call. The first step is learned and the second is an exact lookup.",
+    "NOVELTY IS LOOKED UP, NOT LEARNED", b)
+
+# ───────────────────────── 7. annotation tiers ─────────────────────────
+tiers = [("Tier 0", "in MANE", "the curated reference", 366_751, BLUE, 1.0),
+         ("Tier 1", "in Ensembl, not in MANE", "a broader catalogue also lists it", 253_593, BLUE, 0.6),
+         ("Tier 2", "in GENCODE only", "listed by one catalogue alone", 136_858, BLUE, 0.3)]
+b = [t(24, 66, "Distinct splice sites, by the most selective annotation that lists them", 13, INK, 700),
+     t(24, 83, "the three annotations nest: almost every MANE site is in Ensembl, and every Ensembl site is in GENCODE", 11, MUTE)]
+for i, (tier, where, why, n, col, op) in enumerate(tiers):
+    y = 106 + i * 58
+    w = round(430 * n / 366_751, 1)
+    b += [t(24, y + 16, tier, 12, INK, 700), t(84, y + 16, where, 11.5, INK, 600), t(84, y + 33, why, 10.5, MUTE),
+          rect(330, y, w, 38, col, rx=3, extra=f'fill-opacity="{op}"'), t(330 + w + 10, y + 24, f"{n:,}", 12.5, MID, 700)]
+b += [t(24, 290, "Darker bars are more certain: more independent curation stands behind the site.", 10.5, MUTE),
+      rect(24, 306, 812, 62, "#f8fafc", rx=5), t(40, 328, "What the built models do with this", 11.5, INK, 700),
+      t(40, 346, "M2-S trains on Tiers 0 and 1 together and counts every site the same. Weighting by tier was proposed and not built.", 10.5, MID),
+      t(40, 361, "The one graded label in use is in M3-S, where long-read-confirmed sites count double.", 10.5, MID)]
+svg("annotation-tiers.svg", 384,
+    "Splice sites grouped by the most selective annotation that lists them",
+    "Three bars. Tier 0, sites in the curated MANE reference: 366,751. Tier 1, sites in Ensembl and not in MANE: "
+    "253,593. Tier 2, sites listed by GENCODE alone: 136,858. Certainty falls from tier 0 to tier 2. The annotations "
+    "nest, so almost every MANE site is in Ensembl and every Ensembl site is in GENCODE. M2-S trains on tiers 0 and 1 "
+    "together with equal weight; weighting by tier was proposed and not built.",
+    "NOT EVERY ANNOTATED SITE IS EQUALLY CERTAIN", b)

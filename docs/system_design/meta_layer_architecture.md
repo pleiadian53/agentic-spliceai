@@ -53,12 +53,12 @@ Three inputs, each with a value at every nucleotide of the window:
 
 Notice the difference in shape. Junction reads mark a single base. Histone and accessibility signals spread over hundreds. That difference turns out to matter a great deal, and section 8 returns to it.
 
-!!! note "Zero means measured zero"
-    A channel value of zero says "we looked and found nothing". A track that could not be read raises an error instead of being filled with zeros (the `strict_channels` setting), so a failed download can never pass for a measurement.
+!!! note "What a zero means"
+    A track that cannot be read at all raises an error (the `strict_channels` setting), so a failed download can never pass for a measurement. Inside a track that was read, though, a zero has two possible meanings: the assay measured nothing there, or the track has no data at that position, which is also stored as zero. The model is not told which. For most channels the two are close in meaning; for conservation they are not, since a score of zero means "evolving neutrally" and a gap means "no alignment".
 
 **Not to be confused with the feature table.** A separate, wider table of about 100 columns is computed at sampled positions for tabular baselines and feature-importance studies. It is described in the [feature catalog](../multimodal_feature_engineering/feature_catalog.md), and nothing on this page reads it.
 
-??? info "A tenth modality that exists and is switched off"
+!!! info "A tenth modality that exists and is switched off"
     Features from a genomic foundation model (`fm_embeddings`, by default Evo2 7B) are implemented for the feature table: six principal components of the embedding, its length, and how much it differs from its neighbours. They were left out by choice. On one GPU, extracting two chromosomes at sampled positions took about 33 hours after about 17.5 hours to fit the reduction, the six components keep 30% of the variance, and no comparison with and without them has been run. They were never connected to the dense path, so no promoted model uses them. Script: [`07_streaming_fm_scalars.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/07_streaming_fm_scalars.py); [notes](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/fm_embeddings/fm-embeddings-tutorial.md).
 
 ## 3. The network
@@ -160,7 +160,7 @@ Per-position labels are built for all 516 knockdown and control samples. The mod
 | Same three-score output as the base model | evaluation, variant scoring and the UI work unchanged | perturbation response needs a different output |
 | Small network, short context | the base model already supplies long context | little capacity for long-range evidence |
 | Blend in log space with the base scores | the base model stays a prior; a confident call needs both to agree | the network alone cannot overturn a strong base-model opinion |
-| Failed track reads raise an error | a measured zero and a missing measurement must not look alike | a network problem stops a run |
+| Failed track reads raise an error | a track that could not be fetched must not look like a track of zeros | a network problem stops a run; gaps inside a track are still stored as zero |
 | One model per question | the role of junction evidence changes between questions | several checkpoints to maintain |
 | Split by chromosome, then remove close sequence relatives | similar genes on both sides of a split inflate results | fewer evaluation genes |
 | Score each model at its own threshold | splice sites are rare, so a fixed 0.5 cutoff misleads | thresholds differ between models |

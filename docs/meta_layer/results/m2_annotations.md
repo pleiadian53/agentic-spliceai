@@ -41,11 +41,11 @@ Retraining a base model with `--biotype all` would be a direct way to test how m
 
 | Annotation | Genes | Unique splice sites | Transcripts per gene |
 |---|---:|---:|---|
-| MANE v1.3 | 18,200 | 367,000 | one, by design |
-| Ensembl 112 | 39,291 | 738,000 | all that are catalogued |
-| GENCODE v47 | 54,117 | 928,000 | all that are catalogued |
+| MANE v1.3 | 18,200 | 366,751 | one, by design (a second, clinical transcript for 64 genes) |
+| Ensembl 112 | 39,291 | 619,004 | all that are catalogued (227,977) |
+| GENCODE v47 | 54,117 | 755,607 | all that are catalogued (356,707) |
 
-Ensembl roughly doubles the distinct splice sites and more than doubles the genes. Both kinds of growth matter, and they are close to evenly split in the evaluation set:
+Ensembl adds about 70% more distinct splice sites and more than doubles the genes. The three annotations nest almost exactly: 99.6% of MANE's sites are in Ensembl, and every Ensembl site is in GENCODE. Both kinds of growth matter, and they are close to evenly split in the evaluation set:
 
 | What Ensembl adds | Alternative sites | Share |
 |---|---:|---:|

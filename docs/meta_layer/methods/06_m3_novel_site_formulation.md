@@ -1,8 +1,10 @@
-# M3: Novel Splice-Site Formulation
+# M3: how the novel-site model is set up
 
 This chapter explains how the novel-site model line (M3) is set up, why it is set up that way, and how it is evaluated. It assumes you know what a classifier, a train/test split, and precision/recall are. It does not assume you know anything about splicing databases or about how this project's earlier models work.
 
 The chapter has three jobs. First, it explains how the task is posed and why "novelty" is not something a model can learn (sections 1 and 2). Second, it describes the labels and the two model formulations built on them, a recognizer and a candidate refiner (sections 3 to 5). Third, and most importantly, it describes the **anti-circular evaluation** that turned a hard-to-measure discovery task into a set of honest, reproducible numbers (sections 6 to 8). It is the M3 counterpart to [`05_m2_variant_formulations.md`](05_m2_variant_formulations.md). The *results* live in [results/m3_novel.md](../results/m3_novel.md), and the *ops steps* to reproduce them are the [M3 workflow sub-series](../../workflows/meta_layer/09_m3_label_curation.md).
+
+**Status:** everything described here is built and evaluated. The recognizer, M3-v1, is the research deliverable; the candidate refiner, M3-R, is a reported negative.
 
 !!! abstract "The one idea to keep"
     A novel cryptic donor and an annotated canonical donor can be sequence-identical. "Novel" is therefore not a biological property that a model can learn. It simply means "absent from a database". So M3 never learns novelty. It learns to **recognize splice sites**, and novelty is **applied afterwards** by checking each prediction against the annotation. Everything below follows from that.
@@ -18,6 +20,8 @@ The most natural way to build a "novel splice-site model" is to train a binary c
 This framing breaks down on a concrete case. Take two donor sites in the same gene. Site A is in the annotation. Site B is not, but it is a genuine cryptic donor that RNA-seq reads confirm. Both sit in the same kind of local sequence, with a `GT` dinucleotide and similar flanking bases. Whatever signals the model can see (sequence, conservation, chromatin, RBP binding), they look alike. The only thing that differs is a database lookup: A is in the table and B is not. That lookup is not an input the model receives, and it should not be, because it is precisely what we want to discover.
 
 If we label A as a negative and B as a positive anyway, we ask the model to separate two near-identical inputs. The best it can do is hedge between the two answers. These are **contradictory labels at identical motifs**.
+
+![Two donor sites with the same motif, one listed in the annotation and one not. A "novel or not" classifier would give them opposite labels. M3 instead recognises both as splice sites, then subtracts the annotated one, leaving the other as the novel call](../../images/m3-recognise-then-look-up.svg)
 
 ### The split that resolves it
 
@@ -53,6 +57,8 @@ So M3 does two things:
 
 The remaining channels (sequence, base-model scores, conservation, epigenetic marks, chromatin accessibility, RBP binding) are what the model uses to *recognize* the site.
 
+![Two panels. For M1-S and M2-S, RNA-seq junction reads sit among the inputs and the label is annotated splice sites. For M3-S, junction reads are removed from the inputs and become the label](../../images/meta-layer-junction-role.svg)
+
 !!! warning "This is not a `junction_has_support` regression"
     An earlier framing posed M3 as regressing a per-position `junction_has_support` target. The model that was actually built and evaluated is the recognizer plus post-filter from section 1. It is a 3-class splice recognizer whose positives are junction-derived novel sites, with novelty applied by set subtraction. The label is categorical (donor / acceptor / neither), not a junction count.
 
@@ -71,7 +77,7 @@ The pools have different jobs. **Positives** are what the recognizer learns to f
 | Annotation mask | `annotation_mask.parquet` | 825,746 | annotated sites → **ignore-index** in the loss; also the post-filter set |
 | Negatives (recognizer) | `negatives.parquet` | 308,000 | GT/AG decoys + easy non-sites (largely vestigial under per-gene-window training, see section 4) |
 | Candidate labels (refiner) | `candidate_labels.parquet` | 52,320 | base-score-matched real-vs-artifact table for M3-R (section 5) |
-| D1 truth | `…/encode_longread/…/longread_truth_novel.parquet` | 681,809 | **independent** eval truth (section 6) |
+| D1 truth | `…/encode_longread/…/longread_truth_novel.parquet` | 681,809 | **independent** eval truth (section 6); 131,820 of these fall in the evaluated genes on the held-out chromosomes |
 | D2 anchors | `disease_anchors.parquet` | 6,351 | held-out disease-relevant eval truth (section 6) |
 
 The positives are dominated by **SpliceVault**: about 153.8K cryptic splicing events observed across roughly 335K RNA-seq samples, GRCh38-native, and 100% GT/AG. A small set of **GTEx-novel** survivors adds to it. Both sources are derived from junction reads and are annotation-clean. The disease anchors (TDP-43, SF3B1, ENCODE-KD) are held out of training entirely.
@@ -143,6 +149,8 @@ The whole procedure is local, because the peak-preserving feature parquets alrea
 
 The model is scored against evidence it never trained on.
 
+![Two routes to scoring. The circular route trains and scores on the same annotation and measures label reproduction. The anti-circular route scores against independently collected long-read junctions and curated disease sites, with every annotated position subtracted first](../../images/m3-anticircular-truth.svg)
+
 - **D1** is ENCODE long-read novel junctions. Long reads observe whole transcripts directly, so D1 is independent of the short-read SpliceVault signal that produced the positives. D1 also has a stricter variant, **D1_hiconf**, that requires support from at least 2 biosamples.
 - **D2** is the set of held-out disease anchors.
 
@@ -200,6 +208,8 @@ M3-R trains to an AUC of 0.90, yet it only **ties the base model** on per-gene p
 | Global (pooled across all candidates) | 0.585 | 0.675 (+0.09) |
 | Within-gene (mean of per-gene AUCs) | 0.602 | 0.592 (−0.01) |
 
+![Two genes, each with five candidate positions. The model correctly ranks the gene that contains a real site above the one that does not, but inside that gene the five candidates all carry nearly the same evidence values, so it cannot pick the real position](../../images/m3-within-vs-between-gene.svg)
+
 M3-R's improvement is **entirely between-gene**. It learned "this is the *kind of locus* where cryptic sites occur", which is genuine information. But per-gene precision@k only rewards telling candidates apart *inside* one gene, and there M3-R is no better than the base.
 
 The root cause is mechanistic. The multimodal tracks (conservation, histone marks, accessibility, RBP binding) are genome-wide averages, so they are approximately **constant across the candidate positions of a single gene**. An analogy: a ZIP code tells you a lot about which neighborhood a house is in, and nothing about which house on the street to pick. The tracks carry locus-level signal, not position-level signal. This one observation explains every "multimodal barely helps M3" result in the line, and it is the methodological reason the forward path is *position-level* features rather than more genome-averaged tracks.
@@ -227,7 +237,7 @@ The value of the ladder is that each negative result is **precisely characterize
 
 ## Further reading
 
-- [Model variants M1–M4](00_model_variants_m1_m4.md#m3-novel-splice-site-prediction): where M3 sits in the family.
+- [The four models](00_model_variants_m1_m4.md#m3-novel-sites): where M3 sits in the family.
 - [M3 novel-site results](../results/m3_novel.md): the evaluated numbers and the version story.
 - [M3 workflow sub-series](../../workflows/meta_layer/09_m3_label_curation.md): reproduce it end to end.
 - Local dev write-ups: `examples/meta_layer/docs/m3/` (design, training data, eval results).

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 384" width="860" height="384" role="img" aria-labelledby="t d">
+<title id="t">Splice sites grouped by the most selective annotation that lists them</title>
+<desc id="d">Three bars. Tier 0, sites in the curated MANE reference: 366,751. Tier 1, sites in Ensembl and not in MANE: 253,593. Tier 2, sites listed by GENCODE alone: 136,858. Certainty falls from tier 0 to tier 2. The annotations nest, so almost every MANE site is in Ensembl and every Ensembl site is in GENCODE. M2-S trains on tiers 0 and 1 together with equal weight; weighting by tier was proposed and not built.</desc>
+<rect width="860" height="384" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">NOT EVERY ANNOTATED SITE IS EQUALLY CERTAIN</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<text x="24" y="66" font-size="13" fill="#0f172a" font-weight="700" text-anchor="start" >Distinct splice sites, by the most selective annotation that lists them</text>
+<text x="24" y="83" font-size="11" fill="#64748b" font-weight="400" text-anchor="start" >the three annotations nest: almost every MANE site is in Ensembl, and every Ensembl site is in GENCODE</text>
+<text x="24" y="122" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >Tier 0</text>
+<text x="84" y="122" font-size="11.5" fill="#0f172a" font-weight="600" text-anchor="start" >in MANE</text>
+<text x="84" y="139" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >the curated reference</text>
+<rect x="330" y="106" width="430.0" height="38" rx="3" fill="#3572a5" fill-opacity="1.0"/>
+<text x="770.0" y="130" font-size="12.5" fill="#475569" font-weight="700" text-anchor="start" >366,751</text>
+<text x="24" y="180" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >Tier 1</text>
+<text x="84" y="180" font-size="11.5" fill="#0f172a" font-weight="600" text-anchor="start" >in Ensembl, not in MANE</text>
+<text x="84" y="197" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >a broader catalogue also lists it</text>
+<rect x="330" y="164" width="297.3" height="38" rx="3" fill="#3572a5" fill-opacity="0.6"/>
+<text x="637.3" y="188" font-size="12.5" fill="#475569" font-weight="700" text-anchor="start" >253,593</text>
+<text x="24" y="238" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >Tier 2</text>
+<text x="84" y="238" font-size="11.5" fill="#0f172a" font-weight="600" text-anchor="start" >in GENCODE only</text>
+<text x="84" y="255" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >listed by one catalogue alone</text>
+<rect x="330" y="222" width="160.5" height="38" rx="3" fill="#3572a5" fill-opacity="0.3"/>
+<text x="500.5" y="246" font-size="12.5" fill="#475569" font-weight="700" text-anchor="start" >136,858</text>
+<text x="24" y="290" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >Darker bars are more certain: more independent curation stands behind the site.</text>
+<rect x="24" y="306" width="812" height="62" rx="5" fill="#f8fafc" />
+<text x="40" y="328" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >What the built models do with this</text>
+<text x="40" y="346" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >M2-S trains on Tiers 0 and 1 together and counts every site the same. Weighting by tier was proposed and not built.</text>
+<text x="40" y="361" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >The one graded label in use is in M3-S, where long-read-confirmed sites count double.</text>
+</g>
+</svg>

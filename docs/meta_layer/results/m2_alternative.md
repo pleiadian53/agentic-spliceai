@@ -27,11 +27,11 @@ Annotations describe the same genes at different resolutions:
 
 | Annotation | Genes | Unique splice sites | Transcripts per gene |
 |---|---:|---:|---|
-| MANE v1.3 | 18,200 | 367,000 | one, by design |
-| Ensembl 112 | 39,291 | 738,000 | all that are catalogued |
-| GENCODE v47 | 54,117 | 928,000 | all that are catalogued |
+| MANE v1.3 | 18,200 | 366,751 | one, by design (a second, clinical transcript for 64 genes) |
+| Ensembl 112 | 39,291 | 619,004 | all that are catalogued (227,977) |
+| GENCODE v47 | 54,117 | 755,607 | all that are catalogued (356,707) |
 
-Ensembl records about twice as many distinct splice sites as MANE across the genome, and reaches genes MANE does not cover at all.
+Ensembl records about 1.7 times as many distinct splice sites as MANE across the genome, and reaches genes MANE does not cover at all. The three nest almost exactly: 99.6% of MANE's sites are in Ensembl, and every Ensembl site is in GENCODE.
 
 An **alternative splice site**, for this page, is one in that gap: annotated in Ensembl, absent from MANE.
 

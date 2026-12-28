@@ -35,12 +35,12 @@ labels during training, can still predict them correctly.
 | Source | Genes | Unique sites | Rows (per-transcript) | Description |
 |--------|-------|-------------|----------------------|-------------|
 | MANE | 18,200 | 367K | 370K | One canonical transcript per gene |
-| Ensembl 112 | 39,291 | 738K | 2.8M | Comprehensive, includes pseudogenes |
-| GENCODE v47 | 54,117 | 928K | 3.5M | GENCODE comprehensive annotation |
+| Ensembl 112 | 39,291 | 619K | 2.8M | Comprehensive, includes pseudogenes |
+| GENCODE v47 | 54,117 | 756K | 3.5M | GENCODE comprehensive annotation |
 
 The evaluation protocols use the set difference as the test set:
-- **Eval-Ensembl-Alt**: Ensembl \ MANE (~371K unique sites)
-- **Eval-GENCODE-Alt**: GENCODE \ MANE (~561K unique sites)
+- **Eval-Ensembl-Alt**: Ensembl \ MANE (~254K unique sites)
+- **Eval-GENCODE-Alt**: GENCODE \ MANE (~390K unique sites)
 
 For M1-S, these alternative sites are **out-of-distribution (OOD)** — they
 were never positive labels during M1-S training.  For M2-S (trained on
@@ -50,7 +50,8 @@ See [OOD Generalization](ood_generalization.md) for the full analysis.
 
 > **Note on site counts**: Annotation files contain per-transcript rows
 > (2.8M Ensembl, 3.5M GENCODE).  At the unique (chrom, position) level,
-> Ensembl has ~738K and GENCODE has ~928K unique splice sites.
+> Ensembl has ~619K and GENCODE has ~756K unique splice sites
+> (counted on the current, strand-corrected annotation tables).
 
 ---
 
