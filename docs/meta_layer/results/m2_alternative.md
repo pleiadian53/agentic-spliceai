@@ -1,8 +1,25 @@
 # M2: finding the splice sites a reference transcript leaves out
 
-A human gene is usually spliced in more than one way, but the curated references that splice models train on keep **one transcript per gene**. Every real splice site outside that chosen transcript is therefore labelled, during training, as *not a splice site*.
+A splice-site model learns from an **annotation**: a list of which genomic positions are donors and which are acceptors. The annotation decides what counts as a splice site and what counts as background, so it sets a ceiling on what the trained model can ever call.
 
-M2 is the model that goes back for them. This page builds up what those sites are, why a reference-trained model misses them, how the result is measured, and what M2-S recovers.
+Every result in this section uses **OpenSpliceAI** as the base model, and OpenSpliceAI was trained on **MANE**. MANE is a curated agreement between NCBI and EMBL-EBI that names **one representative transcript per protein-coding gene**. That is its purpose rather than a shortcoming: it gives a clean, clinically oriented reference. But human genes are generally spliced into more than one isoform, so a position that is a genuine splice site in some *other* transcript of the same gene is simply not in MANE, and during training it served as a negative example.
+
+M2 is the model that goes back for those positions. This page builds up what they are, why a MANE-trained model misses them, how the result is measured, and what M2-S recovers.
+
+!!! note "This blind spot belongs to a training choice, not to splice models in general"
+    A base model trained on a broader annotation has a differently shaped gap. SpliceAI, for instance, was trained on GENCODE V24lift37 rather than MANE. Every number on this page is specific to OpenSpliceAI as the base model and to "alternative" meaning *in Ensembl, not in MANE*.
+
+!!! info "Two things are missing from MANE, not one"
+    MANE covers **protein-coding genes**: the annotation used here is 18,200 genes, every one of them protein-coding. So the sites Ensembl adds come from two different places, and they are close to evenly split.
+
+    | What Ensembl adds | Alternative sites | Share |
+    |---|---:|---:|
+    | Extra transcripts of protein-coding genes | 33,670 | 47% |
+    | Genes MANE does not cover at all, mostly **lncRNA** | 31,932 lncRNA, plus 5,321 pseudogene and other | 53% |
+
+    Counted another way, **54% of alternative sites sit in a gene with no MANE transcript whatsoever**. A model trained on MANE can still *score* those positions, since it reads any sequence it is given; it simply never saw a site in such a gene marked as positive.
+
+    The two populations behave differently, which is worth knowing before reading a single pooled number. Inside genes that do have a MANE transcript, the base model finds only **13%** of the alternative sites, because each one competes against a canonical site the model already prefers. In genes MANE never covers it finds **35%**. M2-S lands at about **59%** in both.
 
 To follow it you need two ideas: a gene is copied into RNA, and pieces called **introns** are then cut out. Everything else is introduced where it is first used.
 
@@ -16,9 +33,17 @@ To follow it you need two ideas: a gene is copied into RNA, and pieces called **
 
 A **donor** is the position where an intron starts, an **acceptor** is where it ends.
 
-Two annotations describe the same genes at different resolutions. **MANE** picks one representative transcript per gene, so it is clean and incomplete. **Ensembl** keeps many transcripts per gene, so it records sites MANE never mentions.
+Annotations describe the same genes at different resolutions:
 
-An **alternative splice site** is one in that gap: annotated in Ensembl, absent from MANE.
+| Annotation | Genes | Unique splice sites | Transcripts per gene |
+|---|---:|---:|---|
+| MANE v1.3 | 18,200 | 367,000 | one, by design |
+| Ensembl 112 | 39,291 | 738,000 | all that are catalogued |
+| GENCODE v47 | 54,117 | 928,000 | all that are catalogued |
+
+Ensembl records about twice as many distinct splice sites as MANE across the genome, and reaches genes MANE does not cover at all.
+
+An **alternative splice site**, for this page, is one in that gap: annotated in Ensembl, absent from MANE.
 
 ![The same gene drawn three times: the single MANE transcript with four splice sites, several Ensembl transcripts two of which cut elsewhere, and all six sites on one line with the two Ensembl-only sites in red](../../images/m2-alternative-sites.svg)
 

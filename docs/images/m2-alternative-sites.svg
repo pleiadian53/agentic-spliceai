@@ -9,7 +9,7 @@
 
 <!-- Row A: MANE -->
 <text x="24" y="72" font-size="13" fill="#0f172a" font-weight="700">MANE: one transcript per gene</text>
-<text x="24" y="89" font-size="11" fill="#64748b">the annotation the base model was trained on</text>
+<text x="24" y="89" font-size="11" fill="#64748b">the annotation OpenSpliceAI was trained on</text>
 <line x1="150" y1="122" x2="810" y2="122" stroke="#94a3b8" stroke-width="1.4"/>
 <rect x="150" y="112" width="110" height="20" rx="3" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.3"/>
 <text x="205" y="126" font-size="11" fill="#475569" font-weight="600" text-anchor="middle">E1</text>

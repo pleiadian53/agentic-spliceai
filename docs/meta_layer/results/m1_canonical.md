@@ -1,90 +1,81 @@
-# M1 — Canonical Splice Sites
+# M1: does refining help where the base model is already strong?
 
-**Task.** Refine the base model's predictions at the **curated canonical splice sites** (MANE). This is the "sharpen what's already mostly right" regime — the base model already scores canonical sites well, so the bar is high and the headroom is small. Two models cover it: **M1-P** (position-level XGBoost, the reference baseline) and **M1-S** (the promoted sequence CNN).
+Before asking a meta layer to find sites the base model misses ([M2](m2_alternative.md)) or sites no annotation records at all ([M3](m3_novel.md)), there is a prior question worth settling: **does the refinement do any harm on the sites the base model already handles?**
 
-**Bottom line:** the base model is already strong on canonical sites, and M1-S removes about four in ten of its remaining errors: macro PR-AUC **0.982 → 0.991** over every position, with false positives 4,672 → 3,092 and false negatives 5,556 → 2,787 at each model's best-F1 threshold. The more interesting result is *which modality* delivers that reduction: the splice-junction evidence.
-!!! warning "Some figures on this page predate the exact metric (2026-12)"
-    PR-AUC used to be computed on a 1% background sample, with the near-perfect "neither" class averaged in, which is how this page came to report 0.9998. The bottom line and the M1-S headline table are the exact rerun over all 365,113,565 test positions. The M1-P section, the ablation and the earlier rows of the version history have not been rerun and are on the earlier metric; read them for direction and ranking, not for absolute values.
+That is what M1 is for. It is the control experiment of the meta layer, and its value is mostly in what it rules out.
 
+**Status:** `m1s.concat_fusion.cleanannot` is trained, evaluated and promoted.
 
----
-
-## M1-P — position-level baseline
-
-A 3-class XGBoost classifier over the tabular per-position feature table — the position-level (`-P`) reference the sequence model is compared against.
-
-**Evaluation.** SpliceAI chromosome holdout (Jaganathan et al. 2019); test chromosomes 1, 3, 5, 7, 9 = 5,515 genes / 1,993,415 positions (6.27 M sampled positions total). Counts below are at the model's argmax operating point.
-
-| Feature set | Accuracy | PR-AUC donor | PR-AUC acceptor | FN | FP |
-|-------------|----------|--------------|-----------------|----|----|
-| Base scores only (50 feat) | 99.22% | 0.9924 | 0.9890 | 1,468 | 14,032 |
-| **Full stack (103 feat)** | **99.74%** | **0.9986** | **0.9972** | **555** | **4,547** |
-
-Adding the full multimodal stack on top of the base scores **reduces errors by 62% (FN) and 68% (FP)** (total FN −913, FP −9,485; donor FP −74%, acceptor FP −63%).
-
-**Where the reduction comes from — junction evidence.** Adding the splice-junction modality alone takes FN 1,061 → 555 (−48%) and FP 8,960 → 4,547 (−49%). By feature importance, `junction_has_support` is the #3 feature by gain (0.248), behind two base-score-derived features (`type_signal_difference` 0.402, `acceptor_prob` 0.298).
-
-!!! note "Gain underestimates conservation"
-    Measured by **SHAP**, conservation features are ~10× more important than their **gain** ranking suggests. Use SHAP (or XGBoost `pred_contribs`), not gain, when judging modality contribution here.
-
-**Conclusion.** The canonical task is near-saturated, the strongest signal beyond the base scores is junction support, and the meta layer removes errors without introducing net false positives.
+*Related: [M2, annotated sites outside the reference transcript](m2_alternative.md) · [M3, sites in no annotation](m3_novel.md)*
 
 ---
 
-## M1-S — sequence model (current)
+## 1. What M1-S predicts
 
-The promoted canonical model: a ~367K-parameter three-stream dilated CNN over base scores + sequence + the multimodal channels. Version `m1s_v4_cleanannot`. Trained per [Workflow Stage 4](../../workflows/meta_layer/04_training_m1s.md), evaluated per [Stage 6](../../workflows/meta_layer/06_evaluation.md).
+Exactly what the base model predicts: for every nucleotide, three probabilities, that it is a **donor** (an intron starts here), an **acceptor** (an intron ends here), or neither.
 
-**Headline (SpliceAI holdout, MANE):** 5,459 genes, 365 M positions.
+What differs is what it reads before answering. The base model sees DNA sequence. M1-S sees the base model's scores, the sequence, and nine channels of measured evidence at each position: conservation across species, two histone marks, two measures of chromatin accessibility, RNA-seq junction reads, and RNA-binding-protein occupancy.
 
-| | Base (OpenSpliceAI) | M1-S (v4) |
-|-|---------------------|-----------|
-| Macro PR-AUC, over every position | 0.982 | **0.991** |
-| Donor / acceptor PR-AUC | 0.983 / 0.981 | 0.988 / 0.993 |
-| Its own F1-optimal threshold | 0.44 | 0.99 |
-| Recall / precision there | 0.949 / 0.956 | **0.974 / 0.971** |
-| FP / FN there | 4,672 / 5,556 | **3,092 / 2,787** |
+Critically, **M1-S trains on the same annotation the base model did**, MANE. It is given no new label information, only new evidence. So M1 isolates one variable:
 
-Each model is scored at *its own* F1-optimal threshold, because the two score distributions differ enough that one shared cutoff misrepresents at least one of them. On that footing M1-S wins on all four counts: higher recall, higher precision, 34% fewer false positives and 50% fewer false negatives.
+| | Labels | Inputs |
+|---|---|---|
+| Base model (OpenSpliceAI) | MANE | sequence |
+| **M1-S** | **MANE** | sequence, base scores, nine evidence channels |
+| [M2-S](m2_alternative.md) | Ensembl | sequence, base scores, nine evidence channels |
 
-!!! warning "These counts were corrected in 2026-08"
-    The sweep that produces them retains every splice site but only 1% of the "neither" positions, so a raw false-positive count off that sample understates the truth by about 100x. An earlier version of this page quoted **FP 346** at an F1-optimal threshold of 0.35. That figure was the subsampled count, and the threshold was itself an artifact of the same inflation: with false positives counted at 1% weight, loosening the threshold looks nearly free, so the apparent optimum slid down to 0.35.
+M1 asks what the evidence buys. M2 changes the labels as well, which is why it is a separate model rather than a retrained M1.
 
-    Recall, TP and FN were never affected, since positives are never subsampled. The correction is applied in `splice_engine/eval/operating_points.py` and cross-checked against the argmax precision the same run measured over all 365 M positions, agreeing to within 4%.
+## 2. How the result is measured
 
-### Modality contribution (ablation)
+**The pool.** Every nucleotide of 5,459 held-out genes, which is 365,113,565 positions. Test genes sit on chromosomes 1, 3, 5, 7 and 9, which the model never trained on, and genes with close sequence relatives in the training set are removed.
 
-A leave-one-out ablation of the M1-S channels (its own eval universe, base OpenSpliceAI PR-AUC 0.9839 in that study) isolates where the refinement comes from, ranked by false-negative reduction vs base:
+**The target.** The MANE donor and acceptor sites in those genes: 53,894 donors and 53,888 acceptors. Everything else is background.
 
-| Configuration | PR-AUC | FN reduction vs base |
-|---------------|--------|----------------------|
-| Full model (9 channels) | 0.9993 | **+93.0%** |
-| − multimodal (sequence + base only) | 0.9962 | +75.1% |
-| − junction support | 0.9955 | +50.6% |
+**The floor.** Sites are about **one position in 6,800**, so a model ranking positions at random would score a PR-AUC near 0.00015. ([Why that is the floor](../../workflows/meta_layer/06_evaluation.md).)
 
-- The **sequence CNN foundation alone** accounts for +75.1% FN reduction.
-- **Junction is the single largest modality**, worth **+42.4 percentage points** of FN reduction.
-- Conservation adds +5.7 pp; **epigenetic is slightly negative** (−1.2 pp — removing it *improves* FN reduction); RBP and chromatin accessibility are < 0.5 pp ("noise at this scale").
+**The operating point.** Each model is scored at its own best-F1 threshold, 0.44 for the base model and 0.99 for M1-S, because the two produce differently shaped score distributions and one shared cutoff would flatter whichever it happened to suit.
 
-This mirrors the M1-P finding: beyond the base scores and the sequence backbone, junction support is the decisive evidence for canonical sites.
+## 3. The result
 
-### Version history
+![Two panels. Left: macro PR-AUC rises from 0.982 to 0.991 against a ceiling of 1.0. Right: at each model's own best-F1 threshold, false calls fall from 4,672 to 3,092 and missed sites fall from 5,556 to 2,787](../../images/m1-canonical-errors.svg)
 
-Every entry below is the **same architecture** (`concat_fusion`). What changed was the blend hyperparameter, then the training corpus — two different axes, which the old `vN` labels did not distinguish. Axis names in parentheses.
+| Canonical sites (MANE) | Base | M1-S |
+|---|---:|---:|
+| Macro PR-AUC | 0.982 | **0.991** |
+| Best F1 | 0.952 | **0.973** |
+| False calls at own best-F1 threshold | 4,672 | **3,092** |
+| Missed sites at own best-F1 threshold | 5,556 | **2,787** |
+| Per-gene top-k, k = that gene's site count | 95.4% | **97.6%** |
 
-| Step | Axis that moved | What changed | Result |
-|------|-----------------|--------------|--------|
-| prob blend | hyperparameter | probability-space blend of base + meta | val PR-AUC 0.9899, test 0.9994 |
-| logit blend | hyperparameter | learned logit-space blend (α = 0.535, per-class T = [1.18, 0.94, 1.14]) | val PR-AUC 0.9954, test 0.9996; FN 643, FP 13,427; recovers 93–95% of base signal on MYBPC3 donor-loss (prob blend: 68–71%) |
-| `encode_rbp` → `neuronal_rbp` | **corpus** | RBP channel widened to the neuronal union | superseded before promotion |
-| **`neuronal_rbp` → `cleanannot`** | **corpus** | minus-strand-corrected annotation | **current promoted model** — macro PR-AUC 0.982 → 0.991 on the exact metric |
+Three things to take from this.
 
-Blend mode is a `config.pt` field, not a version — every checkpoint on disk now uses `logit`. The promoted model's canonical ID is **`m1s.concat_fusion.cleanannot`**; its directory keeps the historical name `m1s_v4_cleanannot`, where the `v4` is the corpus generation and never referred to the `xattn_fusion` architecture. See the [naming convention](../methods/naming_convention.md) and the [workflow overview](../../workflows/meta_layer/README.md#3-three-independent-config-levers).
+**The task is near saturation.** The base model already scores 0.982. There is not much room above it, and a tenth of a PR-AUC point is not an interesting claim on its own.
 
----
+**The refinement does no harm, which is the point of running it.** A meta layer that improved alternative sites while quietly degrading canonical ones would be a bad trade, and this is the experiment that would have caught it.
 
-## Takeaways
+**The gain is easier to read as errors avoided.** Roughly half the missed sites come back, and false calls drop by a third, both while each model sits at its own best operating point. That is a better description of the benefit than the PR-AUC difference.
 
-- The base model is already strong on canonical sites (macro PR-AUC 0.982), and M1-S takes it to 0.991; in counts, that is about 4,300 fewer errors over 365 M positions.
-- **Junction support is the load-bearing modality** for canonical refinement, in both the position-level and sequence models.
-- Epigenetic / RBP / chromatin channels contribute little to *canonical* sites — a finding that turns out to matter a great deal for [M3](m3_novel.md), where the same tracks are asked to do more.
+## 4. Reading these numbers correctly
+
+**Do not score either model at 0.5.** Splice sites are well under 1% of positions, so 0.5 is not a meaningful cutoff for a model calibrated to operate near 0.99. Error counts at a fixed 0.5 call are not comparable between these two models.
+
+**Near-ceiling PR-AUC hides the remaining work.** 0.991 still leaves thousands of errors across the genome, because the denominator is enormous. On a task with 365 million positions, "almost perfect" and "several thousand mistakes" are the same statement.
+
+**This result says nothing about alternative or novel sites.** M1-S is trained on MANE, so sites outside the MANE transcript are out of distribution for it. Refining a model with the annotation that created a blind spot does not close the blind spot, which is exactly why [M2](m2_alternative.md) exists.
+
+## 5. What is open
+
+- **Which evidence channel carries the refinement** has not been measured for M1 on the current evaluation protocol. The equivalent study for M2-S is on the [modality attribution page](m2_ablation.md), and its conclusion should not be assumed to transfer, since the tasks differ.
+- **A tabular baseline exists** (`M1-P`, an XGBoost model over a per-position feature table) and is useful for feature-importance work. It is evaluated on sampled positions under a different protocol, so its numbers are not comparable with the table above and are kept with the [feature engineering notes](../../multimodal_feature_engineering/feature_catalog.md).
+
+## Reproducing this
+
+```bash
+python examples/meta_layer/shared/02_evaluate_sequence_model.py \
+    --checkpoint output/meta_layer/m1s_v4_cleanannot/best.pt \
+    --cache-dir <path to the MANE test cache> \
+    --sweep-thresholds --device cuda
+```
+
+Building the test cache from scratch needs the bigWig evidence cache and takes a few GPU hours; `--build-cache --bigwig-cache <dir>` does it.
