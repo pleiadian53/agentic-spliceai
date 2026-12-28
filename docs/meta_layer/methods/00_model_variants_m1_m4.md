@@ -1,10 +1,10 @@
 # The four meta-layer models: what each one asks
 
-The meta layer sits on top of a frozen base model (for example OpenSpliceAI, or a classifier trained on SpliceBERT embeddings) and refines its per-nucleotide splice-site scores using measured evidence. Four models share that design, and they are not four versions of one task.
+The meta layer sits on top of a frozen base model (for example OpenSpliceAI, SpliceAI, or a SpliceBERT-derived splice-site predictor) and refines its per-nucleotide splice-site scores using measured evidence. Four models share that design, and they are not four versions of one task.
 
 ![One stretch of DNA with three positions. The base model scores a canonical site 0.97, a real site outside the reference transcript 0.05 and a look-alike motif 0.40. Evidence rows show what was measured at each. The meta layer returns 0.99, 0.86 and 0.03](../../images/meta-layer-overview.svg)
 
-Any model that returns a donor, acceptor and neither score for every nucleotide can serve as the base. The results reported in this documentation all use OpenSpliceAI.
+The base model is a slot, not a fixed choice: any model that returns a donor, acceptor and neither score for every nucleotide can fill it, including a predictor built on a genomic foundation model. Three are registered today. The measured results in this documentation use OpenSpliceAI, as one instance of that slot.
 
 This page is the orientation: what each model asks, what distinguishes them, and where the detail lives. It links out rather than restating, so it should stay short enough to read in one sitting.
 
