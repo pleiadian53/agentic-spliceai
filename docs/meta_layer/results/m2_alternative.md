@@ -6,26 +6,16 @@ Every result in this section uses **OpenSpliceAI** as the base model, and OpenSp
 
 M2 is the model that goes back for those positions. This page builds up what they are, why a MANE-trained model misses them, how the result is measured, and what M2-S recovers.
 
-!!! note "This blind spot belongs to a training choice, not to splice models in general"
-    A base model trained on a broader annotation has a differently shaped gap. SpliceAI, for instance, was trained on GENCODE V24lift37 rather than MANE. Every number on this page is specific to OpenSpliceAI as the base model and to "alternative" meaning *in Ensembl, not in MANE*.
+!!! note "Two assumptions behind that paragraph"
+    One transcript per gene is not peculiar to MANE: SpliceAI was trained on the canonical transcripts of GENCODE, so both base models carry a version of this gap. And MANE covers protein-coding genes only, so about half of what Ensembl adds is not an extra transcript of a known gene but a gene class MANE never reaches, mostly lncRNA.
 
-!!! info "Two things are missing from MANE, not one"
-    MANE covers **protein-coding genes**: the annotation used here is 18,200 genes, every one of them protein-coding. So the sites Ensembl adds come from two different places, and they are close to evenly split.
-
-    | What Ensembl adds | Alternative sites | Share |
-    |---|---:|---:|
-    | Extra transcripts of protein-coding genes | 33,670 | 47% |
-    | Genes MANE does not cover at all, mostly **lncRNA** | 31,932 lncRNA, plus 5,321 pseudogene and other | 53% |
-
-    Counted another way, **54% of alternative sites sit in a gene with no MANE transcript whatsoever**. A model trained on MANE can still *score* those positions, since it reads any sequence it is given; it simply never saw a site in such a gene marked as positive.
-
-    The two populations behave differently, which is worth knowing before reading a single pooled number. Inside genes that do have a MANE transcript, the base model finds only **13%** of the alternative sites, because each one competes against a canonical site the model already prefers. In genes MANE never covers it finds **35%**. M2-S lands at about **59%** in both.
+    Both points change how the numbers below should be read, and the [annotation supplement](m2_annotations.md) works through them.
 
 To follow it you need two ideas: a gene is copied into RNA, and pieces called **introns** are then cut out. Everything else is introduced where it is first used.
 
 **Status:** `m2s.concat_fusion.cleanannot` is trained, evaluated and promoted. It is the model the Lab UI serves for alternative sites.
 
-*Related: [M1, canonical sites](m1_canonical.md) · [what carries this result](m2_ablation.md) · [M3, sites in no annotation at all](m3_novel.md)*
+*Supplements: [which annotations cover what](m2_annotations.md) · [what carries this result](m2_ablation.md). Related: [M1, canonical sites](m1_canonical.md) · [M3, sites in no annotation at all](m3_novel.md)*
 
 ---
 
@@ -129,7 +119,8 @@ So M2-S roughly doubles what the base model recovers from the annotation gap, at
 ## 7. What is open
 
 - **Four in ten alternative sites are still missed** at the operating point. Where they sit, and whether they share a property, is not yet characterised.
-- **Only the Ensembl definition has been measured.** "Alternative" could equally be drawn against GENCODE, and the result under that definition has not been measured on this protocol.
+- **Only the Ensembl definition has been measured.** "Alternative" could equally be drawn against GENCODE, which would change both the count and the [composition](m2_annotations.md) of the target set.
+- **A base model trained with non-coding genes included** has not been tried. OpenSpliceAI supports it; see the [annotation supplement](m2_annotations.md).
 - **Whether the evidence or the annotation does the work** is answered, with caveats, in [M2-S modality attribution](m2_ablation.md).
 - **Variant effects do not inherit the gain.** Better site recognition has not translated into better pathogenicity ranking, for a structural reason set out in the variant analysis notes.
 

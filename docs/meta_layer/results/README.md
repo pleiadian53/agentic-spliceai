@@ -67,6 +67,7 @@ Naming follows `<variant>.<architecture>.<corpus>`, set out in the [naming conve
 
 - **[M1, canonical sites](m1_canonical.md)**: does refining help where the base model is already strong?
 - **[M2, alternative sites](m2_alternative.md)**: finding the sites a reference transcript leaves out.
-- **[What carries the M2 result](m2_ablation.md)**: the evidence, or the broader annotation?
+    - supplement: **[which annotations cover what](m2_annotations.md)**: what the base models were trained on, and why half the target set is non-coding genes.
+    - supplement: **[what carries the M2 result](m2_ablation.md)**: the evidence, or the broader annotation?
 - **[M3, novel sites](m3_novel.md)**: finding sites no annotation records, and how to score that honestly.
 - **M4, perturbation response** (on GitHub): [the knockdown data](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/01a_knockdown_data.md), [the label](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/01_usage_labels.md), [the model design](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/02_model_architecture.md). An earlier event-level study, which graded changes for pre-defined splicing events, is kept as a [parked baseline](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/event_level/README.md); its figures describe that study and are not M4's results.

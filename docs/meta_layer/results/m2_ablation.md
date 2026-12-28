@@ -11,7 +11,7 @@ This page separates them, as far as a single trained checkpoint allows.
 
 **Status:** measured on three configurations of the promoted checkpoint. The method has a real limitation, set out in section 2, which changes how the result should be read.
 
-*Related: [the M2 result itself](m2_alternative.md) · [M3, where the same channels behave differently](m3_novel.md)*
+*Supplement to [M2, alternative splice sites](m2_alternative.md). See also [which annotations cover what](m2_annotations.md) · [M3, where the same channels behave differently](m3_novel.md)*
 
 ---
 
