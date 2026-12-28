@@ -1,0 +1,269 @@
+"""Generate the meta-layer explainer figures as SVG.
+
+Writes five figures used by docs/system_design/meta_layer_architecture.md and
+docs/meta_layer/methods/00_model_variants_m1_m4.md: the overview, the nine
+evidence channels, the network, the blend and the role of junction reads.
+Bar heights and curves are computed here so the drawings match the numbers.
+
+Usage:
+    python scripts/docs/make_meta_layer_figures.py docs/images
+
+Check the result in a browser at the SVG's native size (860 px wide);
+thumbnail previews can crop the right-hand edge.
+"""
+import sys
+from pathlib import Path
+
+import numpy as np
+
+OUT = Path(sys.argv[1])
+FONT = ("ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, "
+        "'Helvetica Neue', sans-serif")
+INK, MID, MUTE, LINE, RULE, PALE = "#0f172a", "#475569", "#64748b", "#94a3b8", "#e2e8f0", "#f1f5f9"
+BLUE, BLUE_D, RED, RED_D, RED_BG, YEL_BG, YEL = "#3572a5", "#2a5a85", "#e74c3c", "#b3291b", "#fde9e6", "#fef9c3", "#eab308"
+
+
+def t(x, y, s, size=11, fill=MID, weight=400, anchor="start", extra=""):
+    return (f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" font-weight="{weight}" '
+            f'text-anchor="{anchor}" {extra}>{s}</text>')
+
+
+def rect(x, y, w, h, fill="#ffffff", stroke=None, sw=1.3, rx=4, extra=""):
+    st = f' stroke="{stroke}" stroke-width="{sw}"' if stroke else ""
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}"{st} {extra}/>'
+
+
+def line(x1, y1, x2, y2, stroke=LINE, sw=1.4, extra=""):
+    return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{stroke}" stroke-width="{sw}" {extra}/>'
+
+
+def arrow(points, stroke=LINE, sw=1.5, marker="a"):
+    d = "M " + " L ".join(f"{x} {y}" for x, y in points)
+    return f'<path d="{d}" stroke="{stroke}" stroke-width="{sw}" fill="none" marker-end="url(#{marker})"/>'
+
+
+DEFS = (f'<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" '
+        f'orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="{LINE}"/></marker>'
+        f'<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" '
+        f'orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="{BLUE}"/></marker></defs>')
+
+
+def svg(name, h, title, desc, header, body):
+    doc = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 {h}" width="860" height="{h}" '
+           f'role="img" aria-labelledby="t d">\n<title id="t">{title}</title>\n<desc id="d">{desc}</desc>\n'
+           f'<rect width="860" height="{h}" fill="#ffffff"/>\n{DEFS}\n<g font-family="{FONT}">\n'
+           + t(24, 30, header, 11.5, MID, 700, extra='letter-spacing="1.1"') + "\n"
+           + line(24, 40, 836, 40, RULE) + "\n" + "\n".join(body) + "\n</g>\n</svg>\n")
+    (OUT / name).write_text(doc)
+    print("wrote", name)
+
+
+# ───────────────────────── 1. overview ─────────────────────────
+P = {"p1": 380, "p2": 560, "p3": 740}
+b = []
+for key, lab1, lab2 in [("p1", "canonical site", "in the reference"),
+                        ("p2", "real site", "outside the reference transcript"),
+                        ("p3", "look-alike motif", "not a splice site")]:
+    x = P[key]
+    b += [t(x, 62, lab1, 11, INK, 700, "middle"), t(x, 76, lab2, 10, MUTE, 400, "middle"),
+          line(x, 82, x, 372, RULE, 1.1, 'stroke-dasharray="3 4"')]
+b += [t(24, 100, "DNA", 12.5, INK, 700), t(24, 115, "one stretch of a gene", 10.5, MUTE),
+      line(300, 100, 820, 100, LINE, 1.6)]
+for x in P.values():
+    b.append(f'<circle cx="{x}" cy="100" r="4" fill="{LINE}"/>')
+
+
+def bars(base_y, vals, color, dark):
+    out = [line(300, base_y, 820, base_y, LINE, 1.2)]
+    for key, v in vals.items():
+        h = max(2.0, v * 42)
+        out += [rect(P[key] - 9, round(base_y - h, 1), 18, round(h, 1), color, rx=2),
+                t(P[key] + 16, base_y - max(h, 6) + 4, f"{v:.2f}", 11, dark, 700)]
+    return out
+
+
+b += [t(24, 150, "Base model", 12.5, INK, 700), t(24, 165, "frozen; reads sequence only", 10.5, MUTE)]
+b += bars(176, {"p1": 0.97, "p2": 0.05, "p3": 0.40}, LINE, MID)
+
+b += [rect(292, 196, 536, 92, "#f8fafc", rx=5), t(24, 222, "Measured evidence", 12.5, INK, 700),
+      t(24, 237, "at every nucleotide", 10.5, MUTE)]
+ev = [("conservation", (1, 1, 0)), ("chromatin state", (1, 1, 1)),
+      ("RNA-seq junction reads", (1, 1, 0)), ("protein binding", (1, 0, 0))]
+for i, (name, on) in enumerate(ev):
+    y = 218 + i * 20
+    b.append(t(284, y, name, 10, MUTE, 400, "end"))
+    for key, flag in zip(P, on):
+        b.append(rect(P[key] - 6, y - 9, 12, 12, BLUE if flag else "#ffffff", None if flag else "#cbd5e1", 1.1, 2))
+
+b += [t(24, 326, "Meta layer", 12.5, BLUE_D, 700), t(24, 341, "reads all three rows above", 10.5, MUTE)]
+b += bars(352, {"p1": 0.99, "p2": 0.86, "p3": 0.03}, BLUE, BLUE_D)
+b += [t(P["p2"] - 16, 322, "raised", 10.5, BLUE_D, 700, "end"), t(P["p3"] - 16, 338, "lowered", 10.5, BLUE_D, 700, "end")]
+b += [t(24, 396, "The answer keeps the base model's format: a donor, acceptor and neither score for every nucleotide. Values are illustrative.", 10.5, MUTE)]
+svg("meta-layer-overview.svg", 412,
+    "The meta layer re-reads the base model's scores in the light of measured evidence",
+    "One stretch of DNA with three positions: a canonical splice site, a real site that lies outside the reference "
+    "transcript, and a look-alike motif that is not a site. The frozen base model, reading sequence only, scores them "
+    "0.97, 0.05 and 0.40. Measured evidence is then shown at the same positions: conservation, chromatin state and "
+    "RNA-seq junction reads support the first two, and little supports the third. The meta layer reads sequence, base "
+    "scores and evidence together and returns 0.99, 0.86 and 0.03, raising the real site and lowering the look-alike. "
+    "Values are illustrative.",
+    "ONE STRETCH OF DNA, SCORED TWICE", b)
+
+# ───────────────────────── 2. evidence channels ─────────────────────────
+rng = np.random.default_rng(7)
+X0, X1, SITE = 310, 820, 600
+xs = np.linspace(X0, X1, 256)
+g = lambda mu, sd, a=1.0: a * np.exp(-0.5 * ((xs - mu) / sd) ** 2)
+exon = ((xs > 470) & (xs <= SITE)).astype(float)
+tracks = [
+    ("Conservation", "phylop_score", np.clip(0.18 + 0.62 * exon + rng.normal(0, 0.12, xs.size), 0, 1)),
+    ("", "phastcons_score", np.clip(0.08 + 0.85 / (1 + np.exp(-(xs - 462) / 5)) * (1 / (1 + np.exp((xs - 612) / 5))), 0, 1)),
+    ("Histone marks", "h3k36me3_max", 0.15 + g(600, 120, 0.7)),
+    ("", "h3k4me3_max", 0.05 + g(350, 28, 0.9)),
+    ("Accessibility", "atac_max", 0.05 + g(352, 20, 0.9) + g(585, 26, 0.25)),
+    ("", "dnase_max", 0.05 + g(348, 24, 0.8) + g(590, 30, 0.2)),
+    ("RNA-seq junction reads", "junction_log1p", None),
+    ("", "junction_has_support", None),
+    ("Protein binding", "rbp_n_bound", 0.06 + 0.5 * ((xs > 540) & (xs < 588)) + 0.3 * ((xs > 612) & (xs < 668))),
+]
+b = [rect(SITE - 8, 52, 16, 356, YEL_BG, rx=3), t(SITE, 64, "donor site", 10.5, "#8a6d1f", 700, "middle"),
+     t(24, 92, "DNA window", 12, INK, 700), line(X0, 88, X1, 88, LINE, 1.5),
+     rect(470, 78, SITE - 470, 20, RULE, LINE, 1.3, 3), t(535, 92, "exon", 10.5, MID, 600, "middle"),
+     t(700, 82, "intron", 10.5, MUTE, 400, "middle")]
+for i, (grp, name, ys) in enumerate(tracks):
+    base = 144 + i * 31
+    junction = name.startswith("junction")
+    if grp:
+        b.append(t(24, base - 6, grp, 11, RED_D if junction else INK, 700))
+    b += [t(300, base - 6, name, 10, RED_D if junction else MUTE, 400, "end",
+            'font-family="ui-monospace, SFMono-Regular, Menlo, monospace"'), line(X0, base, X1, base, RULE, 1.1)]
+    if ys is not None:
+        pts = " ".join(f"{x:.1f},{base - 22 * min(y, 1):.1f}" for x, y in zip(xs, ys))
+        b.append(f'<polygon points="{X0},{base} {pts} {X1},{base}" fill="{BLUE}" fill-opacity="0.22" '
+                 f'stroke="{BLUE}" stroke-width="1.2"/>')
+    elif name == "junction_log1p":
+        b.append(rect(SITE - 2, base - 22, 4, 22, RED, rx=1))
+    else:
+        b.append(rect(SITE - 5, base - 10, 10, 10, RED, rx=2))
+b += [t(24, 432, "M1-S and M2-S read all nine. M3-S reads seven: the two junction rows, in red, are its training label, so it must not see them.", 10.5, MID),
+      t(24, 450, "Junction reads mark a single base. Histone and accessibility signals spread over hundreds of bases. Shapes are schematic.", 10.5, MUTE)]
+svg("meta-layer-evidence-channels.svg", 466,
+    "The nine evidence channels, drawn as tracks over one window of DNA",
+    "A window of DNA containing the end of an exon and the donor splice site where the intron begins. Nine tracks are "
+    "aligned beneath it. Two conservation tracks are high across the exon. Two histone-mark tracks and two chromatin "
+    "accessibility tracks form broad humps hundreds of bases wide. Two RNA-seq junction tracks, drawn in red, are "
+    "empty except for a sharp mark at exactly the donor site. A protein-binding track shows blocks near the site. "
+    "M1-S and M2-S read all nine; M3-S reads seven because the two junction tracks are its training label.",
+    "WHAT THE META LAYER READS AT EVERY NUCLEOTIDE", b)
+
+# ───────────────────────── 3. network ─────────────────────────
+def box(x, y, w, h, l1, l2=None, l3=None, fill="#ffffff", stroke="#cbd5e1", ink=INK):
+    out = [rect(x, y, w, h, fill, stroke, 1.3, 5)]
+    n = 1 + (l2 is not None) + (l3 is not None)
+    y0 = y + h / 2 - (n - 1) * 8 + 4
+    out.append(t(x + w / 2, y0, l1, 11.5, ink, 700, "middle"))
+    if l2:
+        out.append(t(x + w / 2, y0 + 16, l2, 10, MUTE, 400, "middle"))
+    if l3:
+        out.append(t(x + w / 2, y0 + 31, l3, 10, MUTE, 400, "middle"))
+    return out
+
+b = [t(24, 66, "Inputs, one value per nucleotide", 11, MUTE), t(262, 66, "Two encoders", 11, MUTE),
+     t(506, 66, "Combine, then blend", 11, MUTE)]
+b += box(24, 82, 184, 48, "DNA sequence", "4 channels (A, C, G, T)")
+b += box(24, 186, 184, 48, "Evidence channels", "9 channels (7 for M3-S)")
+b += box(24, 246, 184, 48, "Base model scores", "3 channels", fill="#f8fafc")
+b += box(262, 74, 190, 64, "Sequence encoder", "8 dilated convolution blocks", "sees 400 bases of context")
+b += box(262, 200, 190, 80, "Signal encoder", "4 convolution blocks", "scores and evidence together")
+b += box(506, 128, 150, 64, "Fusion", "4 convolution blocks", "3 numbers per position: z")
+b += box(506, 256, 150, 64, "Blend", "learned weight &#945;", "learned temperature T", fill="#eef4fa", stroke=BLUE, ink=BLUE_D)
+b += box(700, 256, 136, 64, "Refined scores", "donor, acceptor,", "neither", fill="#eef4fa", stroke=BLUE, ink=BLUE_D)
+b += [arrow([(208, 106), (262, 106)]), arrow([(208, 210), (262, 226)]), arrow([(208, 270), (262, 256)]),
+      arrow([(452, 106), (506, 148)]), arrow([(452, 240), (506, 174)]),
+      arrow([(581, 192), (581, 256)]), arrow([(656, 288), (700, 288)], BLUE, 1.5, "b"),
+      arrow([(116, 294), (116, 352), (581, 352), (581, 320)], BLUE, 1.5, "b"),
+      t(348, 345, "the base model's scores also go straight to the blend, as a prior", 10.5, BLUE_D, 400, "middle"),
+      t(24, 388, "About 367,000 parameters, hidden width 32, trained on windows of 5,001 bases. The base model itself is frozen and is not part of this network.", 10.5, MUTE)]
+svg("meta-layer-network.svg", 404,
+    "The meta-layer network: two encoders, a fusion stage and a blend with the base model's scores",
+    "Three inputs arrive with one value per nucleotide: the DNA sequence, the evidence channels and the base model's "
+    "scores. A sequence encoder of eight dilated convolution blocks reads the DNA with 400 bases of context. A signal "
+    "encoder of four blocks reads the base scores and evidence channels together. A fusion stage of four blocks "
+    "combines the two and produces three numbers per position. Those are blended with the base model's scores, which "
+    "also reach the blend directly as a prior, using a learned weight and a learned temperature, to give refined "
+    "donor, acceptor and neither scores.",
+    "THE NETWORK, ONCE", b)
+
+# ───────────────────────── 4. blend ─────────────────────────
+b = [t(24, 68, "The donor score at one position, three ways", 13, INK, 700),
+     t(24, 85, "using M2-S's learned blend: &#945; = 0.50 and its per-class temperatures", 11, MUTE)]
+cols = [(110, 0.05, "Base model", "the prior", LINE, MID), (250, 0.97, "Network alone", "before blending", "#c7d7e8", MID),
+        (390, 0.53, "After the blend", "what the model outputs", BLUE, BLUE_D)]
+b += [line(70, 300, 470, 300, LINE, 1.3), line(70, 120, 70, 300, "#cbd5e1", 1.1)]
+for yv, lab in [(300, "0.0"), (210, "0.5"), (120, "1.0")]:
+    b.append(t(62, yv + 4, lab, 10, LINE, 400, "end"))
+b.append(line(70, 210, 470, 210, PALE, 1.1))
+for x, v, l1, l2, c, dk in cols:
+    h = v * 180
+    b += [rect(x - 34, round(300 - h, 1), 68, round(h, 1), c, rx=2), t(x, round(300 - h - 8, 1), f"{v:.2f}", 15, dk, 700, "middle"),
+          t(x, 320, l1, 11.5, dk, 700 if c == BLUE else 600, "middle"), t(x, 335, l2, 10, MUTE, 400, "middle")]
+b.append(line(500, 60, 500, 380, RULE, 1.4))
+b += [t(528, 68, "How far each model trusts its own network", 13, INK, 700),
+      t(528, 85, "the learned weight &#945;, read from the promoted checkpoints", 11, MUTE)]
+for i, (m, a) in enumerate([("M1-S", 0.43), ("M2-S", 0.50), ("M3-S", 0.58)]):
+    y = 122 + i * 46
+    b += [t(528, y + 13, m, 11.5, INK, 700), rect(580, y, 230, 18, RULE, rx=3), rect(580, y, round(230 * a, 1), 18, BLUE, rx=3),
+          t(580 + 230 * a + 8, y + 13, f"{a:.2f}", 11, BLUE_D, 700) if a < 0.8 else "",
+          t(580, y + 32, "network", 9.5, BLUE_D), t(810, y + 32, "base model", 9.5, MUTE, 400, "end")]
+b += [rect(528, 274, 308, 92, "#f8fafc", rx=5), t(542, 296, "Neither voice can decide alone", 11.5, INK, 700),
+      t(542, 314, "The blend multiplies the two opinions rather than", 10.5, MID),
+      t(542, 329, "averaging them, so a confident call needs both the", 10.5, MID),
+      t(542, 344, "network and the base model to lean the same way.", 10.5, MID),
+      t(24, 372, "Left panel: an illustrative position, computed with the real blend. Base 0.05, network 0.97, output 0.53.", 10.5, MUTE)]
+svg("meta-layer-blend.svg", 392,
+    "The blend, on one position, and how far each model trusts its own network",
+    "On the left, the donor score at one position shown three ways: the base model gives 0.05, the network on its own "
+    "would give 0.97, and after the blend with weight 0.50 and the learned temperatures the model outputs 0.53. On the "
+    "right, the learned blend weight for each promoted model: 0.43 for M1-S, 0.50 for M2-S and 0.58 for M3-S, meaning "
+    "M3-S leans most on its own network and M1-S most on the base model. The blend multiplies the two opinions rather "
+    "than averaging them, so a confident call needs both to agree.",
+    "THE BLEND, ON ONE POSITION", b)
+
+# ───────────────────────── 5. junction role ─────────────────────────
+def chip(x, y, s, hot=False, ghost=False):
+    w = round(len(s) * 5.9 + 18)
+    if ghost:
+        return w, [rect(x, y, w, 22, "#ffffff", "#cbd5e1", 1.1, 11, 'stroke-dasharray="4 3"'), t(x + w / 2, y + 15, s, 10.5, LINE, 400, "middle")]
+    return w, [rect(x, y, w, 22, RED_BG if hot else PALE, RED if hot else None, 1.2, 11),
+               t(x + w / 2, y + 15, s, 10.5, RED_D if hot else MID, 700 if hot else 400, "middle")]
+
+def panel(x0, title, sub, in_last, label_chip, label_hot):
+    out = [t(x0, 68, title, 13, INK, 700), t(x0, 85, sub, 11, MUTE),
+           rect(x0, 100, 380, 112, "#ffffff", "#cbd5e1", 1.3, 5), t(x0 + 14, 120, "INPUTS", 9.5, MUTE, 700, extra='letter-spacing="1"')]
+    rows = [["DNA sequence", "base scores", "conservation"], ["histone marks", "accessibility", "protein binding"]]
+    for r, names in enumerate(rows):
+        x = x0 + 14
+        for n in names:
+            w, els = chip(x, 128 + r * 28, n)
+            out += els
+            x += w + 8
+    out += in_last(x0 + 14, 184)[1]
+    out += [arrow([(x0 + 190, 212), (x0 + 190, 244)]), t(x0 + 200, 232, "trained to predict", 10, MUTE),
+            rect(x0, 246, 380, 58, "#ffffff", "#cbd5e1", 1.3, 5), t(x0 + 14, 266, "LABEL", 9.5, MUTE, 700, extra='letter-spacing="1"')]
+    out += chip(x0 + 14, 273, label_chip, hot=label_hot)[1]
+    return out
+
+b = panel(24, "M1-S and M2-S", "junction reads are evidence", lambda x, y: chip(x, y, "RNA-seq junction reads", hot=True),
+          "annotated splice sites (MANE, or Ensembl)", False)
+b += panel(456, "M3-S", "junction reads are the answer", lambda x, y: chip(x, y, "junction reads: removed", ghost=True),
+           "junction reads at positions no annotation lists", True)
+b += [line(430, 60, 430, 312, RULE, 1.4),
+      t(24, 334, "If M3-S could read junction reads it would simply copy its label. Moving them from input to label is a configuration change, not a new network.", 10.5, MID)]
+svg("meta-layer-junction-role.svg", 350,
+    "Junction reads are an input for M1-S and M2-S, and the training label for M3-S",
+    "Two panels with the same layout. On the left, for M1-S and M2-S, the inputs are DNA sequence, base scores, "
+    "conservation, histone marks, accessibility, protein binding and RNA-seq junction reads, and the model is trained "
+    "to predict annotated splice sites. On the right, for M3-S, junction reads are removed from the inputs and become "
+    "the label instead: junction reads at positions no annotation lists. If M3-S could read junction reads as input "
+    "it would copy its own label.",
+    "THE SAME EVIDENCE, TWO ROLES", b)

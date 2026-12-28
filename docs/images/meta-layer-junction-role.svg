@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 350" width="860" height="350" role="img" aria-labelledby="t d">
+<title id="t">Junction reads are an input for M1-S and M2-S, and the training label for M3-S</title>
+<desc id="d">Two panels with the same layout. On the left, for M1-S and M2-S, the inputs are DNA sequence, base scores, conservation, histone marks, accessibility, protein binding and RNA-seq junction reads, and the model is trained to predict annotated splice sites. On the right, for M3-S, junction reads are removed from the inputs and become the label instead: junction reads at positions no annotation lists. If M3-S could read junction reads as input it would copy its own label.</desc>
+<rect width="860" height="350" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">THE SAME EVIDENCE, TWO ROLES</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<text x="24" y="68" font-size="13" fill="#0f172a" font-weight="700" text-anchor="start" >M1-S and M2-S</text>
+<text x="24" y="85" font-size="11" fill="#64748b" font-weight="400" text-anchor="start" >junction reads are evidence</text>
+<rect x="24" y="100" width="380" height="112" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+<text x="38" y="120" font-size="9.5" fill="#64748b" font-weight="700" text-anchor="start" letter-spacing="1">INPUTS</text>
+<rect x="38" y="128" width="89" height="22" rx="11" fill="#f1f5f9" />
+<text x="82.5" y="143" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >DNA sequence</text>
+<rect x="135" y="128" width="83" height="22" rx="11" fill="#f1f5f9" />
+<text x="176.5" y="143" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >base scores</text>
+<rect x="226" y="128" width="89" height="22" rx="11" fill="#f1f5f9" />
+<text x="270.5" y="143" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >conservation</text>
+<rect x="38" y="156" width="95" height="22" rx="11" fill="#f1f5f9" />
+<text x="85.5" y="171" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >histone marks</text>
+<rect x="141" y="156" width="95" height="22" rx="11" fill="#f1f5f9" />
+<text x="188.5" y="171" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >accessibility</text>
+<rect x="244" y="156" width="106" height="22" rx="11" fill="#f1f5f9" />
+<text x="297.0" y="171" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >protein binding</text>
+<rect x="38" y="184" width="148" height="22" rx="11" fill="#fde9e6" stroke="#e74c3c" stroke-width="1.2" />
+<text x="112.0" y="199" font-size="10.5" fill="#b3291b" font-weight="700" text-anchor="middle" >RNA-seq junction reads</text>
+<path d="M 214 212 L 214 244" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="224" y="232" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >trained to predict</text>
+<rect x="24" y="246" width="380" height="58" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+<text x="38" y="266" font-size="9.5" fill="#64748b" font-weight="700" text-anchor="start" letter-spacing="1">LABEL</text>
+<rect x="38" y="273" width="260" height="22" rx="11" fill="#f1f5f9" />
+<text x="168.0" y="288" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >annotated splice sites (MANE, or Ensembl)</text>
+<text x="456" y="68" font-size="13" fill="#0f172a" font-weight="700" text-anchor="start" >M3-S</text>
+<text x="456" y="85" font-size="11" fill="#64748b" font-weight="400" text-anchor="start" >junction reads are the answer</text>
+<rect x="456" y="100" width="380" height="112" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+<text x="470" y="120" font-size="9.5" fill="#64748b" font-weight="700" text-anchor="start" letter-spacing="1">INPUTS</text>
+<rect x="470" y="128" width="89" height="22" rx="11" fill="#f1f5f9" />
+<text x="514.5" y="143" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >DNA sequence</text>
+<rect x="567" y="128" width="83" height="22" rx="11" fill="#f1f5f9" />
+<text x="608.5" y="143" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >base scores</text>
+<rect x="658" y="128" width="89" height="22" rx="11" fill="#f1f5f9" />
+<text x="702.5" y="143" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >conservation</text>
+<rect x="470" y="156" width="95" height="22" rx="11" fill="#f1f5f9" />
+<text x="517.5" y="171" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >histone marks</text>
+<rect x="573" y="156" width="95" height="22" rx="11" fill="#f1f5f9" />
+<text x="620.5" y="171" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >accessibility</text>
+<rect x="676" y="156" width="106" height="22" rx="11" fill="#f1f5f9" />
+<text x="729.0" y="171" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >protein binding</text>
+<rect x="470" y="184" width="154" height="22" rx="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+<text x="547.0" y="199" font-size="10.5" fill="#94a3b8" font-weight="400" text-anchor="middle" >junction reads: removed</text>
+<path d="M 646 212 L 646 244" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="656" y="232" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >trained to predict</text>
+<rect x="456" y="246" width="380" height="58" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+<text x="470" y="266" font-size="9.5" fill="#64748b" font-weight="700" text-anchor="start" letter-spacing="1">LABEL</text>
+<rect x="470" y="273" width="295" height="22" rx="11" fill="#fde9e6" stroke="#e74c3c" stroke-width="1.2" />
+<text x="617.5" y="288" font-size="10.5" fill="#b3291b" font-weight="700" text-anchor="middle" >junction reads at positions no annotation lists</text>
+<line x1="430" y1="60" x2="430" y2="312" stroke="#e2e8f0" stroke-width="1.4" />
+<text x="24" y="334" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >If M3-S could read junction reads it would simply copy its label. Moving them from input to label is a configuration change, not a new network.</text>
+</g>
+</svg>

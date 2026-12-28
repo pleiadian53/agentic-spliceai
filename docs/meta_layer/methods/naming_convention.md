@@ -14,7 +14,7 @@ imply a new architecture, and vice versa.
 
 | Axis | Answers | Vocabulary | Example |
 |------|---------|-----------|---------|
-| **Variant** | which prediction problem | `M1-S` … `M4-S`, `M*-P` | `M2-S` |
+| **Variant** | which prediction problem | `M1-S` … `M4K-S`, `M*-P` | `M2-S` |
 | **Arch** | which neural network | *named for its mechanism* | `concat_fusion` |
 | **Corpus** | which feature/label build | *named for what changed* | `cleanannot` |
 | **Run** | which fit of the above three | slug or date | `baseline_repro` |
@@ -47,8 +47,9 @@ level `S` (sequence-level) or `P` (position-level).
 | **M1-S** | MANE (~370K sites) | Canonical splice classification |
 | **M1-P** | MANE | Position-level XGBoost baseline |
 | **M2-S** | Ensembl (~2.8M sites) | Alternative splice site detection |
-| **M3-S** | Ensembl, junction = target | Novel site discovery |
-| **M4-S** | Perturbation pairs | Perturbation-induced splice changes |
+| **M3-S** | Junction-supported positions absent from every annotation | Novel site discovery |
+| **M4K-S** | Regulator-knockdown experiments | Change in splice-site usage after a knockdown (designed, not trained) |
+| **M4V-S**, **M4D-S** | Variant and drug experiments | Named, not started. The letter after M4 says what kind of change |
 
 - **M1-S vs M2-S**: same architecture, different training labels. M1-S sees
   only MANE canonical transcripts; M2-S sees the full Ensembl annotation.
@@ -274,7 +275,7 @@ Named axes make each of these unrepresentable: there is no way to write
 ## Summary
 
 ```
-Variant:    M1-S, M2-S, M3-S, M4-S      (which problem)
+Variant:    M1-S, M2-S, M3-S, M4K-S     (which problem)
 Arch:       concat_fusion, xattn_fusion (which network)
 Corpus:     encode_rbp -> neuronal_rbp -> cleanannot  (which data)
 Run:        descriptive slug or date    (which fit)

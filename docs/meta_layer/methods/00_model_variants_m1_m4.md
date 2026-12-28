@@ -1,6 +1,10 @@
 # The four meta-layer models: what each one asks
 
-The meta layer sits on top of a frozen base model and refines its per-nucleotide splice-site scores using measured evidence. Four models share that design, and they are not four versions of one task.
+The meta layer sits on top of a frozen base model (for example OpenSpliceAI, or a classifier trained on SpliceBERT embeddings) and refines its per-nucleotide splice-site scores using measured evidence. Four models share that design, and they are not four versions of one task.
+
+![One stretch of DNA with three positions. The base model scores a canonical site 0.97, a real site outside the reference transcript 0.05 and a look-alike motif 0.40. Evidence rows show what was measured at each. The meta layer returns 0.99, 0.86 and 0.03](../../images/meta-layer-overview.svg)
+
+Any model that returns a donor, acceptor and neither score for every nucleotide can serve as the base. The results reported in this documentation all use OpenSpliceAI.
 
 This page is the orientation: what each model asks, what distinguishes them, and where the detail lives. It links out rather than restating, so it should stay short enough to read in one sitting.
 
@@ -26,11 +30,13 @@ Four people come to a splice-site model with different needs.
 
 These differ in what evidence exists, what counts as ground truth, and how rare the positive signal is. One model serving all four would compromise on all four.
 
+![The same four-exon gene drawn four times, once per question: the sites a curated annotation contains, an alternative site in a broader annotation, a cryptic exon in no annotation, and a site used only after a regulator is knocked down](../../images/agentic-spliceai-task-hierarchy.svg)
+
 Each question sits further from what an annotation records than the last, so the labels available to answer it get thinner. That is a **consequence** of the question, not the reason the four exist, and it does not mean the same techniques help progressively more. They do not: see section 6.
 
 ## 2. Two model lines: `-P` and `-S`
 
-Each variant exists in two forms.
+The naming allows each variant two forms.
 
 | Suffix | Input | Output | Purpose |
 |---|---|---|---|
@@ -43,13 +49,15 @@ Each variant exists in two forms.
 
 The distinction matters most from M2 onward. You cannot pre-select the interesting positions when the whole point is to find positions the base model missed. A position-level model needs someone to nominate query points, which assumes the answer.
 
-Every promoted model is `-S`.
+Every promoted model is `-S`. The only `-P` model that was built is **M1-P**, an XGBoost baseline for canonical sites; M2-P and M3-P are names the convention allows and nobody trained.
 
 ## 3. The shared foundation
 
 All four build on one feature-engineering pipeline, and it produces two different things that are easy to confuse.
 
 **The dense channels** are what the sequence models actually read: nine values at **every** nucleotide.
+
+![Nine tracks aligned under a window of DNA that contains the end of an exon and its donor site. Conservation tracks are high over the exon, histone and accessibility tracks form broad humps, the two junction tracks are empty except for a sharp mark at the donor site, and the protein-binding track shows blocks near the site](../../images/meta-layer-evidence-channels.svg)
 
 | Channels | Evidence |
 |---|---|
@@ -63,7 +71,11 @@ All four build on one feature-engineering pipeline, and it produces two differen
 
 These are not interchangeable, and a claim about one does not transfer to the other. The [feature catalog](../../multimodal_feature_engineering/feature_catalog.md) describes the table; the [architecture page](../../system_design/meta_layer_architecture.md) describes the channels.
 
+A tenth group, features from a genomic foundation model, is implemented for the table and switched off; no promoted model uses it.
+
 **The junction toggle.** RNA-seq junction reads play different roles in different models, and that single switch is what separates recognising known alternative sites from discovering unknown ones.
+
+![Two panels. For M1-S and M2-S, RNA-seq junction reads sit among the inputs and the label is annotated splice sites. For M3-S, junction reads are removed from the inputs and become the label](../../images/meta-layer-junction-role.svg)
 
 ## 4. The four models
 
@@ -103,7 +115,9 @@ Without that removal the model could copy its own label. Novelty is decided afte
 **Labels:** perturbation experiments, not annotation.
 **Junction reads:** the measurement the label is built from.
 
-M4 is the one model whose output does not fit the `[L, 3]` contract, because it predicts a change relative to a control condition rather than a probability. The current direction is position-level prediction under RNA-binding-protein knockdown. Labels are built for all 516 knockdown and control samples; the model is designed and not yet trained.
+M4 is a family, named by the kind of change: **M4K** for a regulator knockdown, **M4V** for a genetic variant, **M4D** for a drug. The one in active development is **M4K-S**, which reads sequence position by position. M4V and M4D are named and not started.
+
+M4 is the one model whose output does not fit the `[L, 3]` contract, because it predicts a change relative to a control condition rather than a probability. For M4K-S, labels are built for all 516 knockdown and control samples; the model is designed and not yet trained.
 
 An earlier study at the event level, scoring changes for pre-defined splicing events, is kept as a parked baseline. Its figures describe that study and are not M4's results.
 
@@ -113,12 +127,16 @@ An earlier study at the event level, scoring changes for pre-defined splicing ev
 
 One architecture, one contract, one feature pipeline. What changes is the labels, the role of junction evidence, and the evaluation protocol.
 
-| | M1 | M2 | M3 | M4 |
+| | M1-S | M2-S | M3-S | M4K-S |
 |---|---|---|---|---|
-| Training labels | MANE | Ensembl | junction evidence | perturbation experiments |
-| Junction reads are | input | input | **target** | the measurement |
+| State | promoted | promoted | research deliverable | designed, not trained |
+| Training labels | MANE | Ensembl | junction evidence | knockdown experiments |
+| Junction reads are | input | input | **target** | the measurement the label is built from |
 | Dense channels | 9 | 9 | 7 | in design |
-| Output | `[L, 3]` | `[L, 3]` | `[L, 3]` | a change, not a probability |
+| Extra input | none | none | none | which regulator was knocked down |
+| Output per nucleotide | 3 scores | 3 scores | 3 scores | a change in usage, not a probability |
+
+The table lists the sequence-level models, one per question. Other members of each family: M1-P (a tabular baseline, built), M3-R and M3-anchor (research variants on the [M3 page](../results/m3_novel.md)), and M4V and M4D (named, not started).
 
 Switching M3's junction channels from input to target is a configuration change, not a new architecture. The network is described once on the [architecture page](../../system_design/meta_layer_architecture.md).
 

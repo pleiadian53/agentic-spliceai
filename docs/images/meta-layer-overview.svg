@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 412" width="860" height="412" role="img" aria-labelledby="t d">
+<title id="t">The meta layer re-reads the base model's scores in the light of measured evidence</title>
+<desc id="d">One stretch of DNA with three positions: a canonical splice site, a real site that lies outside the reference transcript, and a look-alike motif that is not a site. The frozen base model, reading sequence only, scores them 0.97, 0.05 and 0.40. Measured evidence is then shown at the same positions: conservation, chromatin state and RNA-seq junction reads support the first two, and little supports the third. The meta layer reads sequence, base scores and evidence together and returns 0.99, 0.86 and 0.03, raising the real site and lowering the look-alike. Values are illustrative.</desc>
+<rect width="860" height="412" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">ONE STRETCH OF DNA, SCORED TWICE</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<text x="380" y="62" font-size="11" fill="#0f172a" font-weight="700" text-anchor="middle" >canonical site</text>
+<text x="380" y="76" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >in the reference</text>
+<line x1="380" y1="82" x2="380" y2="372" stroke="#e2e8f0" stroke-width="1.1" stroke-dasharray="3 4"/>
+<text x="560" y="62" font-size="11" fill="#0f172a" font-weight="700" text-anchor="middle" >real site</text>
+<text x="560" y="76" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >outside the reference transcript</text>
+<line x1="560" y1="82" x2="560" y2="372" stroke="#e2e8f0" stroke-width="1.1" stroke-dasharray="3 4"/>
+<text x="740" y="62" font-size="11" fill="#0f172a" font-weight="700" text-anchor="middle" >look-alike motif</text>
+<text x="740" y="76" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >not a splice site</text>
+<line x1="740" y1="82" x2="740" y2="372" stroke="#e2e8f0" stroke-width="1.1" stroke-dasharray="3 4"/>
+<text x="24" y="100" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >DNA</text>
+<text x="24" y="115" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >one stretch of a gene</text>
+<line x1="300" y1="100" x2="820" y2="100" stroke="#94a3b8" stroke-width="1.6" />
+<circle cx="380" cy="100" r="4" fill="#94a3b8"/>
+<circle cx="560" cy="100" r="4" fill="#94a3b8"/>
+<circle cx="740" cy="100" r="4" fill="#94a3b8"/>
+<text x="24" y="150" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >Base model</text>
+<text x="24" y="165" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >frozen; reads sequence only</text>
+<line x1="300" y1="176" x2="820" y2="176" stroke="#94a3b8" stroke-width="1.2" />
+<rect x="371" y="135.3" width="18" height="40.7" rx="2" fill="#94a3b8" />
+<text x="396" y="139.26" font-size="11" fill="#475569" font-weight="700" text-anchor="start" >0.97</text>
+<rect x="551" y="173.9" width="18" height="2.1" rx="2" fill="#94a3b8" />
+<text x="576" y="174" font-size="11" fill="#475569" font-weight="700" text-anchor="start" >0.05</text>
+<rect x="731" y="159.2" width="18" height="16.8" rx="2" fill="#94a3b8" />
+<text x="756" y="163.2" font-size="11" fill="#475569" font-weight="700" text-anchor="start" >0.40</text>
+<rect x="292" y="196" width="536" height="92" rx="5" fill="#f8fafc" />
+<text x="24" y="222" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >Measured evidence</text>
+<text x="24" y="237" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >at every nucleotide</text>
+<text x="284" y="218" font-size="10" fill="#64748b" font-weight="400" text-anchor="end" >conservation</text>
+<rect x="374" y="209" width="12" height="12" rx="2" fill="#3572a5" />
+<rect x="554" y="209" width="12" height="12" rx="2" fill="#3572a5" />
+<rect x="734" y="209" width="12" height="12" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1" />
+<text x="284" y="238" font-size="10" fill="#64748b" font-weight="400" text-anchor="end" >chromatin state</text>
+<rect x="374" y="229" width="12" height="12" rx="2" fill="#3572a5" />
+<rect x="554" y="229" width="12" height="12" rx="2" fill="#3572a5" />
+<rect x="734" y="229" width="12" height="12" rx="2" fill="#3572a5" />
+<text x="284" y="258" font-size="10" fill="#64748b" font-weight="400" text-anchor="end" >RNA-seq junction reads</text>
+<rect x="374" y="249" width="12" height="12" rx="2" fill="#3572a5" />
+<rect x="554" y="249" width="12" height="12" rx="2" fill="#3572a5" />
+<rect x="734" y="249" width="12" height="12" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1" />
+<text x="284" y="278" font-size="10" fill="#64748b" font-weight="400" text-anchor="end" >protein binding</text>
+<rect x="374" y="269" width="12" height="12" rx="2" fill="#3572a5" />
+<rect x="554" y="269" width="12" height="12" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1" />
+<rect x="734" y="269" width="12" height="12" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1" />
+<text x="24" y="326" font-size="12.5" fill="#2a5a85" font-weight="700" text-anchor="start" >Meta layer</text>
+<text x="24" y="341" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >reads all three rows above</text>
+<line x1="300" y1="352" x2="820" y2="352" stroke="#94a3b8" stroke-width="1.2" />
+<rect x="371" y="310.4" width="18" height="41.6" rx="2" fill="#3572a5" />
+<text x="396" y="314.42" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="start" >0.99</text>
+<rect x="551" y="315.9" width="18" height="36.1" rx="2" fill="#3572a5" />
+<text x="576" y="319.88" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="start" >0.86</text>
+<rect x="731" y="350.0" width="18" height="2.0" rx="2" fill="#3572a5" />
+<text x="756" y="350" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="start" >0.03</text>
+<text x="544" y="322" font-size="10.5" fill="#2a5a85" font-weight="700" text-anchor="end" >raised</text>
+<text x="724" y="338" font-size="10.5" fill="#2a5a85" font-weight="700" text-anchor="end" >lowered</text>
+<text x="24" y="396" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >The answer keeps the base model's format: a donor, acceptor and neither score for every nucleotide. Values are illustrative.</text>
+</g>
+</svg>

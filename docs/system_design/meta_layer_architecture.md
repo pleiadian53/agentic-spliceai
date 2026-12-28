@@ -1,170 +1,166 @@
-# Meta Layer Architecture
+# How the meta layer works
 
-**Purpose**: Refine a base model's splice-site scores with sequence and multimodal evidence
-**Component**: `splice_engine/meta_layer/`, `splice_engine/features/`, `splice_engine/eval/`
-**Status**: M1–M3 implemented; M4 is research, with no trained model yet
+A base model reads DNA and gives every nucleotide three scores: how likely it is to be a **donor** (the position where an intron starts), an **acceptor** (where an intron ends), or neither. The meta layer takes those scores and re-reads them in the light of measured biology.
+
+This page explains the design from the ground up: what the meta layer reads, the network that reads it, how its answer is combined with the base model's, and why one network serves several different questions.
+
+To follow it you need to know what a convolutional network is and what a probability is. Everything else is introduced where it is first used.
+
+**Status:** M1-S and M2-S are promoted; M3-S is the research deliverable for novel sites. M4, which asks about change under perturbation, needs a different output and is covered in section 7.
+
+*Related: [what each model asks](../meta_layer/methods/00_model_variants_m1_m4.md) · [measured results](../meta_layer/results/README.md) · [naming convention](../meta_layer/methods/naming_convention.md)*
 
 ---
 
-## The job, in one example
+## 1. The job, in one example
 
-A base model reads DNA and gives every nucleotide three scores: donor, acceptor, neither. It was trained on canonical annotations, so it can score a real alternative site low. The numbers below are illustrative.
+Take one position that really is a splice site, but lies outside the transcript the base model was trained on. Four sources say different things about it. The numbers are illustrative.
 
-| Evidence at one position | Says |
+| Source | Says |
 |---|---|
 | Base model | donor 0.05: probably not a site |
 | DNA around it | a plausible donor motif |
-| Conservation | the position is conserved |
-| RNA-seq junctions | reads in normal tissues splice here |
+| Conservation | the position is conserved across species |
+| RNA-seq junction reads | reads in normal tissues splice exactly here |
 
-The meta layer sees all four and returns the same kind of answer as the base model: one donor / acceptor / neither score per nucleotide. Keeping that format is the central design choice. Anything that consumes base-model scores (evaluation, variant scoring, the Lab UI) can consume meta-layer scores unchanged. M4 is the exception (below).
+The base model saw only the DNA, and was trained to call this position negative. The meta layer sees all four.
 
----
+![One stretch of DNA with three positions. The base model scores a canonical site 0.97, a real site outside the reference transcript 0.05 and a look-alike motif 0.40. Evidence rows show what was measured at each. The meta layer returns 0.99, 0.86 and 0.03](../images/meta-layer-overview.svg)
 
-## Four models
+Two things in that picture are design decisions rather than accidents.
 
-| Model | Question | Trained on | Junction evidence is | Status |
-|---|---|---|---|---|
-| **M1-S** | Is this a canonical site? | MANE annotation | an input | promoted |
-| **M2-S** | Is this a site, including alternative ones? | Ensembl annotation | an input | promoted |
-| **M3-S** | Is this a site, when junctions may not be used as evidence? | junction-supported sites missing from annotations; annotated sites are masked out of the loss | the label | research |
-| **M4** | How does splicing change under a perturbation? | perturbation experiments | the label | research, no model |
+**The base model is frozen.** It is run once and never retrained. Any model that produces the three scores can take its place.
 
-`-S` models score every nucleotide of a sequence. `-P` models (such as the M1-P XGBoost baseline) score pre-selected positions from a feature table; they are baselines. See [model variants](../meta_layer/methods/00_model_variants_m1_m4.md) and the [naming convention](../meta_layer/methods/naming_convention.md).
+**The answer keeps the base model's format.** The meta layer returns the same three scores for every nucleotide. So anything that consumes base-model scores, such as evaluation, variant scoring or the Lab UI, consumes meta-layer scores unchanged.
 
-The junction column shows why these are separate models. If M3 received junction reads as input, it could copy its own label. So M3 drops the two junction channels, and novelty is decided afterwards by checking predictions against annotations ([M3 formulation](../meta_layer/methods/06_m3_novel_site_formulation.md)).
+## 2. What it reads
 
----
+Three inputs, each with a value at every nucleotide of the window:
 
-## Data flow
+1. **The DNA sequence**, as four channels, one per letter.
+2. **The base model's three scores.**
+3. **Nine evidence channels**, drawn from measurements rather than from sequence.
 
-```mermaid
-graph LR
-    DNA[DNA window] --> BASE[Base model, frozen]
-    BASE --> S[base scores]
-    DNA --> M[Meta model]
-    S --> M
-    T[Multimodal tracks] --> X[DenseFeatureExtractor] --> M
-    M --> O["scores [L, 3]"]
-    S --> B[blend]
-    O --> B --> R["refined scores [L, 3]"]
-```
+![Nine tracks aligned under a window of DNA that contains the end of an exon and its donor site. Conservation tracks are high over the exon, histone and accessibility tracks form broad humps, the two junction tracks are empty except for a sharp mark at the donor site, and the protein-binding track shows blocks near the site](../images/meta-layer-evidence-channels.svg)
 
-| Stage | Component | Output |
-|---|---|---|
-| Base scoring | base layer runner | `[L, 3]` scores per gene |
-| Feature extraction | `features/dense_feature_extractor.py` | `[L, 9]` channels per window |
-| Caching | `meta_layer/data/sequence_level_dataset.py`, `shard_packing.py` | one file per gene, optionally packed into shards |
-| Training | `examples/meta_layer/shared/01_train_sequence_model.py` | `best.pt`, `config.pt` |
-| Loading | `meta_layer/models/loader.py` | model chosen from the saved config type |
-| Evaluation | `splice_engine/eval/` | streaming PR-AUC, operating points, ranking |
-| Serving | Bio Lab UI, `meta_layer/inference/variant_runner.py` | genome view, reference vs alternate scoring |
-
-### The nine multimodal channels
-
-| Channels | Evidence |
+| Channel | What was measured |
 |---|---|
-| `phylop_score`, `phastcons_score` | conservation |
-| `h3k36me3_max`, `h3k4me3_max` | histone marks, maximum across tissues |
-| `atac_max`, `dnase_max` | chromatin accessibility, maximum across tissues |
-| `junction_log1p`, `junction_has_support` | RNA-seq junction reads (dropped for M3) |
-| `rbp_n_bound` | number of RNA-binding proteins bound |
+| `phylop_score`, `phastcons_score` | conservation: how little the position has changed across species |
+| `h3k36me3_max`, `h3k4me3_max` | two histone marks, the maximum across tissues |
+| `atac_max`, `dnase_max` | chromatin accessibility, the maximum across tissues |
+| `junction_log1p`, `junction_has_support` | RNA-seq reads that splice at this exact position |
+| `rbp_n_bound` | how many RNA-binding proteins were observed bound here |
 
-### The tenth modality, not used: foundation-model features
+Notice the difference in shape. Junction reads mark a single base. Histone and accessibility signals spread over hundreds. That difference turns out to matter a great deal, and section 8 returns to it.
 
-A tenth modality, `fm_embeddings`, is implemented and left off. A genomic foundation model gives every nucleotide a long vector; Evo2 7B, the default, gives 4,096 numbers. Storing those for the genome is impractical, so the modality keeps eight numbers per position:
+!!! note "Zero means measured zero"
+    A channel value of zero says "we looked and found nothing". A track that could not be read raises an error instead of being filled with zeros (the `strict_channels` setting), so a failed download can never pass for a measurement.
 
-| Feature | Count | Meaning |
-|---|---:|---|
-| `fm_pca_1` … `fm_pca_6` | 6 | position along the six main directions of variation (PCA, fitted without splice labels) |
-| `fm_embedding_norm` | 1 | length of the vector |
-| `fm_local_gradient` | 1 | how much the vector differs from its neighbors |
+**Not to be confused with the feature table.** A separate, wider table of about 100 columns is computed at sampled positions for tabular baselines and feature-importance studies. It is described in the [feature catalog](../multimodal_feature_engineering/feature_catalog.md), and nothing on this page reads it.
 
-It belongs to the tabular feature set at sampled positions. It was never connected to the dense extractor, so it is not a channel of the M1-S to M3-S models, and no promoted model uses it.
+??? info "A tenth modality that exists and is switched off"
+    Features from a genomic foundation model (`fm_embeddings`, by default Evo2 7B) are implemented for the feature table: six principal components of the embedding, its length, and how much it differs from its neighbours. They were left out by choice. On one GPU, extracting two chromosomes at sampled positions took about 33 hours after about 17.5 hours to fit the reduction, the six components keep 30% of the variance, and no comparison with and without them has been run. They were never connected to the dense path, so no promoted model uses them. Script: [`07_streaming_fm_scalars.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/07_streaming_fm_scalars.py); [notes](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/fm_embeddings/fm-embeddings-tutorial.md).
 
-| | |
-|---|---|
-| Why it is off | left out by choice: extraction is expensive and the benefit is unproven |
-| Measured cost | on one GPU, about 33 hours to extract two chromosomes (chr2 and chr3) at sampled positions, after about 17.5 hours to fit the PCA |
-| What the PCA keeps | six components explain 30% of the variance on that run |
-| What is unknown | whether it improves any model: no comparison with and without it has been reported |
+## 3. The network
 
-To use it in M1-S to M3-S, it would need dense extraction at every position and new input channels. Extraction script: [`07_streaming_fm_scalars.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/07_streaming_fm_scalars.py); [tutorial](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/fm_embeddings/fm-embeddings-tutorial.md).
+![Three inputs feed two encoders. The DNA sequence goes to a sequence encoder of eight dilated convolution blocks. The evidence channels and base scores go together to a signal encoder of four blocks. A fusion stage combines them into three numbers per position, which are blended with the base model's scores to give the refined scores](../images/meta-layer-network.svg)
 
-### Dense channels and the feature table
-
-The nine dense channels are not the tabular feature set. The [feature catalog](../multimodal_feature_engineering/feature_catalog.md) describes the larger table used by `-P` models.
-
----
-
-## The network: `concat_fusion`
-
-The promoted models share one architecture.
-
-| Part | Input | Design |
+| Part | Reads | Design |
 |---|---|---|
-| Sequence encoder | one-hot DNA | 8 residual dilated convolution blocks, receptive field 400 bp |
-| Signal encoder | base scores and multimodal channels | 4 blocks |
-| Fusion | both encoders, concatenated | 4 blocks, then 3 output scores per position |
-| Blend | fused logits and base scores | learned weight, one learned temperature per class |
+| Sequence encoder | the DNA | 8 residual dilated convolution blocks; each position sees 400 bases of context |
+| Signal encoder | base scores and evidence channels together | 4 convolution blocks |
+| Fusion | both encoders, side by side | 4 convolution blocks, ending in 3 numbers per position |
+| Blend | those 3 numbers and the base model's scores | one learned weight, one learned temperature per class |
 
-With hidden width 32, the model has about 367,000 parameters. Windows are 5,001 bp plus context.
+It is deliberately small: about 367,000 parameters at hidden width 32, trained on windows of 5,001 bases. The base model already supplies long-range sequence context, so the meta layer does not need to rediscover it. Larger and attention-based fusion designs [were tried and did not help](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m2/architecture_and_inductive_bias_lessons.md).
 
-**The blend.** With $z$ the fused logits, $b$ the base model's probabilities, $\alpha$ a learned weight between 0 and 1 and $T$ a learned temperature for each class (the division is per class), the output is
+The base model's scores enter as three more channels of the signal encoder, which is why there are two encoders and not three. (An older configuration gave them an encoder of their own; the code keeps it and labels it legacy.)
+
+This design is registered as `concat_fusion`. A second, `xattn_fusion`, is kept for comparison. The loader picks the right class from the saved configuration, so no caller names an architecture.
+
+## 4. The blend
+
+The network does not get the last word. Its output is combined with the base model's scores, and that combination is what the model reports.
+
+Write $z$ for the network's three numbers at a position, $b$ for the base model's three probabilities there, $\alpha$ for a learned weight between 0 and 1, and $T$ for three learned temperatures, one per class. The output probabilities $p$ are
 
 $$
 p = \mathrm{softmax}\!\left(\frac{\alpha\, z + (1-\alpha)\,\log b}{T}\right).
 $$
 
-The base model stays a prior: the network learns a correction and does not relearn splicing from scratch.
+In words: take a weighted mix of the network's opinion and the logarithm of the base model's opinion, divide each class by its temperature, and turn the result back into probabilities that sum to 1.
 
-`xattn_fusion` is a second registered architecture, kept for comparison. The loader picks the class from the type of the saved `config.pt`, so no caller names an architecture.
+![Left: the donor score at one position three ways, base model 0.05, network alone 0.97, after the blend 0.53. Right: the learned blend weight for each promoted model, 0.43 for M1-S, 0.50 for M2-S and 0.58 for M3-S](../images/meta-layer-blend.svg)
 
----
+Follow the example on the left, which uses M2-S's own learned values. The base model says 0.05. The network, left to itself, would say 0.97. The blended output is 0.53.
 
-## Design decisions
+Why not something closer to 0.97? Because mixing in log space **multiplies** the two opinions instead of averaging them. With $\alpha = 0.5$ the result is proportional to the geometric mean of the two, and a geometric mean is pulled hard towards the smaller number. A confident call needs both voices to lean the same way.
+
+That is the point of the design. The base model stays in the answer as a prior, and the network learns a correction to it and does not relearn splicing from scratch.
+
+**What the learned weights say.** The right panel is read from the promoted checkpoints. M1-S leans most on the base model, which fits a task where the base model is already strong. M3-S leans most on its own network, which fits a task the base model was never trained for.
+
+**What the temperatures do.** A temperature above 1 softens a class's scores and one below 1 sharpens them. They are learned along with everything else and take the place of a separate calibration step.
+
+## 5. One network, different questions
+
+The same network is trained several times, once per question. What changes between them is not the architecture.
+
+| Model | Question | Trained on |
+|---|---|---|
+| **M1-S** | Is this one of the canonical sites? | MANE annotation |
+| **M2-S** | Is this a site, including ones outside the reference transcript? | Ensembl annotation |
+| **M3-S** | Is this a site that no annotation records? | junction-supported positions absent from every annotation; annotated positions are left out of the loss |
+
+The sharpest difference is the role of one kind of evidence.
+
+![Two panels. For M1-S and M2-S, RNA-seq junction reads sit among the inputs and the label is annotated splice sites. For M3-S, junction reads are removed from the inputs and become the label](../images/meta-layer-junction-role.svg)
+
+For a site in no annotation, junction reads are the only sign that it exists, so they have to be the label. A model that could also read them as input would copy the answer and learn nothing. So M3-S reads seven channels, not nine.
+
+These are separate models with separate weights, not heads on a shared trunk. The role of junction evidence differs too much between them for one set of weights to serve both.
+
+## 6. Where each step lives
+
+| Step | Code | Produces |
+|---|---|---|
+| Base scoring | base layer runner | three scores per nucleotide, per gene |
+| Evidence extraction | `features/dense_feature_extractor.py` | nine channels per window |
+| Caching | `meta_layer/data/sequence_level_dataset.py`, `shard_packing.py` | one file per gene, optionally packed into shards |
+| Training | `examples/meta_layer/shared/01_train_sequence_model.py` | `best.pt`, `config.pt` |
+| Loading | `meta_layer/models/loader.py` | the model class, chosen from the saved configuration |
+| Evaluation | `splice_engine/eval/` | PR-AUC over every position, operating points, ranking |
+| Serving | Lab UI; `meta_layer/inference/variant_runner.py` | genome view; reference against alternate scoring |
+
+## 7. What does not fit this design: M4
+
+M4 asks how a position's use as a splice site *changes* when something is perturbed, currently when an RNA-binding protein is knocked down. Two things break the pattern above.
+
+**The input gains a part.** The perturbed protein has to be an input, described in a way that lets the model handle proteins it never trained on.
+
+**The output is a different quantity.** A probability that a position is a site, the fraction of molecules that use it, and a change in that fraction are three different things. M4 predicts the third, as a shift added to the usage measured in control cells.
+
+Per-position labels are built for all 516 knockdown and control samples. The model is designed and not yet trained. The M4 pages build this up from one worked example: [the label](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/01_usage_labels.md), [the knockdown data](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/01a_knockdown_data.md) and [the model design](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/02_model_architecture.md).
+
+**Variants are a separate matter.** Scoring a reference sequence against an altered one works today, by running M1-S or M2-S twice. Those models were never trained on variant effects, and for a single-nucleotide change the evidence channels are identical for both versions, so only the sequence and the base scores can differ.
+
+## 8. What this design cannot do
+
+- **It cannot place a novel site precisely from the evidence channels alone.** Most of the channels are measured over windows far wider than the spacing between candidate positions in a gene, so they say which locus is interesting and not which base. This is why the channels are decisive for M2 and add almost nothing for M3. [The measurement](../meta_layer/results/m3_novel.md).
+- **It is not tissue-specific.** The tracks are summaries across tissues.
+- **It does not pair sites.** Predictions are per position; they do not say which donor joins which acceptor.
+- **Scores from different models are not on one calibrated scale.** Each model has its own operating threshold.
+- **The package also holds older model classes** from the predecessor project (delta predictors, HyenaDNA encoders). The promoted models do not use them.
+
+## 9. Design decisions, for reference
 
 | Decision | Reason | Cost |
 |---|---|---|
-| Freeze the base model | any base model can be swapped in; training needs no 10 kb-context network | cannot correct the base model's internals |
-| Same `[L, 3]` output as the base model | evaluation, variant scoring and UI work unchanged | perturbation response (M4) needs a different output |
-| Small network, short receptive field | the base model already supplies long context; [larger fusion variants did not help](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m2/architecture_and_inductive_bias_lessons.md) | little capacity for long-range evidence |
-| Zero-filled tracks, but failed reads raise an error | "measured zero" and "could not fetch" must not look alike (`strict_channels`) | a network problem stops a run |
-| One model per question, not one multi-task model | the role of junction evidence changes between tasks | several checkpoints to maintain |
-| Split by chromosome, then remove paralogs | similar genes on both sides of a split inflate results | fewer evaluation genes |
-| Report PR-AUC and each model's own F1-optimal threshold | splice sites are rare, so a 0.5 threshold misleads | thresholds differ between models |
-
-Results and the limits of each number are on the [results pages](../meta_layer/results/README.md).
-
----
-
-## M4: what does not fit yet
-
-M4 asks how splicing changes when something is perturbed. The current work uses RNA-binding-protein knockdowns. The design above does not cover it, for two reasons:
-
-1. **The input has a new part.** The perturbed protein must be an input, described so that unseen proteins can be represented.
-2. **The output is different.** A splice-site probability, the usage of a site, and a change in usage are three different quantities.
-
-| Piece | State |
-|---|---|
-| Event-level corpus and benchmark | done; no learned method beats a simple rule on new proteins and genes |
-| Junction counts for HepG2 knockdowns | done and quality-checked |
-| Per-position labels | not built |
-| Perturbation-conditioned model | not built; output form undecided |
-
-Research notes: [event-level benchmark](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/event_level/fewshot_benchmark.md), position-level [label](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/01_usage_labels.md), [data](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/01a_knockdown_data.md) and [model design](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/02_model_architecture.md), [conditional design](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/conditional_design.md).
-
-**Variants.** Reference-versus-alternate scoring exists today. It runs M1-S or M2-S on two sequences and is not trained on variant effects. For a single-nucleotide change, the multimodal tracks are the same for both alleles, so only sequence and base scores can differ.
-
----
-
-## Known limitations
-
-- The tracks are summaries over tissues, so the models are not tissue-specific.
-- Predictions are per position; they do not say which donor pairs with which acceptor.
-- Scores from different models are not on a common calibrated scale.
-- `meta_layer/` also contains earlier model classes (delta predictors, HyenaDNA encoders) from the predecessor project. The promoted models do not use them.
-
----
-
-**Last Updated**: December 2026
+| Freeze the base model | any base model can be swapped in; training needs no network with 10,000 bases of context | the base model's own errors cannot be corrected at the source |
+| Same three-score output as the base model | evaluation, variant scoring and the UI work unchanged | perturbation response needs a different output |
+| Small network, short context | the base model already supplies long context | little capacity for long-range evidence |
+| Blend in log space with the base scores | the base model stays a prior; a confident call needs both to agree | the network alone cannot overturn a strong base-model opinion |
+| Failed track reads raise an error | a measured zero and a missing measurement must not look alike | a network problem stops a run |
+| One model per question | the role of junction evidence changes between questions | several checkpoints to maintain |
+| Split by chromosome, then remove close sequence relatives | similar genes on both sides of a split inflate results | fewer evaluation genes |
+| Score each model at its own threshold | splice sites are rare, so a fixed 0.5 cutoff misleads | thresholds differ between models |
