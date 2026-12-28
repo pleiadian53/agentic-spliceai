@@ -1,6 +1,9 @@
-# Data Sources, Derivation Strategies, and Landscape Analysis
+# Data sources, derivation strategies, and landscape analysis
 
-**Created**: March 2026
+!!! info "Data sources current; the tool survey is a March 2026 snapshot"
+    The data sources described here are the ones the project uses: GTEx junction reads, ENCODE eCLIP and chromatin tracks, SpliceVault, and the reference annotations. Their roles in the built models are in the [feature catalog](../../multimodal_feature_engineering/feature_catalog.md).
+
+    The comparison of other splice-prediction tools in Part IV is a snapshot of the field as of March 2026 and has not been maintained.
 **Prerequisite**: [`01_label_hierarchy_and_weak_supervision.md`](01_label_hierarchy_and_weak_supervision.md), [`03_virtual_transcripts_and_junction_pairing.md`](03_virtual_transcripts_and_junction_pairing.md)
 
 ---

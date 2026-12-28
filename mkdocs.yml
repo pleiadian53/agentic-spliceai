@@ -162,7 +162,7 @@ nav:
           - "M2 — What carries the result": meta_layer/results/m2_ablation.md
           - M3 — Novel: meta_layer/results/m3_novel.md
       - Methods:
-          - Model Variants (M1–M4): meta_layer/methods/00_model_variants_m1_m4.md
+          - "The four models: what each asks": meta_layer/methods/00_model_variants_m1_m4.md
           - Label Hierarchy & Weak Supervision: meta_layer/methods/01_label_hierarchy_and_weak_supervision.md
           - Annotation-Driven Prediction: meta_layer/methods/02_annotation_driven_splice_prediction.md
           - Virtual Transcripts & Junction Pairing: meta_layer/methods/03_virtual_transcripts_and_junction_pairing.md

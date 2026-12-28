@@ -1,4 +1,13 @@
-# M2 Variant Formulations: Training and Evaluation Protocols
+# M2 variant formulations: training and evaluation protocols
+
+!!! info "A decision document, and which option was taken"
+    This page lays out six candidate formulations, M2a through M2f, and ends with a recommended order.
+
+    **What was built:** the M2a and M2b evaluation protocols, and a model trained on **Ensembl** annotation labels, which is the promoted M2-S. The evaluation script described below as "planned" exists as `examples/meta_layer/shared/02_evaluate_sequence_model.py` and `examples/meta_layer/m2/01_evaluate_alternative_sites.py`.
+
+    **What was not built:** M2c (GENCODE with tier weighting), M2d (junction-informed soft labels), M2e (tissue-conditioned input) and M2f (positive-unlabelled learning). The promoted model is tissue-agnostic.
+
+    Measured results: [M2 results](../results/m2_alternative.md). What the annotations cover: [annotation supplement](../results/m2_annotations.md).
 
 > **Naming convention update (April 2026)**: This document uses legacy
 > names (M2a-f) from the original design. The updated convention is:

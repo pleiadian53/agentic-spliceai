@@ -1,6 +1,12 @@
-# Alternative Splice Site Prediction — Deep Analysis
+# Label hierarchy and weak supervision
 
-**Created**: March 2026
+!!! info "A design analysis from March 2026, and what was built"
+    This page works through how splice-site labels could be graded by confidence, from curated annotation down to single-experiment observation, and what weak supervision could do with that grading.
+
+    **What was built:** M2-S trains on Ensembl annotation labels, flat. M3-S masks annotated positions out of its loss entirely and gives long-read-confirmed positives twice the weight of unconfirmed ones, which is the one place a confidence grade reached the training loop.
+
+    **What was not built:** tier-weighted labels across annotation sources, and the positive-unlabelled formulation. Read this for the framing and the vocabulary, not as a description of the training pipeline. Current results: [results index](../results/README.md).
+
 **Context**: Review of meta-layer approaches for predicting alternative splice sites induced by genetic variants and other perturbations
 
 ---

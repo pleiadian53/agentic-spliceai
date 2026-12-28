@@ -1,6 +1,11 @@
-# Virtual Transcripts — From Delta Scores to Junction-Level Predictions
+# Virtual transcripts: from delta scores to junction-level predictions
 
-**Created**: March 2026
+!!! info "A design analysis from March 2026, and where its ideas landed"
+    This page asks how per-nucleotide scores could become statements about whole junctions and transcripts, since a splice site is only meaningful paired with its partner.
+
+    **Where the thinking went:** the pairing problem is now handled in two concrete places. [M3's formulation](06_m3_novel_site_formulation.md) uses junction evidence as the training target for unannotated sites, and the [M4 position-level label](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/01_usage_labels.md) resolves a site's usage by asking what each molecule did at it, which is the junction-geometry question this page opens.
+
+    **What was not built:** virtual-transcript assembly as described here. Read it as design history.
 **Prerequisite**: [`01_label_hierarchy_and_weak_supervision.md`](01_label_hierarchy_and_weak_supervision.md) (Formulations A–D, label hierarchy)
 
 ---
