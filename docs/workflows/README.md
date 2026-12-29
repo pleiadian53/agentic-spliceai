@@ -30,6 +30,6 @@ The **[ablation workflow](ablation/README.md)** removes one kind of evidence at 
 
 ## Related pages
 
-- [Splice prediction guide](../base_layer/SPLICE_PREDICTION_GUIDE.md): running a base model on its own
-- [Data preparation CLI](../base_layer/DATA_PREPARATION_CLI.md): the data-processing commands
+- [Running a base model](../base_layer/01_running_a_base_model.md): the base layer on its own
+- [Data preparation CLI](../base_layer/06_data_preparation_cli.md): the data-processing commands
 - [Agency patterns](../agency/MEMORY_PATTERNS.md): memory patterns for agentic workflows

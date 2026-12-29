@@ -1,465 +1,198 @@
-# Splice Site Prediction Guide
+# 1. Running a base model
 
-How to run base-layer splice-site prediction from the command line and from Python.
+This page shows how to get splice-site scores for a gene, a chromosome or any region, with any registered base model. It follows one small gene from the command to the table of scores, so you can see exactly what comes back.
 
-!!! note "Reviewed 2026-12"
-    This page was written in March 2026. The commands and flags below were checked against the current code. The Python examples were corrected to import `quick_predict` from `agentic_spliceai.splice_engine.api`; the name the page originally used is not importable. The setup section was rewritten: the base layer is part of this package, and the predecessor project no longer needs to be installed.
+**Before this page:** the [overview](README.md), for what a base model is and what it promises to return.
 
----
+## Before you start
 
-## Overview
+- The `agentic-spliceai` environment is active. See the [setup guide](../SETUP.md).
+- The reference genome and the annotation for the model you want are in place. Each model works on the genome build it was trained on: `openspliceai` and `splicebert_classifier` use GRCh38 with the MANE annotation, and `spliceai` uses GRCh37 with Ensembl. [Resource management](../system_design/resource_management.md) explains where these files go.
 
-The base layer provides:
+The commands on this page check that these files exist before they run, and tell you which one is missing if not.
 
-- **Base Model Support**: SpliceAI and OpenSpliceAI models
-- **Flexible Interface**: CLI and Python API
-- **Production-Ready**: Memory-efficient processing with checkpointing
-- **Model-Agnostic**: Easy to extend with custom models
-
----
-
-## Quick Start
-
-### Prerequisites
-
-Install the package in its own environment ([setup guide](../SETUP.md)):
+## See which models are available
 
 ```bash
-mamba env create -f environment.yml
-mamba activate agentic-spliceai
-pip install -e ".[dev]"
+agentic-spliceai-base list-predictors
 ```
 
-### CLI Usage
+```
+Predictor             Build   Annotation  Notes
+openspliceai          GRCh38  mane        Ensemble of 5 models, PyTorch backend (MPS-capable).
+spliceai              GRCh37  ensembl     Ensemble of 5 models, TensorFlow backend.
+splicebert_classifier GRCh38  mane        SpliceBERT embeddings + dilated-CNN head; requires foundation_models
+```
+
+The name in the first column is what you pass to `--predictor`.
+
+## Score one gene
+
+DGCR6 is a convenient first gene. It is short (5,769 nucleotides), sits on the forward strand of chromosome 22, and has five exons, so it has exactly eight splice sites: four donors and four acceptors.
 
 ```bash
-# Activate environment
-mamba activate agentic-spliceai
-
-# Predict for specific genes
-agentic-spliceai-predict --genes BRCA1 TP53 UNC13A
-
-# Predict for a chromosome
-agentic-spliceai-predict --chromosomes 21
-
-# Use SpliceAI (GRCh37) instead of OpenSpliceAI (GRCh38)
-agentic-spliceai-predict --base-model spliceai --genes BRCA1
-
-# Test mode with sample data
-agentic-spliceai-predict --mode test --coverage sample --genes BRCA1
+agentic-spliceai-base predict \
+    --predictor openspliceai \
+    --genes DGCR6 \
+    --output-dir output/base_layer/dgcr6_openspliceai
 ```
 
-### Python API Usage
+This takes a few seconds on a laptop. It writes two files:
+
+| File | What it holds |
+|---|---|
+| `predictions.parquet` | one row for every nucleotide of the gene, with its scores |
+| `run_manifest.json` | which model ran, which genes were processed, which could not be found, how long it took |
+
+Without `--output-dir` the command runs and prints a one-line summary, and nothing is saved.
+
+### What the table looks like
 
 ```python
-from agentic_spliceai.splice_engine.api import quick_predict
-
-# Simple prediction
-results = quick_predict(genes=["BRCA1", "TP53"])
-
-# Access results
-positions = results["positions"]  # Polars DataFrame
-print(f"Found {positions.height} splice positions")
-
-# Get high-confidence predictions
-high_conf = positions.filter(
-    (pl.col("donor_score") > 0.9) | (pl.col("acceptor_score") > 0.9)
-)
-```
-
----
-
-## Entry Points
-
-### Option 1: CLI Entry Point (Simplest)
-
-**Command**: `agentic-spliceai-predict`
-
-**Pros**:
-- ✅ Zero code needed
-- ✅ Automatic data path resolution
-- ✅ Production-ready
-- ✅ Clear CLI interface
-
-**Usage**:
-```bash
-agentic-spliceai-predict --base-model openspliceai --mode test --coverage sample
-```
-
-### Option 2: Python API Entry Point (Most Flexible)
-
-**Module**: `agentic_spliceai.splice_engine.api`
-
-**Function**: `quick_predict()` (or `run_base_model_predictions()` from `agentic_spliceai.splice_engine`)
-
-**Pros**:
-- ✅ Full programmatic control
-- ✅ Integration with custom workflows
-- ✅ Access to in-memory results
-- ✅ Gene-level filtering
-
-**Usage**:
-```python
-from agentic_spliceai.splice_engine import run_base_model_predictions
-
-results = run_base_model_predictions(
-    base_model='openspliceai',
-    target_genes=['UNC13A', 'STMN2'],
-    verbosity=1
-)
-```
-
-### Option 3: High-Level API (Object-Oriented)
-
-**Module**: `agentic_spliceai.splice_engine.api`
-
-**Class**: `SplicePredictionAPI`
-
-**Pros**:
-- ✅ Clean object-oriented interface
-- ✅ Built-in filtering and export methods
-- ✅ Convenient for interactive use
-
-**Usage**:
-```python
-from agentic_spliceai.splice_engine.api import SplicePredictionAPI
-
-# Initialize API
-api = SplicePredictionAPI(base_model="openspliceai")
-
-# Predict for genes
-results = api.predict_genes(["BRCA1", "TP53"])
-
-# Get high-confidence predictions
-high_conf = api.get_high_confidence_predictions(results, threshold=0.9)
-
-# Export to file
-api.export_predictions(results, "predictions.csv", format="csv")
-```
-
----
-
-## Examples
-
-### Example 1: Basic Gene Prediction
-
-```python
-from agentic_spliceai.splice_engine.api import quick_predict
-
-# Predict splice sites for ALS-related genes
-results = quick_predict(
-    genes=["UNC13A", "STMN2", "TARDBP"],
-    base_model="openspliceai"
-)
-
-# Access predictions
-positions = results["positions"]
-print(f"Total positions: {positions.height}")
-
-# Filter to high-confidence donors
 import polars as pl
-donors = positions.filter(
-    (pl.col("splice_type") == "donor") & 
-    (pl.col("donor_score") > 0.9)
-)
-print(f"High-confidence donors: {donors.height}")
+
+scores = pl.read_parquet("output/base_layer/dgcr6_openspliceai/predictions.parquet")
+print(scores.height)        # 5769: one row per nucleotide
+print(scores.head(3))
 ```
 
-### Example 2: Chromosome-Wide Analysis
+| chrom | position | strand | donor_prob | acceptor_prob | neither_prob |
+|---|---:|---|---:|---:|---:|
+| chr22 | 18906320 | + | 0.000 | 0.000 | 1.000 |
+| chr22 | 18906321 | + | 0.000 | 0.000 | 1.000 |
+| chr22 | 18906322 | + | 0.000 | 0.000 | 1.000 |
+
+Almost every row looks like these three: the model is sure the nucleotide is not a splice site. The interesting rows are the few where a score is high.
 
 ```python
-from agentic_spliceai.splice_engine.api import SplicePredictionAPI
-
-# Initialize API
-api = SplicePredictionAPI(base_model="openspliceai", verbosity=1)
-
-# Predict for chromosome 21
-results = api.predict_chromosomes(["21"])
-
-# Get error positions (false positives and false negatives)
-errors = api.get_error_positions(results)
-print(f"Total errors: {errors.height}")
-
-# Export results
-api.export_predictions(results, "chr21_predictions.tsv", format="tsv")
+called = scores.filter((pl.col("donor_prob") > 0.5) | (pl.col("acceptor_prob") > 0.5))
+print(called.select(["position", "donor_prob", "acceptor_prob"]))
 ```
 
-### Example 3: Quick Interactive Analysis
+There are exactly eight, and they are the gene's eight annotated splice sites.
 
-```python
-from agentic_spliceai.splice_engine.api import quick_predict, predict_and_filter
+### The same gene with another model
 
-# Quick prediction
-results = quick_predict(genes=["BRCA1"])
-
-# Or predict and filter in one step
-high_conf = predict_and_filter(
-    genes=["BRCA1", "TP53"],
-    confidence_threshold=0.95
-)
-
-print(high_conf.head())
-```
-
-### Example 4: Custom Configuration
-
-```python
-from agentic_spliceai.splice_engine import run_base_model_predictions
-
-# Advanced configuration
-results = run_base_model_predictions(
-    base_model="openspliceai",
-    target_genes=["UNC13A"],
-    mode="test",
-    coverage="gene_subset",
-    threshold=0.5,
-    verbosity=2,
-    no_tn_sampling=False,  # Sample true negatives to reduce memory
-    save_nucleotide_scores=False  # Don't save per-nucleotide scores
-)
-
-# Access different result components
-positions = results["positions"]  # All positions
-errors = results["error_analysis"]  # TP/FP/FN classifications
-sequences = results["analysis_sequences"]  # Sequence windows
-manifest = results["gene_manifest"]  # Processing metadata
-```
-
----
-
-## CLI Reference
-
-### Basic Options
+Change one word to use the predictor built on SpliceBERT:
 
 ```bash
-agentic-spliceai-predict [OPTIONS]
+agentic-spliceai-base predict \
+    --predictor splicebert_classifier \
+    --genes DGCR6 \
+    --output-dir output/base_layer/dgcr6_splicebert
 ```
 
-**Target Selection** (mutually exclusive):
-- `--genes GENE1 GENE2 ...` - Gene symbols or IDs
-- `--chromosomes CHR1 CHR2 ...` - Chromosomes to process
+Side by side, at the eight annotated sites:
 
-**Model Selection**:
-- `--base-model {openspliceai,spliceai}` - Base model (default: openspliceai)
+| Position | Site | Exon | OpenSpliceAI | SpliceBERT-derived |
+|---:|---|---:|---:|---:|
+| 18,906,484 | donor | 1 | 0.998 | 0.902 |
+| 18,906,565 | acceptor | 2 | 0.987 | 0.665 |
+| 18,906,725 | donor | 2 | 0.980 | 0.988 |
+| 18,910,172 | acceptor | 3 | 0.993 | 0.970 |
+| 18,910,272 | donor | 3 | 0.983 | 0.915 |
+| 18,910,888 | acceptor | 4 | 0.994 | 0.959 |
+| 18,911,028 | donor | 4 | 0.994 | 0.949 |
+| 18,911,540 | acceptor | 5 | 0.965 | 0.912 |
 
-**Mode and Coverage**:
-- `--mode {test,production}` - Execution mode (default: test)
-- `--coverage {gene_subset,chromosome,full_genome,sample}` - Coverage level
+![The gene DGCR6 with its five exons. Two panels show the scores OpenSpliceAI and the SpliceBERT-derived predictor give at the gene's eight annotated splice sites. All eight score well above 0.5 in both, and no other position does.](../images/base-layer-one-gene-two-models.svg)
 
-**Output Control**:
-- `--output-dir DIR` - Output directory
-- `--verbosity {0,1,2}` - Output verbosity (default: 1)
-- `--format {summary,json,paths}` - Output format
+Both models find all eight sites and call nothing else in the gene. Their scores differ in size, which is normal: each model has its own sense of how confident a 0.9 is. That is why a threshold chosen for one model should not be reused for another.
 
-**Advanced Options**:
-- `--threshold FLOAT` - Score threshold (default: 0.5)
-- `--no-tn-sampling` - Keep all true negatives (memory intensive)
-- `--save-nucleotide-scores` - Save per-nucleotide scores (large files)
+The two tables share the columns that matter (`chrom`, `position`, `donor_prob`, `acceptor_prob`). Each model may add a few of its own, such as gene boundaries, and code that reads the table should rely only on the shared ones.
 
-### Examples
+## From Python
+
+The command is a thin layer over a small Python interface.
+
+```python
+import polars as pl
+from agentic_spliceai.applications.base_layer import get_predictor, list_predictors
+
+print([p["name"] for p in list_predictors()])
+# ['openspliceai', 'spliceai', 'splicebert_classifier']
+
+predictor = get_predictor("openspliceai")
+result = predictor.predict_genes(["DGCR6"])
+
+print(result)
+# PredictionResult(predictor=openspliceai, positions=5769, genes=1, runtime=2.26s, ok)
+
+scores = result.positions          # the same table as predictions.parquet
+```
+
+`result.processed_genes` and `result.missing_genes` say which of the genes you asked for were found, and `result.error` is set if the run failed. Every registered model returns this same kind of object, so the lines above work unchanged with `get_predictor("splicebert_classifier")`.
+
+## A whole chromosome
 
 ```bash
-# Basic gene prediction
-agentic-spliceai-predict --genes BRCA1 TP53
-
-# Chromosome analysis with detailed output
-agentic-spliceai-predict --chromosomes 21 --verbosity 2
-
-# Production run with custom threshold
-agentic-spliceai-predict \
-  --mode production \
-  --coverage full_genome \
-  --threshold 0.5 \
-  --output-dir /path/to/output
-
-# Test mode with JSON output
-agentic-spliceai-predict \
-  --genes UNC13A STMN2 \
-  --mode test \
-  --format json > results.json
+agentic-spliceai-base predict --predictor openspliceai --chromosomes 21 \
+    --output-dir output/base_layer/chr21_openspliceai
 ```
 
----
+Chromosome names are accepted with or without the `chr` prefix. This scores every gene on the chromosome that the model's annotation lists, and holds the whole result in memory before writing it. That is fine for a small chromosome. For several chromosomes or the whole genome, use the chunked route below.
 
-## Python API Reference
+## A region that is not a gene in the model's annotation
 
-### Core Functions
-
-#### `quick_predict()`
+The commands above look genes up in the annotation the model was trained with. A gene that annotation does not list, or an arbitrary stretch of genome, can still be scored, because the model only needs sequence. Give the coordinates directly:
 
 ```python
-def quick_predict(
-    genes: Optional[List[str]] = None,
-    chromosomes: Optional[List[str]] = None,
-    base_model: str = "openspliceai",
-    **kwargs
-) -> Dict[str, Any]
+import polars as pl
+from agentic_spliceai.splice_engine.base_layer import BaseModelRunner
+
+spans = pl.DataFrame({
+    "gene_id": ["region_1"],
+    "chrom": ["chr22"],
+    "start": [18906320],      # 1-based, inclusive
+    "end": [18912088],
+    "strand": ["+"],
+})
+scores = BaseModelRunner().predict_spans("openspliceai", spans)
 ```
 
-Convenience wrapper for splice site prediction.
+The table that comes back has the same columns and the same coordinate convention as the gene-based route. This is how the system scores genes that only a broader annotation lists, without ever dropping them for lack of scores.
 
-**Parameters**:
-- `genes`: Gene symbols or IDs
-- `chromosomes`: Chromosomes to process
-- `base_model`: "openspliceai" or "spliceai"
-- `**kwargs`: Additional configuration
+## Check the scores against the annotation
 
-**Returns**: Results dictionary
+`evaluate` runs the same prediction and then compares the calls with the annotated splice sites.
 
-#### `run_base_model_predictions()`
-
-```python
-def run_base_model_predictions(
-    base_model: str = "openspliceai",
-    target_genes: Optional[List[str]] = None,
-    target_chromosomes: Optional[List[str]] = None,
-    verbosity: int = 1,
-    **kwargs
-) -> Dict[str, Any]
-```
-
-Full-featured prediction function with complete configuration control.
-
-### SplicePredictionAPI Class
-
-```python
-class SplicePredictionAPI:
-    def __init__(self, base_model: str = "openspliceai", verbosity: int = 1, **config_kwargs)
-    def predict_genes(self, genes: List[str], **kwargs) -> Dict[str, Any]
-    def predict_chromosomes(self, chromosomes: List[str], **kwargs) -> Dict[str, Any]
-    
-    @staticmethod
-    def get_high_confidence_predictions(results: Dict, threshold: float = 0.9) -> DataFrame
-    
-    @staticmethod
-    def get_error_positions(results: Dict, error_type: Optional[str] = None) -> DataFrame
-    
-    @staticmethod
-    def export_predictions(results: Dict, output_path: str, format: str = "csv")
-```
-
----
-
-## Data Requirements
-
-### Genomic Resources
-
-The system requires:
-
-1. **Reference Genome** (FASTA)
-2. **Gene Annotations** (GTF/GFF3)
-3. **Base Model Weights**
-
-These are managed by the package's genomic resources system.
-
-### Directory Structure
-
-```
-data/
-├── mane/GRCh38/                 # For OpenSpliceAI
-│   ├── MANE.GRCh38.v1.3.refseq_genomic.gff
-│   ├── GCF_000001405.40_GRCh38.p14_genomic.fna
-│   └── openspliceai_eval/       # Output directory
-│
-└── ensembl/GRCh37/              # For SpliceAI
-    ├── Homo_sapiens.GRCh37.87.gtf
-    ├── Homo_sapiens.GRCh37.dna.primary_assembly.fa
-    └── spliceai_eval/           # Output directory
-```
-
----
-
-## Results Structure
-
-The prediction functions return a dictionary with:
-
-```python
-{
-    'success': bool,                    # Whether workflow completed
-    'positions': pl.DataFrame,          # All analyzed positions
-    'error_analysis': pl.DataFrame,     # TP/FP/FN classifications
-    'analysis_sequences': pl.DataFrame, # Sequence windows (±250nt)
-    'gene_manifest': pl.DataFrame,      # Processing metadata
-    'nucleotide_scores': pl.DataFrame,  # Per-nucleotide scores (if enabled)
-    'paths': {                          # Output file paths
-        'eval_dir': str,
-        'artifacts_dir': str,
-        'positions_artifact': str,
-        'errors_artifact': str
-    },
-    'manifest_summary': {               # Processing statistics
-        'processed_genes': int,
-        'total_positions': int
-    }
-}
-```
-
-### Key DataFrames
-
-**positions**: All splice site predictions
-- Columns: `gene_id`, `position`, `splice_type`, `donor_score`, `acceptor_score`, `error_type`, etc.
-
-**error_analysis**: Error classifications
-- Columns: `error_type` (TP/FP/FN/TN), `gene_id`, `position`, `splice_type`, `strand`
-
-**analysis_sequences**: Sequence windows around each position
-- Columns: `gene_id`, `position`, `sequence`, `splice_type`, `error_type`
-
----
-
-## Troubleshooting
-
-### Issue: Out of Memory
-
-**Solution 1**: Reduce batch size
-**Solution 2**: Process fewer genes/chromosomes at once
-**Solution 3**: Disable nucleotide score collection (default)
-
-### Issue: Wrong Environment
-
-**Error**: Module not found or import errors
-
-**Solution**: Always activate the correct environment:
 ```bash
-mamba activate agentic-spliceai
-# OR use mamba run
-mamba run -n agentic-spliceai agentic-spliceai-predict --genes BRCA1
+agentic-spliceai-base evaluate --predictor openspliceai --genes DGCR6 \
+    --output-dir output/base_layer/dgcr6_eval
 ```
 
----
+For DGCR6 it reports 8 sites found, none missed and no false calls. A call counts as correct when it is within two nucleotides of an annotated site of the same type and its score is above `--threshold` (0.5 unless you change it). The counts are saved to `eval_metrics.json`, split by donor and acceptor.
 
-## Integration with Nexus Research Agent
+Treat this as a quick check that a model is wired up correctly: on a handful of genes from its own training annotation, a working model finds nearly every site. It is not the measurement to report. Splice sites are about one position in several thousand, and a fair comparison has to score every position and let each model use its own best threshold. [Stage 6 of the workflow](../workflows/meta_layer/06_evaluation.md) does that.
 
-The splice prediction capabilities can be used by the Nexus Research Agent for:
+## The whole genome
 
-1. **Literature-Guided Analysis**: Research splice mechanisms, then predict sites
-2. **Validation**: Validate predictions against published findings
-3. **Discovery**: Identify novel splice patterns for further investigation
+Scoring every gene takes hours and produces hundreds of millions of rows, so it is done in pieces: a few hundred genes at a time, each piece saved as it finishes, with the ability to pick up where it stopped.
 
-Example workflow:
-```python
-# 1. Research splice mechanisms
-from nexus.agents.research import ResearchAgent
-agent = ResearchAgent()
-report = agent.research("UNC13A cryptic exon in ALS")
-
-# 2. Predict splice sites
-from agentic_spliceai.splice_engine.api import quick_predict
-results = quick_predict(genes=["UNC13A"])
-
-# 3. Analyze predictions in context of research
-high_conf = results["positions"].filter(pl.col("donor_score") > 0.9)
-# Compare with literature findings...
+```bash
+python examples/base_layer/05_genome_precomputation.py --all
+python examples/base_layer/05_genome_precomputation.py --all --resume     # continue after a stop
 ```
 
----
+This writes one file per chromosome to the place the meta layer reads from. [Stage 2 of the workflow](../workflows/meta_layer/02_base_scoring.md) describes the options, and [the next page](02_how_a_prediction_is_computed.md#scaling-to-a-genome) explains how the pieces work.
 
-## Next steps
+## Two earlier entry points
 
-1. Try the examples in this guide, then the numbered scripts under [`examples/base_layer/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/base_layer).
-2. Read how positions and coordinates are handled: [Position & Coordinate Systems](POSITION_COORDINATE_SYSTEMS.md).
-3. Combine predictions with the Nexus research agent for literature-guided analysis.
+Two older ways in are still installed and still work:
 
----
+- the command `agentic-spliceai-predict`
+- the function `quick_predict` in `agentic_spliceai.splice_engine.api`
 
-**Questions?** Open an issue on the repository.
+They run OpenSpliceAI or SpliceAI only. Without `--chunk-size`, they return a short table of candidate sites with their scores and not a row for every nucleotide. With `--chunk-size`, `agentic-spliceai-predict` runs the same chunked workflow as the genome script above. New code should use `agentic-spliceai-base` or `get_predictor`, which work for every registered model.
+
+## If something goes wrong
+
+| What you see | Likely cause | What to do |
+|---|---|---|
+| `Unknown predictor` | a typo in the name | run `list-predictors` and copy the name |
+| a gene listed under missing genes | the model's annotation does not include that gene, or the symbol differs | check the symbol, or score it by coordinates with `predict_spans` |
+| a warning about missing data before the run | the genome or annotation for that model's build is not in place | follow the command the warning prints; `--strict-preflight` turns the warning into a stop |
+| `splicebert_classifier` fails to load | the foundation-model package or the classifier's weights are not installed | see [adding a base model](03_adding_a_base_model.md#the-worked-example-a-predictor-built-on-splicebert) |
+| memory runs out on a chromosome | the whole result is held in memory | use the chunked route |
+
+**Next: [How a prediction is computed](02_how_a_prediction_is_computed.md)**

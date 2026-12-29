@@ -47,7 +47,7 @@ pip install -e .
 
 ## Documentation
 
-See the comprehensive guide: `/docs/SPLICE_PREDICTION_GUIDE.md`
+See the comprehensive guide: `docs/base_layer/01_running_a_base_model.md`
 
 ## Module Structure
 

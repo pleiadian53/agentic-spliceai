@@ -258,5 +258,5 @@ This module was validated as part of the base layer porting:
 - `position_types.py` - Source code with full docstrings
 - `splice_prediction_workflow.py` - Primary user of these utilities
 - `scripts/validation/docs/BASE_LAYER_VALIDATION_REPORT.md` - Validation report
-- `docs/base_layer/PROCESSING_ARCHITECTURE.md` - Base layer architecture overview
+- `docs/base_layer/02_how_a_prediction_is_computed.md` - Base layer architecture overview
 

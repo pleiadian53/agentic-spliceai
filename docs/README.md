@@ -56,10 +56,13 @@ Agentic-SpliceAI finds RNA isoforms that gene annotations do not contain. The sp
 
 | Document | Description |
 | --- | --- |
-| [base_layer/DATA_PREPARATION_CLI.md](base_layer/DATA_PREPARATION_CLI.md) | Data preparation CLI |
-| [base_layer/PROCESSING_ARCHITECTURE.md](base_layer/PROCESSING_ARCHITECTURE.md) | Chunking & processing architecture |
-| [base_layer/POSITION_COORDINATE_SYSTEMS.md](base_layer/POSITION_COORDINATE_SYSTEMS.md) | Position / coordinate system reference |
-| [base_layer/COORDINATE_ADJUSTMENT.md](base_layer/COORDINATE_ADJUSTMENT.md) | How predicted scores map to genomic positions |
+| [base_layer/README.md](base_layer/README.md) | What the base layer is, the three registered base models, and a reading guide |
+| [base_layer/01_running_a_base_model.md](base_layer/01_running_a_base_model.md) | Commands and Python calls, with one gene worked through |
+| [base_layer/02_how_a_prediction_is_computed.md](base_layer/02_how_a_prediction_is_computed.md) | From a gene name to per-nucleotide scores, and how it scales to a genome |
+| [base_layer/03_adding_a_base_model.md](base_layer/03_adding_a_base_model.md) | The contract a base model must meet, and how to register one |
+| [base_layer/04_positions_and_coordinates.md](base_layer/04_positions_and_coordinates.md) | What a position means, strand handling, and how to check alignment |
+| [base_layer/05_when_recall_is_low.md](base_layer/05_when_recall_is_low.md) | Telling a broader answer key apart from a coordinate shift |
+| [base_layer/06_data_preparation_cli.md](base_layer/06_data_preparation_cli.md) | Reference for the data preparation command |
 
 ### Multimodal Feature Engineering
 
@@ -149,7 +152,7 @@ M4 covers splicing changes induced by a perturbation. Work started with sequence
 
 | Document | Description |
 | --- | --- |
-| [base_layer/SPLICE_PREDICTION_GUIDE.md](base_layer/SPLICE_PREDICTION_GUIDE.md) | Splice site prediction guide |
+| [base_layer/01_running_a_base_model.md](base_layer/01_running_a_base_model.md) | Running a base model |
 | [workflows/README.md](workflows/README.md) | Analysis workflows |
 | [Meta-Layer MLOps Workflow](workflows/meta_layer/README.md) | End-to-end M1-S/M2-S golden path (data → train → eval → report) |
 
@@ -200,7 +203,7 @@ M4 covers splicing changes induced by a perturbation. Work started with sequence
 |---|---|
 | Get running fast | [QUICKSTART.md](QUICKSTART.md) |
 | Understand the pipeline | [architecture/README.md](architecture/README.md) |
-| Learn about the base layer | [base_layer/DATA_PREPARATION_CLI.md](base_layer/DATA_PREPARATION_CLI.md) |
+| Learn about the base layer | [base_layer/README.md](base_layer/README.md) |
 | Understand M1–M4 | [meta_layer/methods/00_model_variants_m1_m4.md](meta_layer/methods/00_model_variants_m1_m4.md) |
 | See the results | [meta_layer/results/README.md](meta_layer/results/README.md) |
 | Work with foundation models | [foundation_models/README.md](foundation_models/README.md) |
@@ -209,7 +212,7 @@ M4 covers splicing changes induced by a perturbation. Work started with sequence
 | Learn ML engineering | [I/O bottlenecks and the DataLoader](ml_engineering/data_pipeline/io_bottlenecks_dataloader.md) |
 | Check the agentic layer's status | [applications/agentic_validation/README.md](applications/agentic_validation/README.md) |
 | Use the Lab UI | [bio_lab/README.md](bio_lab/README.md) |
-| Run a first prediction | [base_layer/SPLICE_PREDICTION_GUIDE.md](base_layer/SPLICE_PREDICTION_GUIDE.md) |
+| Run a first prediction | [base_layer/01_running_a_base_model.md](base_layer/01_running_a_base_model.md) |
 | Read splice biology | [biology/README.md](biology/README.md) |
 | Use the API | [api/ENDPOINTS.md](api/ENDPOINTS.md) |
 | Explore multimodal features | [multimodal_feature_engineering/feature_catalog.md](multimodal_feature_engineering/feature_catalog.md) |

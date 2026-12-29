@@ -168,7 +168,7 @@ View them in any Markdown viewer that supports Mermaid (GitHub, VS Code, etc.)
 - `docs/data/DATA_LAYOUT_MASTER_GUIDE.md` - Data organization
 
 **In agentic-spliceai**:
-- `docs/SPLICE_PREDICTION_GUIDE.md` - User guide (wrapper approach)
+- `docs/base_layer/01_running_a_base_model.md` - User guide
 - `docs/base_layer/BASE_LAYER_INTEGRATION_SUMMARY.md` - Integration summary
 
 ---

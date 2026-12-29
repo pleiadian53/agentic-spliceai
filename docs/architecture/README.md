@@ -277,7 +277,7 @@ agentic-spliceai/
 
 - [Package Organization](PACKAGE_ORGANIZATION.md) -- How the codebase is structured
 - [Structure Guide](STRUCTURE.md) -- Directory structure overview
-- [Processing Architecture](../base_layer/PROCESSING_ARCHITECTURE.md) -- Base layer architecture
+- [Processing Architecture](../base_layer/02_how_a_prediction_is_computed.md) -- Base layer architecture
 - [Configuration System](../system_design/configuration_system.md) -- Pydantic-based configuration patterns
 
 ---

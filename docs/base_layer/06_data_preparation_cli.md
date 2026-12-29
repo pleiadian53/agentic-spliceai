@@ -1,364 +1,134 @@
-# Data Preparation CLI Guide
+# 6. Preparing data from the command line
 
-Command-line interface for preparing genomic data for splice site prediction.
+A base model needs two things for each gene before it can run: where the gene is, and its sequence. Evaluation needs a third: where the known splice sites are. The command `agentic-spliceai-prepare` pulls all three out of an annotation file and a reference genome and writes them as plain tables.
 
----
+You do not have to run it before predicting. The prediction commands extract what they need for themselves. Use it when you want the tables as files: to look at them, to hand them to another tool, or to build the splice-site table for a whole annotation once and keep it.
 
-## Quick Start
+**Before this page:** [running a base model](01_running_a_base_model.md).
+
+## A first run
 
 ```bash
-# Install package (if not already installed)
-pip install -e .
-
-# Extract data for specific genes
-agentic-spliceai-prepare --genes BRCA1 TP53 --output data/prepared/
-
-# Extract data for chromosome
-agentic-spliceai-prepare --chromosomes 21 --output data/prepared/
+agentic-spliceai-prepare --genes DGCR6 --output data/prepared/dgcr6/
 ```
 
----
+This takes about ten seconds and writes four files:
 
-## Overview
+| File | What it holds |
+|---|---|
+| `genes.tsv` | one row per gene: where it is |
+| `sequences.tsv` | one row per gene: the same, plus its DNA sequence |
+| `splice_sites_enhanced.tsv` | one row per splice site per transcript |
+| `preparation_summary.json` | what was asked for, what was written, and counts |
 
-The `agentic-spliceai-prepare` command extracts and prepares three types of genomic data:
+The run ends by printing the counts. For DGCR6: one gene, eight splice sites, four donors and four acceptors.
 
-1. **Gene annotations** - Gene metadata from GTF files
-2. **Sequences** - DNA sequences from FASTA files
-3. **Splice sites** - Donor and acceptor splice site positions
+## What is in each file
 
-**Output formats**: TSV (default), Parquet, or both
+### `genes.tsv`
 
----
+| Column | Example | Meaning |
+|---|---|---|
+| `gene_id` | `gene-DGCR6` | the identifier used in the annotation |
+| `gene_name` | `DGCR6` | the gene symbol |
+| `chrom` | `chr22` | the chromosome |
+| `start`, `end` | 18906320, 18912088 | first and last base, 1-based and inclusive |
+| `strand` | `+` | the strand the gene is on |
 
-## Basic Usage
+A `seqname` column repeats `chrom`, for older code that expects that name.
 
-### Extract Genes and Sequences
+### `sequences.tsv`
+
+The same columns, with `sequence` in place of `seqname`: the gene's DNA in capital letters. For a gene on the reverse strand the sequence is reverse-complemented, so it always reads in the direction of transcription. This is the form the models take as input.
+
+### `splice_sites_enhanced.tsv`
+
+| Column | Meaning |
+|---|---|
+| `chrom`, `position`, `strand` | where the site is; `position` is the edge base of the exon ([page 4](04_positions_and_coordinates.md#what-position-means)) |
+| `start`, `end` | the same position, repeated so the file can be read as intervals |
+| `splice_type` | `donor` or `acceptor` |
+| `gene_id`, `gene_name`, `gene_biotype` | the gene |
+| `transcript_id`, `transcript_biotype` | the transcript the site belongs to |
+| `exon_id`, `exon_number`, `exon_rank` | the exon whose edge it is |
+
+A site used by several transcripts appears once for each.
+
+!!! note "With `--genes`, this file covers the whole annotation"
+    When you ask for particular genes, `genes.tsv` and `sequences.tsv` hold only those genes, but `splice_sites_enhanced.tsv` holds every splice site in the annotation, and the printed counts are for your genes. Filter on `gene_name` to get their rows. With `--chromosomes`, the file holds only the sites on those chromosomes.
+
+## Choosing what to extract
+
+One of `--genes` or `--chromosomes` selects the targets. Leaving both off means everything in the annotation.
 
 ```bash
-# Single gene
-agentic-spliceai-prepare --genes BRCA1 --output data/prepared/
-
-# Multiple genes
-agentic-spliceai-prepare --genes BRCA1 TP53 UNC13A --output data/prepared/
-
-# Entire chromosome
-agentic-spliceai-prepare --chromosomes 21 --output data/prepared/
-
-# Multiple chromosomes
-agentic-spliceai-prepare --chromosomes 1 2 3 --output data/prepared/
+agentic-spliceai-prepare --genes BRCA1 TP53 UNC13A --output data/prepared/three_genes/
+agentic-spliceai-prepare --chromosomes 21 22 --output data/prepared/chr21_22/
 ```
 
-### Output Files
+Three flags leave parts out:
 
-By default, creates:
-- `genes.tsv` - Gene annotations
-- `sequences.tsv` - Gene sequences
-- `splice_sites_enhanced.tsv` - Splice site annotations
-- `preparation_summary.json` - Extraction summary
+| Flag | Effect | When to use it |
+|---|---|---|
+| `--skip-sequences` | no `sequences.tsv` | you only need positions; sequences are the largest output |
+| `--skip-splice-sites` | no splice-site table | you only need genes and sequences |
+| `--splice-sites-only` | only the splice-site table | building the table for a whole annotation |
 
----
+## Choosing the annotation and the genome
 
-## Advanced Usage
+By default the command uses GRCh38 with the MANE annotation.
 
-### Extract Only Splice Sites
+| Flag | Default | Options |
+|---|---|---|
+| `--build` | `GRCh38` | `GRCh38`, `GRCh37`, `GRCh38_MANE` |
+| `--annotation-source` | `mane` | `mane`, `ensembl`, `gencode` |
+| `--gtf <path>` | from the registry | any annotation file; overrides the two flags above |
+| `--fasta <path>` | from the registry | any reference genome; overrides the two flags above |
 
-Useful for full genome splice site extraction:
-
-```bash
-agentic-spliceai-prepare --build GRCh38 \
-  --output data/ensembl/GRCh38/ \
-  --splice-sites-only
-```
-
-**Why?** Splice sites are expensive to extract (10-30 minutes for full genome), but once extracted, they can be reused indefinitely.
-
-### Skip Sequence Extraction
-
-Faster if you only need annotations:
+Pick the pair that matches the base model you will run. `openspliceai` and `splicebert_classifier` were trained on GRCh38 with MANE, and `spliceai` on GRCh37.
 
 ```bash
-agentic-spliceai-prepare --genes BRCA1 TP53 \
-  --output data/prepared/ \
-  --skip-sequences
-```
-
-### Force Re-extraction
-
-Override cached files:
-
-```bash
+# your own annotation and genome
 agentic-spliceai-prepare --genes BRCA1 \
-  --output data/prepared/ \
-  --force
+    --gtf /path/to/annotation.gtf --fasta /path/to/genome.fa \
+    --output data/custom/
 ```
 
-### Parquet Output
+## Output options
 
-For efficient storage and loading:
+| Flag | Effect |
+|---|---|
+| `--output <dir>`, `-o` | where to write. Required. |
+| `--format {tsv,parquet,both}` | TSV files are always written. `parquet` or `both` adds a Parquet copy of each, which is smaller and faster to load. |
+| `--force` | extract again even if the files exist |
+| `--verbosity {0,1,2}` | how much to print |
 
-```bash
-agentic-spliceai-prepare --genes BRCA1 TP53 \
-  --output data/prepared/ \
-  --format parquet
-```
+Without `--force`, an existing splice-site table in the output directory is reused. Extracting splice sites for a whole annotation is the slow part, so this saves time on repeated runs.
 
-Or both formats:
-
-```bash
-agentic-spliceai-prepare --genes BRCA1 TP53 \
-  --output data/prepared/ \
-  --format both
-```
-
-### Custom GTF/FASTA Files
-
-```bash
-agentic-spliceai-prepare --genes BRCA1 \
-  --gtf /path/to/custom/annotations.gtf \
-  --fasta /path/to/custom/genome.fa \
-  --output data/custom/
-```
-
----
-
-## Options Reference
-
-### Target Selection
-
-```
---genes GENE [GENE ...]       Gene symbols or IDs (e.g., BRCA1 TP53)
---chromosomes CHR [CHR ...]   Chromosomes (e.g., 21 22 X Y)
-```
-
-**Note**: Provide either `--genes` or `--chromosomes`, not both.
-
-### Build and Source
-
-```
---build BUILD                 Genome build (default: GRCh38)
-                              Options: GRCh38, GRCh37, GRCh38_MANE
-
---annotation-source SOURCE    Annotation source (default: mane)
-                              Options: mane, ensembl, gencode
-```
-
-### Custom Paths
-
-```
---gtf PATH                    Custom GTF file (overrides build/source)
---fasta PATH                  Custom FASTA file (overrides build/source)
-```
-
-### Output Options
-
-```
---output DIR, -o DIR          Output directory (required)
---force                       Force re-extraction even if files exist
---format FORMAT               Output format: tsv, parquet, both (default: tsv)
-```
-
-### Content Selection
-
-```
---splice-sites-only           Extract only splice sites (skip genes/sequences)
---skip-sequences              Skip sequence extraction (annotations only)
---skip-splice-sites           Skip splice site extraction
-```
-
-### Verbosity
-
-```
---verbosity {0,1,2}           Output verbosity (default: 1)
-                              0: minimal, 1: normal, 2: detailed
-```
-
----
-
-## Output Formats
-
-### genes.tsv
-
-Gene annotations with columns:
-- `seqname` - Chromosome (e.g., 'chr17')
-- `gene_id` - Gene ID (e.g., 'ENSG00000012048')
-- `gene_name` - Gene symbol (e.g., 'BRCA1')
-- `start` - Start position (1-based)
-- `end` - End position (1-based)
-- `strand` - Strand ('+' or '-')
-- `gene_biotype` - Gene type (e.g., 'protein_coding')
-
-### sequences.tsv
-
-Gene sequences with columns:
-- `gene_id` - Gene identifier
-- `gene_name` - Gene symbol
-- `seqname` - Chromosome
-- `start` - Start position
-- `end` - End position
-- `strand` - Strand
-- `sequence` - DNA sequence (uppercase)
-
-### splice_sites_enhanced.tsv
-
-Splice site annotations with columns:
-- `chrom` - Chromosome name
-- `start` - Start position (BED interval)
-- `end` - End position (BED interval)
-- `position` - Exact splice site position (1-based)
-- `strand` - Strand ('+' or '-')
-- `site_type` - 'donor' or 'acceptor'
-- `gene_id` - Gene identifier
-- `transcript_id` - Transcript identifier
-- `gene_name` - Gene symbol
-- `gene_biotype` - Gene biotype
-- `transcript_biotype` - Transcript biotype
-- `exon_id` - Exon identifier
-- `exon_number` - Exon number
-- `exon_rank` - Exon rank
-
-### preparation_summary.json
-
-Summary of extraction with:
-- Timestamp
-- Input parameters (build, genes, chromosomes)
-- Output file paths
-- Statistics (gene counts, splice site counts)
-
----
-
-## Common Workflows
-
-### 1. Quick Gene Exploration
-
-Extract data for a few genes:
-
-```bash
-agentic-spliceai-prepare --genes BRCA1 TP53 --output /tmp/quick_explore/
-```
-
-### 2. Prepare Training Data
-
-Extract splice sites for specific genes:
-
-```bash
-agentic-spliceai-prepare --genes BRCA1 TP53 UNC13A \
-  --output data/training/ \
-  --format parquet
-```
-
-### 3. Full Genome Splice Sites
-
-Extract and cache all splice sites once:
-
-```bash
-agentic-spliceai-prepare --build GRCh38 \
-  --output data/ensembl/GRCh38/ \
-  --splice-sites-only
-```
-
-This creates `data/ensembl/GRCh38/splice_sites_enhanced.tsv` which can be reused by all subsequent operations.
-
-### 4. Chromosome-Level Processing
-
-Process one chromosome at a time:
-
-```bash
-for chr in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 X Y; do
-  agentic-spliceai-prepare --chromosomes $chr \
-    --output data/chromosomes/chr${chr}/ \
-    --format parquet
-done
-```
-
----
-
-## Performance Tips
-
-### Caching
-
-- **Splice sites** are cached automatically. If you run the command twice with the same output directory, it will reuse the existing `splice_sites_enhanced.tsv` file.
-- Use `--force` to override caching.
-
-### Storage
-
-- **TSV format**: Human-readable, larger file size
-- **Parquet format**: Binary, smaller size, faster loading
-- For large datasets, use Parquet
-
-### Memory
-
-- Splice site extraction for full genome requires ~2-4 GB RAM
-- Chromosome-level extraction requires ~500 MB - 1 GB RAM
-- Gene-level extraction requires minimal RAM
-
----
-
-## Troubleshooting
-
-### Issue: GTF file not found
-
-**Solution**: Specify custom path with `--gtf`:
-
-```bash
-agentic-spliceai-prepare --genes BRCA1 \
-  --gtf /path/to/annotations.gtf \
-  --fasta /path/to/genome.fa \
-  --output data/prepared/
-```
-
-### Issue: Slow extraction
-
-**Solution**: Extract splice sites once for the entire build, then reuse:
-
-```bash
-# One-time: Extract all splice sites (~10-30 minutes)
-agentic-spliceai-prepare --build GRCh38 \
-  --output data/ensembl/GRCh38/ \
-  --splice-sites-only
-
-# Fast: Extract genes (reuses cached splice sites)
-agentic-spliceai-prepare --genes BRCA1 \
-  --output data/prepared/
-```
-
-### Issue: Out of memory
-
-**Solution**: Process one chromosome at a time:
-
-```bash
-agentic-spliceai-prepare --chromosomes 21 \
-  --output data/chr21/
-```
-
----
-
-## Integration with Python API
-
-The CLI wraps the Python API. You can also use directly:
+## The same thing from Python
 
 ```python
 from agentic_spliceai.splice_engine.base_layer.data import (
     prepare_gene_data,
-    prepare_splice_site_annotations
+    prepare_splice_site_annotations,
 )
 
-# Extract genes and sequences
-gene_df = prepare_gene_data(genes=['BRCA1', 'TP53'])
+genes = prepare_gene_data(genes=["DGCR6"])        # one row per gene, with its sequence
 
-# Extract splice sites
-result = prepare_splice_site_annotations(
-    output_dir='data/prepared',
-    genes=['BRCA1', 'TP53']
-)
-splice_df = result['splice_sites_df']
+result = prepare_splice_site_annotations(output_dir="data/prepared/dgcr6", genes=["DGCR6"])
+sites = result["splice_sites_df"]
 ```
 
-See the Python API documentation at `src/agentic_spliceai/splice_engine/base_layer/data/` for more details.
+## Preparing a whole build
 
----
+To set up everything a base model and the later stages need for one genome build (gene tables, splice sites, and checks that they are consistent), there is a separate command, `agentic-spliceai-ingest`, with `prepare`, `status` and `validate` steps. The [data preparation application page](../applications/genomic_data_preparation/README.md) covers it. For the label table the meta layer trains on, see [Stage 1 of the workflow](../workflows/meta_layer/01_data_preparation.md).
 
-## See Also
+## If something goes wrong
 
-- [Base Layer Architecture](PROCESSING_ARCHITECTURE.md) - System architecture
-- `src/agentic_spliceai/splice_engine/base_layer/data/` - Python interface
+| What you see | What to do |
+|---|---|
+| the annotation or genome file is not found | put the files where the registry expects them ([resource management](../system_design/resource_management.md)), or name them with `--gtf` and `--fasta` |
+| a gene is not found | check the symbol, and that the annotation you chose lists it; MANE has about 19,000 genes and Ensembl many more |
+| memory runs short | process one chromosome at a time with `--chromosomes`, and add `--skip-sequences` if you do not need them |
+
+Back to the [base-layer overview](README.md).

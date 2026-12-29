@@ -75,8 +75,8 @@ The research agent plans the report, searches the literature, drafts and edits. 
 
 | To | Go to |
 |---|---|
-| Understand the prediction options in full | [Splice prediction guide](base_layer/SPLICE_PREDICTION_GUIDE.md) |
-| Prepare data for your own genes or build | [Data preparation CLI](base_layer/DATA_PREPARATION_CLI.md) |
+| Understand the prediction options in full | [Running a base model](base_layer/01_running_a_base_model.md) |
+| Prepare data for your own genes or build | [Data preparation CLI](base_layer/06_data_preparation_cli.md) |
 | See what the meta layer adds to these base scores | [Results and findings](meta_layer/results/README.md) |
 | Train and evaluate a meta model end to end | [Meta-layer workflow](workflows/meta_layer/README.md) |
 | Work through the numbered example scripts | [`examples/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples) |

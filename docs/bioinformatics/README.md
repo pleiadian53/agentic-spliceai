@@ -15,7 +15,7 @@ Documentation on bioinformatics tools and methods is coming soon.
 
 For now, please refer to:
 
-- [Data Preparation CLI](../base_layer/DATA_PREPARATION_CLI.md) - Data processing tools
+- [Data Preparation CLI](../base_layer/06_data_preparation_cli.md) - Data processing tools
 - [Setup Guide](../SETUP.md) - Environment and tool setup
 
 ---
