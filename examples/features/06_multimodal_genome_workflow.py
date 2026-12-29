@@ -425,6 +425,14 @@ def main() -> int:
         print(f"\n  Input: {input_dir}")
     else:
         input_dir = None  # Not used in augment mode
+    # A modality that reads neighbouring positions (base_scores) is refreshed
+    # from the raw predictions, so --refresh still needs to know where they are.
+    predictions_dir = None
+    if args.refresh:
+        try:
+            predictions_dir = _resolve_input_dir(model, args.input_dir)
+        except FileNotFoundError:
+            predictions_dir = None
 
     # ── Step 3: Handle --force ────────────────────────────────────────
     # We need the output_dir to clean it. FeatureWorkflow defaults it if None,
@@ -526,12 +534,14 @@ def main() -> int:
 
         workflow = FeatureWorkflow(
             pipeline_config=pipeline_config,
-            input_dir=output_dir,
+            input_dir=predictions_dir or output_dir,
             output_dir=output_dir,
             sampling_config=sampling_config,
         )
 
         print(f"  Output: {workflow.output_dir}")
+        if predictions_dir is not None:
+            print(f"  Predictions: {predictions_dir}")
         print(f"\n  Refreshing: {refresh_mods}")
         result = workflow.refresh(chromosomes=chromosomes, modalities=refresh_mods)
     else:

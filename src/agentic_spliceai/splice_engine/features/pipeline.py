@@ -202,8 +202,20 @@ class FeaturePipeline:
     # Validation & transform
     # ------------------------------------------------------------------
 
-    def validate(self, input_columns: Set[str]) -> None:
+    def validate(
+        self,
+        input_columns: Set[str],
+        modalities: Optional[List[Modality]] = None,
+    ) -> None:
         """Validate the pipeline against available input columns.
+
+        Parameters
+        ----------
+        input_columns : set of str
+            Columns present in the input DataFrame.
+        modalities : list of Modality, optional
+            The modalities to check, in the order they will run. Defaults
+            to every modality in the pipeline.
 
         Raises
         ------
@@ -213,7 +225,7 @@ class FeaturePipeline:
         available = set(input_columns)
         all_errors: List[str] = []
 
-        for mod in self._modalities:
+        for mod in (self._modalities if modalities is None else modalities):
             errors = mod.validate(available)
             if errors:
                 all_errors.extend(errors)
@@ -226,22 +238,49 @@ class FeaturePipeline:
                 "Pipeline validation failed:\n" + "\n".join(f"  - {e}" for e in all_errors)
             )
 
-    def transform(self, df: pl.DataFrame) -> pl.DataFrame:
-        """Apply all modalities sequentially to the DataFrame.
+    def transform(self, df: pl.DataFrame, stage: str = "all") -> pl.DataFrame:
+        """Apply modalities sequentially to the DataFrame.
 
         Parameters
         ----------
         df : pl.DataFrame
             Input DataFrame with base-layer prediction columns.
+        stage : {"all", "dense", "sampled"}
+            Which modalities to apply. ``"all"`` (default) applies every
+            modality and suits a table that holds every position of its
+            genes. The other two split the work around position sampling:
+            ``"dense"`` applies only the modalities that read neighbouring
+            rows (``row_context > 0``) and must be given every position;
+            ``"sampled"`` applies the rest, to a table that already carries
+            the dense stage's columns.
 
         Returns
         -------
         pl.DataFrame
-            Enriched DataFrame with all modality features added.
+            Enriched DataFrame with the selected modalities' features added.
         """
-        self.validate(set(df.columns))
+        if stage == "all":
+            selected = self._modalities
+        elif stage == "dense":
+            selected = self.row_context_modalities
+        elif stage == "sampled":
+            selected = [m for m in self._modalities if m.meta.row_context == 0]
+            missing = {
+                m.meta.name
+                for m in self.row_context_modalities
+                if not set(m.meta.output_columns) <= set(df.columns)
+            }
+            if missing:
+                raise ValueError(
+                    f"Stage 'sampled' expects the columns of {sorted(missing)} to be "
+                    "present already: run stage 'dense' on the full table first."
+                )
+        else:
+            raise ValueError(f"Unknown stage '{stage}'. Use 'all', 'dense' or 'sampled'.")
 
-        for mod in self._modalities:
+        self.validate(set(df.columns), selected)
+
+        for mod in selected:
             n_before = df.width
             if self.config.verbosity >= 1:
                 logger.info(
@@ -274,6 +313,11 @@ class FeaturePipeline:
     def modalities(self) -> List[Modality]:
         """Return the ordered list of active modality instances."""
         return list(self._modalities)
+
+    @property
+    def row_context_modalities(self) -> List[Modality]:
+        """Modalities that read neighbouring rows and so need every position."""
+        return [m for m in self._modalities if m.meta.row_context > 0]
 
     def __repr__(self) -> str:
         names = [m.meta.name for m in self._modalities]

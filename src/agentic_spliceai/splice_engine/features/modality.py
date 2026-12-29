@@ -50,6 +50,11 @@ class ModalityMeta:
         Columns used if present but not required.
     description : str
         Human-readable description of the modality.
+    row_context : int
+        Number of adjacent positions on each side, within a gene, that the
+        modality reads to describe a row. A modality with ``row_context > 0``
+        needs every position of a gene in its input, so it must run before
+        positions are sampled. Default 0 (each row is described on its own).
     """
 
     name: str
@@ -58,6 +63,7 @@ class ModalityMeta:
     required_inputs: frozenset[str]
     optional_inputs: frozenset[str] = frozenset()
     description: str = ""
+    row_context: int = 0
 
 
 class Modality(ABC):

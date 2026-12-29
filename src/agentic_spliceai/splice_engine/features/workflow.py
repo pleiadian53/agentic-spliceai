@@ -13,13 +13,18 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+import numpy as np
 import polars as pl
 
 from .pipeline import FeaturePipeline, FeaturePipelineConfig
-from .sampling import PositionSamplingConfig, sample_positions
+from .sampling import PositionSamplingConfig, sample_positions, sampling_mask, sort_sampled
 from ..utils.memory_monitor import MemoryLimitExceeded, MemoryMonitor
 
 logger = logging.getLogger(__name__)
+
+# Rows handled at a time when a modality needs every position of a gene.
+# A gene is never split, so one piece can exceed this by the longest gene.
+DENSE_CHUNK_ROWS = 2_000_000
 
 
 @dataclass
@@ -249,17 +254,24 @@ class FeatureWorkflow:
                     "Processing %s: %d positions...", chrom, chrom_df.height
                 )
 
-                # Early sampling: reduce positions BEFORE expensive modalities
+                # Early sampling: reduce positions BEFORE expensive modalities.
+                # Modalities that read neighbouring positions (row_context > 0)
+                # still see every position: they run first, on the full table,
+                # and only the kept rows go on to the rest of the pipeline.
                 early = (
                     self.sampling_config is not None
                     and getattr(self.sampling_config, "early", False)
                 )
-                if early:
+                input_columns = chrom_df.columns
+                keep = sampling_mask(chrom_df, self.sampling_config) if early else None
+                if keep is not None:
                     n_before = chrom_df.height
-                    chrom_df = sample_positions(chrom_df, self.sampling_config)
+                    chrom_df = sort_sampled(
+                        self._dense_stage(self._pipeline, chrom_df, keep)
+                    )
                     logger.info(
                         "Early sampling %s: %d → %d positions (%.1f%%) "
-                        "before feature engineering",
+                        "before the per-position modalities",
                         chrom,
                         n_before,
                         chrom_df.height,
@@ -267,7 +279,13 @@ class FeatureWorkflow:
                     )
 
                 # Apply pipeline
-                enriched = self._pipeline.transform(chrom_df)
+                if keep is not None:
+                    enriched = self._order_columns(
+                        self._pipeline.transform(chrom_df, stage="sampled"),
+                        input_columns,
+                    )
+                else:
+                    enriched = self._pipeline.transform(chrom_df)
 
                 # Free input before writing (only enriched is needed)
                 del chrom_df
@@ -326,6 +344,170 @@ class FeatureWorkflow:
                 monitor.stop()
 
         return result
+
+    # ------------------------------------------------------------------
+    # Modalities that need every position of a gene
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _dense_stage(
+        pipeline: FeaturePipeline,
+        dense: pl.DataFrame,
+        keep: pl.Series,
+    ) -> pl.DataFrame:
+        """Run the neighbour-reading modalities on a full table, keep some rows.
+
+        The modalities with ``row_context > 0`` are applied to every position
+        of each gene, so that a row's neighbours are the adjacent nucleotides,
+        and only the rows marked in ``keep`` are returned. The table is
+        processed a few genes at a time to bound memory: the full table gains
+        no columns, only the kept rows do.
+
+        Parameters
+        ----------
+        pipeline : FeaturePipeline
+            Pipeline whose ``row_context_modalities`` are applied.
+        dense : pl.DataFrame
+            Table holding every position of its genes.
+        keep : pl.Series
+            Boolean Series aligned with ``dense``; True marks rows to return.
+
+        Returns
+        -------
+        pl.DataFrame
+            The kept rows, in their original order, with the dense-stage
+            columns added.
+        """
+        if not pipeline.row_context_modalities:
+            return dense.filter(keep)
+
+        dense = dense.with_columns(keep.alias("_keep")).with_row_index("_row")
+        spans = dense.group_by("gene_id", maintain_order=True).agg(
+            pl.col("_row").min().alias("first"),
+            pl.col("_row").max().alias("last"),
+            pl.len().alias("n"),
+            pl.col("_keep").any().alias("any_kept"),
+        )
+        if (spans["last"] - spans["first"] + 1 != spans["n"]).any():
+            # A gene's rows are scattered: bring each gene together first.
+            dense = dense.sort("gene_id", maintain_order=True).drop("_row").with_row_index("_row")
+            spans = dense.group_by("gene_id", maintain_order=True).agg(
+                pl.col("_row").min().alias("first"),
+                pl.col("_row").max().alias("last"),
+                pl.len().alias("n"),
+                pl.col("_keep").any().alias("any_kept"),
+            )
+
+        pieces: List[pl.DataFrame] = []
+        start, length = None, 0
+
+        def flush() -> None:
+            nonlocal start, length
+            if start is not None:
+                piece = pipeline.transform(dense.slice(start, length), stage="dense")
+                pieces.append(piece.filter(pl.col("_keep")))
+            start, length = None, 0
+
+        for first, n, any_kept in spans.select("first", "n", "any_kept").iter_rows():
+            if not any_kept:
+                # Nothing to return for this gene; it also ends the current run
+                # of consecutive rows.
+                flush()
+                continue
+            if start is not None and (
+                first != start + length or length + n > DENSE_CHUNK_ROWS
+            ):
+                flush()
+            if start is None:
+                start = first
+            length += n
+        flush()
+
+        if not pieces:
+            return pipeline.transform(dense.head(0), stage="dense").drop("_keep", "_row")
+        return pl.concat(pieces).sort("_row").drop("_keep", "_row")
+
+    def _refresh_dense_stage(
+        self,
+        pipeline: FeaturePipeline,
+        existing: pl.DataFrame,
+        chrom: str,
+    ) -> pl.DataFrame:
+        """Recompute neighbour-reading modalities for an artifact's rows.
+
+        Reads the raw predictions for ``chrom`` from ``input_dir``, applies the
+        ``row_context > 0`` modalities to every position, and attaches the
+        result to the rows of ``existing`` by gene and position.
+
+        Raises
+        ------
+        ValueError
+            If the predictions are missing or do not cover every row of
+            the artifact.
+        """
+        mods = pipeline.row_context_modalities
+        new_cols = [c for m in mods for c in m.meta.output_columns]
+        needed = sorted(
+            {"gene_id", "position"}.union(*(m.meta.required_inputs for m in mods))
+        )
+        names = [m.meta.name for m in mods]
+
+        lazy = self._build_lazy_scanner()
+        if lazy is None:
+            raise ValueError(
+                f"Refreshing {names} needs the raw predictions, but none were found "
+                f"in {self.input_dir}. These modalities read neighbouring positions "
+                "and cannot be recomputed from a sampled artifact."
+            )
+        dense = lazy.filter(pl.col("chrom") == chrom).select(needed).collect()
+
+        # An artifact can hold a position more than once (a later modality's
+        # join may repeat it), so compare distinct positions.
+        keys = existing.select(
+            "gene_id", pl.col("position").cast(dense.schema["position"])
+        ).unique()
+        dense = dense.with_row_index("_row")
+        kept_rows = dense.join(keys, on=["gene_id", "position"], how="semi")["_row"]
+        if kept_rows.len() != keys.height:
+            raise ValueError(
+                f"Predictions in {self.input_dir} cover {kept_rows.len():,} of the "
+                f"{keys.height:,} positions of the {chrom} artifact. Refreshing {names} "
+                "needs the predictions the artifact was built from."
+            )
+        mask = np.zeros(dense.height, dtype=bool)
+        mask[kept_rows.to_numpy()] = True
+        keep = pl.Series("_keep", mask)
+        context = self._dense_stage(pipeline, dense.drop("_row"), keep).select(
+            ["gene_id", "position"] + new_cols
+        )
+        del dense
+
+        refreshed = (
+            existing.with_columns(
+                pl.col("position").cast(context.schema["position"]).alias("_pos")
+            )
+            .join(
+                context.rename({"position": "_pos"}),
+                on=["gene_id", "_pos"],
+                how="left",
+            )
+            .drop("_pos")
+        )
+        logger.info(
+            "Recomputed %s for %s from the raw predictions (%d rows)",
+            names, chrom, refreshed.height,
+        )
+        return refreshed
+
+    def _order_columns(
+        self, df: pl.DataFrame, input_columns: List[str]
+    ) -> pl.DataFrame:
+        """Put columns in the pipeline's order: inputs, then each modality's."""
+        ordered = list(input_columns)
+        for cols in self._pipeline.get_output_schema().values():
+            ordered += [c for c in cols if c not in ordered]
+        ordered = [c for c in ordered if c in df.columns]
+        return df.select(ordered + [c for c in df.columns if c not in ordered])
 
     # ------------------------------------------------------------------
     # Augmentation — add new modalities to existing artifacts
@@ -479,6 +661,11 @@ class FeatureWorkflow:
         Unlike ``augment()`` which adds NEW modalities, ``refresh()``
         re-runs EXISTING modalities with updated configs.
 
+        A modality that reads neighbouring positions (``row_context > 0``,
+        e.g. ``base_scores``) cannot be recomputed from the sampled artifact.
+        It is recomputed from the raw predictions in ``input_dir`` for the
+        rows the artifact holds, so ``input_dir`` must point at them.
+
         Parameters
         ----------
         chromosomes : list of str
@@ -539,6 +726,7 @@ class FeatureWorkflow:
 
             existing_df = pl.read_parquet(output_path)
             n_positions = existing_df.height
+            original_columns = existing_df.columns
 
             # Drop columns that will be recomputed
             cols_to_drop = [c for c in refresh_cols if c in existing_df.columns]
@@ -563,8 +751,15 @@ class FeatureWorkflow:
                 "Refreshing %s: %d positions, recomputing %d columns...",
                 chrom, n_positions, len(refresh_cols),
             )
-            refreshed = sub_pipeline.transform(existing_df)
+            if sub_pipeline.row_context_modalities:
+                existing_df = self._refresh_dense_stage(sub_pipeline, existing_df, chrom)
+            refreshed = sub_pipeline.transform(existing_df, stage="sampled")
             del existing_df
+            # Keep the artifact's column order where the columns already existed
+            refreshed = refreshed.select(
+                [c for c in original_columns if c in refreshed.columns]
+                + [c for c in refreshed.columns if c not in original_columns]
+            )
 
             self._atomic_write(refreshed, output_path, fmt)
             logger.info(

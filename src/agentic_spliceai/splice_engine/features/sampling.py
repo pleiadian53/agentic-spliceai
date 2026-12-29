@@ -75,28 +75,29 @@ class PositionSamplingConfig:
     acceptor_col: str = "acceptor_prob"
 
 
-def sample_positions(
+def sampling_mask(
     df: pl.DataFrame,
     config: Optional[PositionSamplingConfig] = None,
-) -> pl.DataFrame:
-    """Apply splice-aware position sampling to a chromosome DataFrame.
+) -> Optional[pl.Series]:
+    """Decide which rows of a chromosome table position sampling keeps.
 
     Parameters
     ----------
     df : pl.DataFrame
-        Feature-enriched DataFrame for a single chromosome. Must contain
-        columns for donor/acceptor probabilities and ``position``.
+        DataFrame for a single chromosome. Must contain columns for
+        donor/acceptor probabilities and ``position``.
     config : PositionSamplingConfig, optional
-        Sampling configuration. If None or disabled, returns df unchanged.
+        Sampling configuration.
 
     Returns
     -------
-    pl.DataFrame
-        Filtered DataFrame containing splice sites, proximity zones,
-        and a background sample. Sorted by position within each gene.
+    pl.Series or None
+        Boolean Series aligned with ``df`` (True = keep), or None when
+        sampling does not apply (disabled, or score columns missing) and
+        every row is kept.
     """
     if config is None or not config.enabled:
-        return df
+        return None
 
     if config.donor_col not in df.columns or config.acceptor_col not in df.columns:
         logger.warning(
@@ -104,11 +105,11 @@ def sample_positions(
             config.donor_col,
             config.acceptor_col,
         )
-        return df
+        return None
 
     n_total = df.height
     if n_total == 0:
-        return df
+        return None
 
     # --- Tier 1: Splice sites (score above threshold) ---
     splice_mask = (
@@ -146,20 +147,10 @@ def sample_positions(
         )
         keep_mask = keep_mask | background_mask
 
-    result = df.filter(keep_mask)
+    keep = df.select(keep_mask.alias("_keep"))["_keep"]
 
-    # Sort within genes for consistent output
-    sort_cols = []
-    if "gene_id" in result.columns:
-        sort_cols.append("gene_id")
-    if "position" in result.columns:
-        sort_cols.append("position")
-    if sort_cols:
-        result = result.sort(sort_cols)
-
-    # Report sampling stats
     n_splice = df.select(splice_mask.sum()).item()
-    n_result = result.height
+    n_result = int(keep.sum())
     logger.info(
         "Position sampling: %d → %d (%.2f%%) | splice=%d, proximity+bg=%d",
         n_total,
@@ -168,8 +159,39 @@ def sample_positions(
         n_splice,
         n_result - n_splice,
     )
+    return keep
 
-    return result
+
+def sort_sampled(df: pl.DataFrame) -> pl.DataFrame:
+    """Order a sampled table by position within each gene."""
+    sort_cols = [c for c in ("gene_id", "position") if c in df.columns]
+    return df.sort(sort_cols) if sort_cols else df
+
+
+def sample_positions(
+    df: pl.DataFrame,
+    config: Optional[PositionSamplingConfig] = None,
+) -> pl.DataFrame:
+    """Apply splice-aware position sampling to a chromosome DataFrame.
+
+    Parameters
+    ----------
+    df : pl.DataFrame
+        Feature-enriched DataFrame for a single chromosome. Must contain
+        columns for donor/acceptor probabilities and ``position``.
+    config : PositionSamplingConfig, optional
+        Sampling configuration. If None or disabled, returns df unchanged.
+
+    Returns
+    -------
+    pl.DataFrame
+        Filtered DataFrame containing splice sites, proximity zones,
+        and a background sample. Sorted by position within each gene.
+    """
+    keep = sampling_mask(df, config)
+    if keep is None:
+        return df
+    return sort_sampled(df.filter(keep))
 
 
 def _build_proximity_mask(

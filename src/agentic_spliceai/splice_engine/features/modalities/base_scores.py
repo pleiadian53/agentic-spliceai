@@ -11,6 +11,12 @@ neither_prob) into ~40 engineered features across five groups:
 
 All computations are vectorized Polars expressions. Context-aware features
 use ``.over('gene_id')`` to prevent cross-gene leakage.
+
+A neighbour is the adjacent nucleotide: the row of the same gene whose
+``position`` differs by exactly ``i``. The input must therefore hold every
+position of each gene, which is why this modality runs before positions are
+sampled (``ModalityMeta.row_context``). A table with gaps is rejected unless
+``BaseScoreConfig.require_contiguous`` is switched off.
 """
 
 import logging
@@ -40,12 +46,18 @@ class BaseScoreConfig(ModalityConfig):
         Include cross-type comparative features.
     epsilon : float
         Small constant to prevent division by zero and log(0).
+    require_contiguous : bool
+        If True (default), raise when a gene's rows are not consecutive
+        positions, because the neighbour columns would then describe some
+        other position. If False, a neighbour that is absent from the table
+        is scored 0, as at the two ends of a gene.
     """
 
     context_window: int = 2
     include_gradients: bool = True
     include_comparative: bool = True
     epsilon: float = 1e-10
+    require_contiguous: bool = True
 
 
 class BaseScoreModality(Modality):
@@ -68,9 +80,10 @@ class BaseScoreModality(Modality):
             version="1.0",
             output_columns=tuple(cols),
             required_inputs=frozenset(
-                {"donor_prob", "acceptor_prob", "neither_prob", "gene_id"}
+                {"donor_prob", "acceptor_prob", "neither_prob", "gene_id", "position"}
             ),
             description="Derived features from raw splice site prediction scores.",
+            row_context=self._cfg.context_window,
         )
 
     @classmethod
@@ -128,30 +141,71 @@ class BaseScoreModality(Modality):
     def _add_context_scores(self, df: pl.DataFrame, w: int) -> pl.DataFrame:
         """Add context_score_m{i} and context_score_p{i} columns.
 
-        These are the actual predicted splice-site probabilities at
-        positions neighboring the query position. For a true splice site,
-        scores peak sharply at that site; neighboring scores capture the
-        shape of this peak profile.
+        These are the base model's scores at the nucleotides next to the
+        query position: ``m{i}`` is the position ``i`` lower in genomic
+        coordinate, ``p{i}`` the position ``i`` higher, both within the same
+        gene. For a true splice site the score peaks at the site itself;
+        the neighbouring scores capture the shape of that peak.
 
-        Uses shift() within gene groups to avoid cross-gene leakage.
+        The lookup does not depend on the order of the rows. A neighbour is
+        used only if its ``position`` is exactly ``i`` away; beyond either end
+        of a gene the score is taken as 0.
+
+        Raises
+        ------
+        ValueError
+            If a gene's rows are not consecutive positions and
+            ``require_contiguous`` is True.
         """
+        pos = pl.col("position")
+        score = pl.col("_splice_score")
+
+        # Work on a narrow copy sorted by position, then restore row order.
+        narrow = (
+            df.select("gene_id", "position", "_splice_score")
+            .with_row_index("_row")
+            .sort("gene_id", "position")
+        )
+
+        # A gap is a row whose predecessor in the gene is not position - 1
+        # (a missing position, or a repeated one).
+        n_gaps = narrow.select(
+            ((pos - pos.shift(1).over("gene_id")) != 1).fill_null(False).sum()
+        ).item()
+        if n_gaps > 0:
+            if self._cfg.require_contiguous:
+                raise ValueError(
+                    f"base_scores needs every position of each gene, but {n_gaps:,} of "
+                    f"{narrow.height:,} rows do not follow the previous position of "
+                    "their gene. Its neighbour columns are scores at adjacent "
+                    "nucleotides, so it must run before positions are sampled "
+                    "(FeatureWorkflow does this, and FeatureWorkflow.refresh "
+                    "recomputes it from the raw predictions). To score absent "
+                    "neighbours as 0 instead, set "
+                    "BaseScoreConfig(require_contiguous=False)."
+                )
+            logger.warning(
+                "base_scores: %d of %d rows have a gap before them; absent "
+                "neighbours are scored 0.", n_gaps, narrow.height,
+            )
+
         exprs: list[pl.Expr] = []
         for i in range(1, w + 1):
-            # Negative shift = look at earlier (upstream) positions
-            exprs.append(
-                pl.col("_splice_score")
-                .shift(i)
-                .over("gene_id")
-                .alias(f"context_score_m{i}")
-            )
-            # Positive shift = look at later (downstream) positions
-            exprs.append(
-                pl.col("_splice_score")
-                .shift(-i)
-                .over("gene_id")
-                .alias(f"context_score_p{i}")
-            )
-        return df.with_columns(exprs).fill_null(0.0)
+            for shift, name, target in (
+                (i, f"context_score_m{i}", pos - i),
+                (-i, f"context_score_p{i}", pos + i),
+            ):
+                exprs.append(
+                    pl.when(pos.shift(shift).over("gene_id") == target)
+                    .then(score.shift(shift).over("gene_id"))
+                    .otherwise(0.0)
+                    .fill_null(0.0)
+                    .alias(name)
+                )
+        context = narrow.with_columns(exprs).sort("_row").select(
+            [e.meta.output_name() for e in exprs]
+        )
+        return pl.concat([df, context], how="horizontal")
 
     # ------------------------------------------------------------------
     # Group 2: Derived probability features
