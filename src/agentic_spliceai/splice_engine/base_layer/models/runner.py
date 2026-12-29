@@ -261,8 +261,17 @@ class BaseModelRunner:
                 print(f"{'='*60}\n")
             
             # 5. Return result
+            # Targets may be given as gene symbols or gene IDs, while the
+            # predictions are keyed by gene ID. A target counts as processed if
+            # it matches either, so a symbol is not reported as missing.
             processed_genes = set(predictions_dict.keys())
-            missing_genes = set(target_genes) - processed_genes if target_genes else set()
+            processed_names = {
+                str(v.get('gene_name', '')) for v in predictions_dict.values()
+            }
+            missing_genes = {
+                g for g in (target_genes or [])
+                if g is not None and g not in processed_genes and g not in processed_names
+            }
             
             return BaseModelResult(
                 model_name=model_name,
