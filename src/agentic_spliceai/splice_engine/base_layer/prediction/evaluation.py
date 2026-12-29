@@ -97,20 +97,150 @@ def evaluate_splice_site_predictions(
     if verbosity >= 1:
         _print_evaluation_summary(positions_df)
 
+    # PR-AUC is measured over every scored position, from the full per-nucleotide
+    # predictions. It is NOT computed from ``positions_df``, which holds only
+    # the classified positions (TP/FP/FN and, at most, a sample of TN): with the
+    # background left out or sampled, precision is inflated at every threshold.
     pr_metrics: Dict[str, float] = {}
     if return_pr_metrics:
-        pr_metrics = compute_pr_metrics(positions_df)
+        pr_metrics = compute_exact_pr_metrics(predictions, annotations_df)
 
     return error_df, positions_df, pr_metrics
 
 
+_EMPTY_PR_METRICS: Dict[str, Any] = {
+    "donor_ap": 0.0,
+    "donor_pr_auc": 0.0,
+    "acceptor_ap": 0.0,
+    "acceptor_pr_auc": 0.0,
+    "macro_ap": 0.0,
+    "macro_pr_auc": 0.0,
+}
+
+
+def compute_exact_pr_metrics(
+    predictions: Dict[str, Dict],
+    annotations_df: pl.DataFrame,
+) -> Dict[str, Any]:
+    """PR-AUC for donor and acceptor sites over every scored position.
+
+    For the donor score, the positives are the annotated donor sites and the
+    negatives are every other scored position (all the background, and the
+    acceptor sites). The acceptor score is treated the same way. Nothing is
+    sampled, so the result is comparable with the meta-layer evaluation, which
+    uses the same accumulator.
+
+    Parameters
+    ----------
+    predictions : Dict[str, Dict]
+        Per-gene output of ``predict_splice_sites_for_genes(output_format='dict')``:
+        ``positions`` plus ``donor_prob`` and ``acceptor_prob`` (and optionally
+        ``neither_prob``) for every nucleotide of the gene.
+    annotations_df : pl.DataFrame
+        Annotated splice sites with ``gene_id``, ``position`` and ``splice_type``.
+
+    Returns
+    -------
+    Dict[str, Any]
+        ``donor_pr_auc``, ``acceptor_pr_auc`` and ``macro_pr_auc`` (the mean of
+        the two). The ``*_ap`` keys hold the same values: counted exactly,
+        PR-AUC is the average precision. Also ``n_scored_positions``,
+        ``n_donor_sites``, ``n_acceptor_sites``, ``n_sites_not_scored``
+        (annotated sites that fall outside the scored positions), the
+        F1-optimal threshold with its macro F1, top-k accuracy at k equal to
+        the number of true sites, and ``pr_auc_method``.
+
+    Examples
+    --------
+    >>> import polars as pl
+    >>> preds = {"g1": {"positions": [1, 2, 3, 4], "donor_prob": [0.0, 0.9, 0.2, 0.0],
+    ...                 "acceptor_prob": [0.0, 0.0, 0.0, 0.8]}}
+    >>> sites = pl.DataFrame({"gene_id": ["g1", "g1"], "position": [2, 4],
+    ...                       "splice_type": ["donor", "acceptor"]})
+    >>> m = compute_exact_pr_metrics(preds, sites)
+    >>> m["donor_pr_auc"], m["acceptor_pr_auc"], m["n_scored_positions"]
+    (1.0, 1.0, 4)
+    """
+    # Imported here: splice_engine.eval imports from this package at load time.
+    from agentic_spliceai.splice_engine.eval.streaming_metrics import ModelAccumulator
+
+    annotations_df = _standardize_annotations(annotations_df)
+    sites: Dict[str, Dict[str, Set[int]]] = defaultdict(lambda: {"donor": set(), "acceptor": set()})
+    for gene_id, pos, stype in zip(
+        annotations_df["gene_id"].to_list(),
+        annotations_df["position"].to_list(),
+        annotations_df["splice_type"].str.to_lowercase().to_list(),
+    ):
+        if stype in ("donor", "acceptor"):
+            sites[gene_id][stype].add(int(pos))
+
+    acc = ModelAccumulator()
+    n_not_scored = 0
+    for gene_id, gene_data in predictions.items():
+        positions = np.asarray(gene_data.get("positions", []), dtype=np.int64)
+        donor = np.asarray(gene_data.get("donor_prob", gene_data.get("donor_score", [])), dtype=np.float64)
+        acceptor = np.asarray(gene_data.get("acceptor_prob", gene_data.get("acceptor_score", [])), dtype=np.float64)
+        if positions.size == 0 or donor.size != positions.size or acceptor.size != positions.size:
+            continue
+        neither = gene_data.get("neither_prob", gene_data.get("neither_score"))
+        neither = (
+            np.asarray(neither, dtype=np.float64)
+            if neither is not None and len(neither) == positions.size
+            else np.clip(1.0 - donor - acceptor, 0.0, 1.0)
+        )
+
+        labels = np.full(positions.size, 2, dtype=np.int64)  # 2 = neither
+        gene_sites = sites.get(gene_id, {"donor": set(), "acceptor": set()})
+        for cls, stype in ((0, "donor"), (1, "acceptor")):
+            true_pos = np.fromiter(gene_sites[stype], dtype=np.int64, count=len(gene_sites[stype]))
+            hit = np.isin(positions, true_pos)
+            labels[hit] = cls
+            n_not_scored += int(true_pos.size - np.isin(true_pos, positions).sum())
+
+        acc.update(np.column_stack([donor, acceptor, neither]), labels, str(gene_id), k_multipliers=[1.0])
+
+    if acc.n_positions == 0:
+        return dict(_EMPTY_PR_METRICS)
+
+    m = acc.compute_metrics(k_multipliers=[1.0])
+    donor_ap = float(m["pr_aucs"].get("donor", 0.0))
+    acceptor_ap = float(m["pr_aucs"].get("acceptor", 0.0))
+    out: Dict[str, Any] = {
+        "donor_ap": donor_ap,
+        "donor_pr_auc": donor_ap,
+        "acceptor_ap": acceptor_ap,
+        "acceptor_pr_auc": acceptor_ap,
+        "macro_ap": float(m["macro_pr_auc"]),
+        "macro_pr_auc": float(m["macro_pr_auc"]),
+        "pr_auc_method": m["pr_auc_method"],
+        "n_scored_positions": int(acc.n_positions),
+        "n_donor_sites": int(acc.class_counts[0]["n_true"]),
+        "n_acceptor_sites": int(acc.class_counts[1]["n_true"]),
+        "n_sites_not_scored": int(n_not_scored),
+        "top_k_accuracy": float(m["topk"]["overall"][1.0]),
+    }
+    best = acc.f1_optimal()
+    if best is not None:
+        out["f1_optimal_threshold"] = float(best["threshold"])
+        out["f1_optimal_macro_f1"] = float(best["macro_f1"])
+    return out
+
+
 def compute_pr_metrics(positions_df: pl.DataFrame) -> Dict[str, float]:
-    """Compute PR-AUC and Average Precision (AP) from continuous scores.
+    """PR-AUC and average precision over a table of classified positions.
+
+    .. warning::
+       The pool here is only the rows of ``positions_df``: the called and
+       missed positions, plus whatever sample of true negatives it holds. That
+       is not every position, so the result is higher than a PR-AUC measured
+       against the full background and must not be compared with one. Use
+       :func:`compute_exact_pr_metrics` when the per-nucleotide predictions are
+       available; ``evaluate_splice_site_predictions(return_pr_metrics=True)``
+       does. This function remains for callers that hold only the table.
 
     Metrics are computed separately for donor and acceptor using the
-    corresponding score column, then macro-averaged.
-
-    Positive class is defined as positions labeled TP/FN for that splice_type.
+    corresponding score column, then macro-averaged. The positive class is the
+    positions labelled TP or FN for that splice type.
     """
     if positions_df.height == 0:
         return {

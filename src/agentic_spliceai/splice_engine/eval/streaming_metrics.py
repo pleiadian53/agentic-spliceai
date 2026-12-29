@@ -432,6 +432,11 @@ class _ModelAccumulator:
         return self._pos.nbytes + self._neg.nbytes + topk_floats * 8
 
 
+#: Public name for scoring one model on its own. ``StreamingEvaluator`` pairs
+#: two of these (meta and base); the base layer's evaluation uses one directly.
+ModelAccumulator = _ModelAccumulator
+
+
 class StreamingEvaluator:
     """Memory-bounded evaluator comparing meta model vs base model.
 

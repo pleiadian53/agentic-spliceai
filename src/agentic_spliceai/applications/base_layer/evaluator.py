@@ -357,7 +357,8 @@ def _print_summary(metrics: Dict[str, Any], *, runtime: float, predictor_name: s
     for key in (
         "n_positions", "n_processed_genes", "n_missing_genes",
         "precision", "recall", "f1", "accuracy",
-        "donor_pr_auc", "acceptor_pr_auc",
+        "n_scored_positions", "donor_pr_auc", "acceptor_pr_auc", "macro_pr_auc",
+        "top_k_accuracy", "f1_optimal_threshold", "f1_optimal_macro_f1",
     ):
         if key in metrics:
             val = metrics[key]
