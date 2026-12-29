@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 286" width="860" height="286" role="img" aria-labelledby="t d">
+<title id="t">How genes are divided into training, validation and test sets</title>
+<desc id="d">The 24 chromosomes are shown as a row. Chromosomes 1, 3, 5, 7 and 9 are highlighted: every gene on them is test data. Genes on the other 19 chromosomes are training data, except one in ten, which is set aside for validation. A test gene that closely matches a training gene in sequence is dropped, and a validation gene like that is moved back into training.</desc>
+<rect width="860" height="286" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">WHICH GENES TRAIN, WHICH VALIDATE, WHICH TEST</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<text x="24" y="64" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >The 24 chromosomes</text>
+<rect x="24.0" y="76" width="29" height="30" rx="5" fill="#fde9e6" stroke="#e74c3c" stroke-width="1.3" />
+<text x="38.5" y="96" font-size="11" fill="#b3291b" font-weight="700" text-anchor="middle" >1</text>
+<rect x="57.9" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="72.4" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >2</text>
+<rect x="91.8" y="76" width="29" height="30" rx="5" fill="#fde9e6" stroke="#e74c3c" stroke-width="1.3" />
+<text x="106.3" y="96" font-size="11" fill="#b3291b" font-weight="700" text-anchor="middle" >3</text>
+<rect x="125.69999999999999" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="140.2" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >4</text>
+<rect x="159.6" y="76" width="29" height="30" rx="5" fill="#fde9e6" stroke="#e74c3c" stroke-width="1.3" />
+<text x="174.1" y="96" font-size="11" fill="#b3291b" font-weight="700" text-anchor="middle" >5</text>
+<rect x="193.5" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="208.0" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >6</text>
+<rect x="227.39999999999998" y="76" width="29" height="30" rx="5" fill="#fde9e6" stroke="#e74c3c" stroke-width="1.3" />
+<text x="241.89999999999998" y="96" font-size="11" fill="#b3291b" font-weight="700" text-anchor="middle" >7</text>
+<rect x="261.29999999999995" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="275.79999999999995" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >8</text>
+<rect x="295.2" y="76" width="29" height="30" rx="5" fill="#fde9e6" stroke="#e74c3c" stroke-width="1.3" />
+<text x="309.7" y="96" font-size="11" fill="#b3291b" font-weight="700" text-anchor="middle" >9</text>
+<rect x="329.09999999999997" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="343.59999999999997" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >10</text>
+<rect x="363.0" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="377.5" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >11</text>
+<rect x="396.9" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="411.4" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >12</text>
+<rect x="430.79999999999995" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="445.29999999999995" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >13</text>
+<rect x="464.7" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="479.2" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >14</text>
+<rect x="498.59999999999997" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="513.0999999999999" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >15</text>
+<rect x="532.5" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="547.0" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >16</text>
+<rect x="566.4" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="580.9" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >17</text>
+<rect x="600.3" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="614.8" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >18</text>
+<rect x="634.1999999999999" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="648.6999999999999" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >19</text>
+<rect x="668.1" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="682.6" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >20</text>
+<rect x="702.0" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="716.5" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >21</text>
+<rect x="735.9" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="750.4" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >22</text>
+<rect x="769.8" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="784.3" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >X</text>
+<rect x="803.6999999999999" y="76" width="29" height="30" rx="5" fill="#eaf1f8" stroke="#b6cbe0" stroke-width="1.3" />
+<text x="818.1999999999999" y="96" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="middle" >Y</text>
+<rect x="24" y="126" width="260" height="82" rx="7" fill="#ffffff" stroke="#3572a5" stroke-width="1.4" />
+<rect x="24" y="126" width="6" height="82" rx="3" fill="#3572a5" />
+<text x="44" y="148" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >Training</text>
+<text x="44" y="166" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >Genes on the other 19 chromosomes.</text>
+<text x="44" y="180" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >The model learns from these.</text>
+<rect x="300" y="126" width="260" height="82" rx="7" fill="#ffffff" stroke="#8e5bbf" stroke-width="1.4" />
+<rect x="300" y="126" width="6" height="82" rx="3" fill="#8e5bbf" />
+<text x="320" y="148" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >Validation</text>
+<text x="320" y="166" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >One gene in ten from the training</text>
+<text x="320" y="180" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >chromosomes, set aside.</text>
+<text x="320" y="194" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >Used to pick the best epoch.</text>
+<rect x="576" y="126" width="260" height="82" rx="7" fill="#ffffff" stroke="#e74c3c" stroke-width="1.4" />
+<rect x="576" y="126" width="6" height="82" rx="3" fill="#e74c3c" />
+<text x="596" y="148" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >Test</text>
+<text x="596" y="166" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >Every gene on chromosomes 1, 3, 5,</text>
+<text x="596" y="180" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >7 and 9. Never used in training.</text>
+<text x="596" y="194" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >Scored once, at Stage 6.</text>
+<rect x="24" y="224" width="812" height="44" rx="7" fill="#fef9c3" stroke="#eab308" stroke-width="1.2" />
+<text x="40" y="243" font-size="11" fill="#0f172a" font-weight="700" text-anchor="start" >Close relatives are removed.</text>
+<text x="206" y="243" font-size="10.8" fill="#475569" font-weight="400" text-anchor="start" >A test gene whose sequence closely matches a training gene is dropped; a validation gene</text>
+<text x="40" y="259" font-size="10.8" fill="#475569" font-weight="400" text-anchor="start" >like that is moved back into training. A near-copy of a gene the model has seen then cannot inflate a score.</text>
+</g>
+</svg>

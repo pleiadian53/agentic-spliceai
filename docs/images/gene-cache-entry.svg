@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 346" width="860" height="346" role="img" aria-labelledby="t d">
+<title id="t">What the training cache holds for one gene</title>
+<desc id="d">Four aligned arrays for one gene: the DNA sequence, the base model's three scores per nucleotide, nine evidence channels per nucleotide (seven for M3-S), and a label per nucleotide. A dashed box marks one training window of 5,001 nucleotides cut from the gene.</desc>
+<rect width="860" height="346" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">WHAT THE CACHE HOLDS FOR ONE GENE</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<text x="24" y="64" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >One file per gene, four arrays, all the same length as the gene</text>
+<text x="24" y="97" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >DNA sequence</text>
+<text x="24" y="111" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >one letter per nucleotide</text>
+<text x="238" y="97" font-size="9.6" fill="#475569" font-weight="400" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">sequence</text>
+<text x="24" y="137" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >Base model scores</text>
+<text x="24" y="151" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >donor, acceptor, neither</text>
+<text x="238" y="137" font-size="9.6" fill="#475569" font-weight="400" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">base_scores</text>
+<text x="24" y="187" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >Evidence channels</text>
+<text x="24" y="201" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >9 per nucleotide (7 for M3-S)</text>
+<text x="238" y="187" font-size="9.6" fill="#475569" font-weight="400" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">mm_features</text>
+<text x="24" y="261" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >Labels</text>
+<text x="24" y="275" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >donor, acceptor or neither</text>
+<text x="238" y="261" font-size="9.6" fill="#475569" font-weight="400" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">labels</text>
+<rect x="250" y="84" width="574" height="20" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+<text x="256.0" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="264.05" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="272.1" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="280.15" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="288.2" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="296.25" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="304.3" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="312.35" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="320.4" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="328.45" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="336.5" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="344.55" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="352.6" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="360.65" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="368.70000000000005" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="376.75" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="384.8" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="392.85" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="400.9" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="408.95000000000005" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="417.0" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="425.05" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="433.1" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="441.15" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="449.20000000000005" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="457.25" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="465.3" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="473.35" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="481.40000000000003" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="489.45000000000005" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="497.5" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="505.55" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="513.6" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="521.6500000000001" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="529.7" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="537.75" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="545.8" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="553.85" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="561.9000000000001" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="569.95" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="578.0" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="586.05" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="594.1" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="602.1500000000001" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="610.2" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="618.25" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="626.3" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="634.35" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="642.4000000000001" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="650.45" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="658.5" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="666.55" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="674.6" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="682.6500000000001" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="690.7" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="698.75" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="706.8000000000001" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="714.85" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="722.9000000000001" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="730.95" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="739.0" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="747.0500000000001" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="755.1" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="763.1500000000001" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="771.2" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="779.25" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="787.3000000000001" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="795.35" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="803.4000000000001" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="811.45" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="819.5" y="98" font-size="9" fill="#64748b" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<rect x="250" y="124" width="574" height="8" rx="2" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.8" />
+<rect x="363" y="124" width="6" height="8" rx="1" fill="#3572a5" />
+<rect x="607" y="124" width="6" height="8" rx="1" fill="#3572a5" />
+<rect x="250" y="134" width="574" height="8" rx="2" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.8" />
+<rect x="449" y="134" width="6" height="8" rx="1" fill="#e74c3c" />
+<rect x="703" y="134" width="6" height="8" rx="1" fill="#e74c3c" />
+<rect x="250" y="144" width="574" height="8" rx="2" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.8" />
+<rect x="250" y="144" width="574" height="8" rx="2" fill="#e2e8f0" />
+<rect x="362" y="144" width="8" height="8" rx="0" fill="#f8fafc" />
+<rect x="448" y="144" width="8" height="8" rx="0" fill="#f8fafc" />
+<rect x="606" y="144" width="8" height="8" rx="0" fill="#f8fafc" />
+<rect x="702" y="144" width="8" height="8" rx="0" fill="#f8fafc" />
+<rect x="250" y="174" width="574" height="4.4" rx="1" fill="#f1f5f9" />
+<rect x="270" y="174" width="19" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="357" y="174" width="13" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="397" y="174" width="44" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="471" y="174" width="33" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="529" y="174" width="42" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="616" y="174" width="12" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="657" y="174" width="37" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="765" y="174" width="14" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="250" y="180" width="574" height="4.4" rx="1" fill="#f1f5f9" />
+<rect x="255" y="180" width="45" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="372" y="180" width="13" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="475" y="180" width="17" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="538" y="180" width="13" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="619" y="180" width="13" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="678" y="180" width="12" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="779" y="180" width="18" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="250" y="186" width="574" height="4.4" rx="1" fill="#f1f5f9" />
+<rect x="276" y="186" width="19" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="382" y="186" width="17" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="456" y="186" width="45" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="542" y="186" width="16" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="600" y="186" width="33" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="663" y="186" width="45" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="734" y="186" width="46" height="4.4" rx="1" fill="#f2d58a" />
+<rect x="250" y="192" width="574" height="4.4" rx="1" fill="#f1f5f9" />
+<rect x="289" y="192" width="23" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="393" y="192" width="44" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="509" y="192" width="30" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="616" y="192" width="39" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="719" y="192" width="29" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="250" y="198" width="574" height="4.4" rx="1" fill="#f1f5f9" />
+<rect x="261" y="198" width="25" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="314" y="198" width="46" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="416" y="198" width="43" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="540" y="198" width="31" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="646" y="198" width="28" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="701" y="198" width="17" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="250" y="204" width="574" height="4.4" rx="1" fill="#f1f5f9" />
+<rect x="276" y="204" width="20" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="357" y="204" width="19" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="456" y="204" width="36" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="515" y="204" width="14" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="618" y="204" width="46" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="722" y="204" width="31" height="4.4" rx="1" fill="#c9b3e0" />
+<rect x="250" y="210" width="574" height="4.4" rx="1" fill="#f1f5f9" />
+<rect x="288" y="210" width="41" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="405" y="210" width="14" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="448" y="210" width="27" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="553" y="210" width="14" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="592" y="210" width="29" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="696" y="210" width="28" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="791" y="210" width="32" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="250" y="216" width="574" height="4.4" rx="1" fill="#f1f5f9" />
+<rect x="279" y="216" width="32" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="350" y="216" width="17" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="448" y="216" width="13" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="506" y="216" width="28" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="568" y="216" width="25" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="661" y="216" width="35" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="777" y="216" width="15" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="250" y="222" width="574" height="4.4" rx="1" fill="#f1f5f9" />
+<rect x="278" y="222" width="35" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="401" y="222" width="27" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="463" y="222" width="37" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="588" y="222" width="27" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="686" y="222" width="32" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="784" y="222" width="24" height="4.4" rx="1" fill="#a9d9bd" />
+<rect x="250" y="248" width="574" height="20" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" />
+<rect x="363" y="248" width="6" height="20" rx="1" fill="#3572a5" />
+<rect x="449" y="248" width="6" height="20" rx="1" fill="#e74c3c" />
+<rect x="607" y="248" width="6" height="20" rx="1" fill="#3572a5" />
+<rect x="703" y="248" width="6" height="20" rx="1" fill="#e74c3c" />
+<rect x="384" y="78" width="136" height="196" rx="4" fill="none" stroke="#0f172a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="452.0" y="292" font-size="11" fill="#0f172a" font-weight="700" text-anchor="middle" >one training window</text>
+<text x="452.0" y="306" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="middle" >5,001 nucleotides</text>
+<rect x="560" y="282" width="12" height="10" rx="2" fill="#3572a5" />
+<text x="578" y="291" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >donor</text>
+<rect x="624" y="282" width="12" height="10" rx="2" fill="#e74c3c" />
+<text x="642" y="291" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >acceptor</text>
+<text x="24" y="330" font-size="10.8" fill="#64748b" font-weight="400" text-anchor="start" >Training draws windows from these files: half are centred on a splice site, half are placed at random.</text>
+</g>
+</svg>

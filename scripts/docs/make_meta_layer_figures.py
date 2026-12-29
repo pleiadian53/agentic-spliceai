@@ -722,3 +722,156 @@ def system_architecture():
 
 
 system_architecture()
+
+# ───────────────────────── 17. the workflow pipeline ─────────────────────────
+def stage_card(x, y, num, title, writes, color, w=124, h=94):
+    return [rect(x, y, w, h, "#ffffff", color, 1.4, 7), f'<circle cx="{x + 18}" cy="{y + 18}" r="11" fill="{color}"/>',
+            t(x + 18, y + 22, num, 10.5 if len(num) > 1 else 11.5, "#ffffff", 700, "middle"),
+            t(x + 36, y + 22, title[0], 11, INK, 700), t(x + 12, y + 40, title[1], 11, INK, 700) if title[1] else "",
+            t(x + 12, y + 60, "writes", 8.6, LINE, 700, extra='letter-spacing="0.8"'),
+            *[t(x + 12, y + 73 + 11 * k, w_, 8.8, MID, 400, extra=MONO) for k, w_ in enumerate(writes.split("|"))]]
+
+main = [("1", ("Labels", ""), "splice_sites_|enhanced.tsv", "#64748b"),
+        ("2", ("Base scores", ""), "predictions_{chrom}", "#d4a514"),
+        ("3", ("Evidence", "and features"), "analysis_sequences", "#d4a514"),
+        ("4-5", ("Training", "M1-S, M2-S"), "best.pt, config.pt", BLUE),
+        ("6", ("Evaluation", ""), "eval_results.json", GREEN),
+        ("7", ("Reporting", "and promotion"), "MANIFEST, registry", "#8e5bbf")]
+b = [t(24, 62, "The main path: canonical and alternative sites", 12.5, INK, 700)]
+for i, (num, title, writes, color) in enumerate(main):
+    x = 24 + i * 138
+    b += stage_card(x, 76, num, title, writes, color)
+    if i < 5:
+        b.append(arrow([(x + 124, 123), (x + 138, 123)]))
+b += [t(24, 222, "The branch for novel sites", 12.5, INK, 700), t(24, 238, "reuses stages 1 to 3, then has", 10.5, MUTE),
+      t(24, 252, "its own labels, training and test", 10.5, MUTE),
+      arrow([(362, 170), (362, 216), (438, 216)], GREEN, 1.5, "a")]
+for i, (num, title, writes) in enumerate([("9", ("Label curation", ""), "m3_labels/*.parquet"), ("10", ("Training", "M3"), "m3_v1/"),
+                                          ("11", ("Evaluation", "independent truth"), "m3_eval_metrics.json")]):
+    x = 438 + i * 138
+    b += stage_card(x, 204, num, title, writes, GREEN)
+    if i < 2:
+        b.append(arrow([(x + 124, 251), (x + 138, 251)]))
+b += [rect(300, 318, 536, 26, "#f8fafc", "#cbd5e1", 1.1, 6, 'stroke-dasharray="5 4"'),
+      t(568, 335, "8  &#183;  optional: run the compute-heavy stages (3 to 6, and 9 to 11) on a GPU pod", 10.5, MID, 600, "middle"),
+      t(24, 368, "Each card is one page of this series. Stage numbers match the file names.", 10.5, MUTE)]
+svg("workflow-pipeline.svg", 384,
+    "The meta-layer workflow: seven stages on the main path and a three-stage branch for novel sites",
+    "The main path runs left to right: stage 1 builds labels, stage 2 computes base scores, stage 3 builds evidence and "
+    "features, stages 4 and 5 train M1-S and M2-S, stage 6 evaluates and stage 7 reports and promotes. A branch for "
+    "novel sites leaves after stage 3 and has its own label curation, training and evaluation, stages 9 to 11. Stage 8 "
+    "is optional: running the compute-heavy stages on a GPU pod.",
+    "FROM AN ANNOTATION FILE TO A PROMOTED MODEL", b)
+
+# ───────────────────────── 18. the gene split ─────────────────────────
+TEST_CHROMS = {"1", "3", "5", "7", "9"}
+b = [t(24, 64, "The 24 chromosomes", 12.5, INK, 700)]
+for i, c in enumerate([str(k) for k in range(1, 23)] + ["X", "Y"]):
+    x = 24 + i * 33.9
+    hot = c in TEST_CHROMS
+    b += [rect(x, 76, 29, 30, RED_BG if hot else "#eaf1f8", RED if hot else "#b6cbe0", 1.3, 5),
+          t(x + 14.5, 96, c, 11, RED_D if hot else BLUE_D, 700, "middle")]
+for x, title, color, lines_ in [
+        (24, "Training", BLUE, ["Genes on the other 19 chromosomes.", "The model learns from these."]),
+        (300, "Validation", "#8e5bbf", ["One gene in ten from the training", "chromosomes, set aside.", "Used to pick the best epoch."]),
+        (576, "Test", RED, ["Every gene on chromosomes 1, 3, 5,", "7 and 9. Never used in training.", "Scored once, at Stage 6."])]:
+    b += [rect(x, 126, 260, 82, "#ffffff", color, 1.4, 7), rect(x, 126, 6, 82, color, None, 0, 3),
+          t(x + 20, 148, title, 12, INK, 700)]
+    b += [t(x + 20, 166 + 14 * k, s, 10.5, MID) for k, s in enumerate(lines_)]
+b += [rect(24, 224, 812, 44, YEL_BG, YEL, 1.2, 7),
+      t(40, 243, "Close relatives are removed.", 11, INK, 700),
+      t(206, 243, "A test gene whose sequence closely matches a training gene is dropped; a validation gene", 10.8, MID),
+      t(40, 259, "like that is moved back into training. A near-copy of a gene the model has seen then cannot inflate a score.", 10.8, MID)]
+svg("gene-split.svg", 286,
+    "How genes are divided into training, validation and test sets",
+    "The 24 chromosomes are shown as a row. Chromosomes 1, 3, 5, 7 and 9 are highlighted: every gene on them is test "
+    "data. Genes on the other 19 chromosomes are training data, except one in ten, which is set aside for validation. "
+    "A test gene that closely matches a training gene in sequence is dropped, and a validation gene like that is "
+    "moved back into training.",
+    "WHICH GENES TRAIN, WHICH VALIDATE, WHICH TEST", b)
+
+# ───────────────────────── 19. one gene in the cache ─────────────────────────
+GX0, GX1 = 250, 824
+b = [t(24, 64, "One file per gene, four arrays, all the same length as the gene", 12.5, INK, 700)]
+rows = [(84, 20, "sequence", "DNA sequence", "one letter per nucleotide"),
+        (124, 30, "base_scores", "Base model scores", "donor, acceptor, neither"),
+        (174, 54, "mm_features", "Evidence channels", "9 per nucleotide (7 for M3-S)"),
+        (248, 20, "labels", "Labels", "donor, acceptor or neither")]
+for y, h, arr, name, sub in rows:
+    b += [t(24, y + 13, name, 11.5, INK, 700), t(24, y + 27, sub, 10, MUTE),
+          t(GX0 - 12, y + 13, arr, 9.6, MID, 400, "end", MONO)]
+# sequence letters
+seq_s = "GCTAGGTAAGTCCTTGACCATTTCAGGATCCGTAAGCTTACGGATCTTTCCAGGTTACGATCGGTAAGACT"
+b.append(rect(GX0, 84, GX1 - GX0, 20, "#f8fafc", "#cbd5e1", 1, 3))
+b += [t(GX0 + 6 + k * 8.05, 98, ch, 9, MUTE, 400, "middle", MONO) for k, ch in enumerate(seq_s)]
+# base scores: three thin rows with peaks at two sites
+SITES = [(366, "d"), (452, "a"), (610, "d"), (706, "a")]
+for k, (lab, col) in enumerate([("d", BLUE), ("a", RED), ("n", "#cbd5e1")]):
+    yy = 124 + k * 10
+    b.append(rect(GX0, yy, GX1 - GX0, 8, "#f8fafc", "#e2e8f0", 0.8, 2))
+    if lab == "n":
+        b.append(rect(GX0, yy, GX1 - GX0, 8, "#e2e8f0", None, 0, 2))
+        b += [rect(sx - 4, yy, 8, 8, "#f8fafc", None, 0, 0) for sx, _ in SITES]
+    else:
+        b += [rect(sx - 3, yy, 6, 8, col, None, 0, 1) for sx, kind in SITES if kind == lab]
+# evidence channels: 9 thin rows of soft blocks
+import random as _r
+_r.seed(7)
+for k in range(9):
+    yy = 174 + k * 6
+    b.append(rect(GX0, yy, GX1 - GX0, 4.4, "#f1f5f9", None, 0, 1))
+    xx = GX0 + _r.randint(0, 40)
+    while xx < GX1 - 30:
+        w_ = _r.randint(10, 46)
+        b.append(rect(xx, yy, min(w_, GX1 - xx), 4.4, ["#f2d58a", "#c9b3e0", "#a9d9bd"][k // 3], None, 0, 1))
+        xx += w_ + _r.randint(18, 90)
+# labels
+b.append(rect(GX0, 248, GX1 - GX0, 20, "#f8fafc", "#cbd5e1", 1, 3))
+b += [rect(sx - 3, 248, 6, 20, BLUE if kind == "d" else RED, None, 0, 1) for sx, kind in SITES]
+# window bracket
+WX0, WX1 = 384, 520
+b += [rect(WX0, 78, WX1 - WX0, 196, "none", INK, 1.5, 4, 'stroke-dasharray="5 4"'),
+      t((WX0 + WX1) / 2, 292, "one training window", 11, INK, 700, "middle"),
+      t((WX0 + WX1) / 2, 306, "5,001 nucleotides", 10.5, MUTE, 400, "middle"),
+      rect(560, 282, 12, 10, BLUE, None, 0, 2), t(578, 291, "donor", 10.5, MID),
+      rect(624, 282, 12, 10, RED, None, 0, 2), t(642, 291, "acceptor", 10.5, MID),
+      t(24, 330, "Training draws windows from these files: half are centred on a splice site, half are placed at random.", 10.8, MUTE)]
+svg("gene-cache-entry.svg", 346,
+    "What the training cache holds for one gene",
+    "Four aligned arrays for one gene: the DNA sequence, the base model's three scores per nucleotide, nine evidence "
+    "channels per nucleotide (seven for M3-S), and a label per nucleotide. A dashed box marks one training window of "
+    "5,001 nucleotides cut from the gene.",
+    "WHAT THE CACHE HOLDS FOR ONE GENE", b)
+
+# ───────────────────────── 20. the M3 label tables ─────────────────────────
+def pool_row(y, src1, src2, fname, role1, role2, color):
+    return [rect(24, y, 232, 40, "#f8fafc", "#cbd5e1", 1.2, 6), t(36, y + 17, src1, 11, INK, 700), t(36, y + 31, src2, 9.8, MUTE),
+            arrow([(256, y + 20), (290, y + 20)]),
+            rect(292, y, 214, 40, "#ffffff", color, 1.4, 6), t(304, y + 24, fname, 10.2, INK, 700, extra=MONO),
+            t(522, y + 17, role1, 11, INK, 700), t(522, y + 31, role2, 9.8, MUTE)]
+
+b = [rect(280, 54, 556, 164, "#f3f7fb", "#b6cbe0", 1.1, 8), t(824, 70, "USED IN TRAINING", 9.5, BLUE_D, 700, "end", 'letter-spacing="0.9"'),
+     rect(280, 252, 556, 116, GREEN_BG, "#a9d9bd", 1.1, 8), t(824, 268, "HELD OUT AS TRUTH", 9.5, GREEN_D, 700, "end", 'letter-spacing="0.9"')]
+b += pool_row(76, "Short-read junctions", "SpliceVault, plus GTEx junctions", "positives_pooled.parquet",
+              "Positives for M3-S", "novel sites with read support", BLUE)
+b += pool_row(122, "Existing annotation", "GENCODE and RefSeq, combined", "annotation_mask.parquet",
+              "Known sites, set aside", "skipped in the loss; removed from calls", BLUE)
+b += pool_row(168, "Feature tables from Stage 3", "positions the base model proposes", "candidate_labels.parquet",
+              "Real or artifact, for M3-R", "negatives matched on base score", BLUE)
+b += pool_row(274, "Long-read transcripts", "ENCODE, full-length reads", "longread_truth_novel.parquet",
+              "Truth set D1", "novel junctions seen in long reads", GREEN)
+b += pool_row(320, "Disease catalogs", "SF3B1, knockdowns, TDP-43", "disease_anchors.parquet",
+              "Truth set D2", "cryptic sites from disease studies", GREEN)
+b += [arrow([(399, 252), (399, 222)], RED, 1.6, "r"),
+      t(412, 240, "a truth site is never used as a training negative", 10.8, RED_D, 700)]
+DEFS_R = DEFS.replace("</defs>", f'<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" '
+                      f'orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="{RED}"/></marker></defs>')
+_DEFS_KEEP, DEFS = DEFS, DEFS_R
+svg("m3-label-tables.svg", 388,
+    "The five tables built for M3, and which are used for training and which are held out",
+    "Five rows, each a source, the table built from it and its role. Three tables are used in training: positives "
+    "from short-read junctions, a mask of already-annotated sites, and candidate labels for M3-R. Two are held out as "
+    "truth: novel junctions from long reads (D1) and cryptic sites from disease studies (D2). An arrow marks that "
+    "a truth site is never used as a training negative.",
+    "FIVE TABLES: THREE FOR TRAINING, TWO KEPT ASIDE AS TRUTH", b)
+DEFS = _DEFS_KEEP

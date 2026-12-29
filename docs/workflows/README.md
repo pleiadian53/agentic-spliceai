@@ -1,35 +1,35 @@
-# Analysis Workflows
+# Workflows
 
-End-to-end, multi-stage workflows that string the individual layers of Agentic-SpliceAI into a single
-runnable pipeline.
+A workflow page is a procedure: the commands to run, in order, with what each one reads and writes and how to check it. The reasoning behind the methods is on the [methods pages](../meta_layer/methods/00_model_variants_m1_m4.md), and the measured outcomes are on the [results pages](../meta_layer/results/README.md).
 
-## Meta-Layer MLOps (M1-S / M2-S / M3)
+## Building a meta model
 
-The **[Meta-Layer MLOps Workflow](meta_layer/README.md)** is the golden path for the sequence-level
-meta-models — from raw GTF/FASTA to a promoted, evaluated checkpoint:
+The **[meta-layer workflow](meta_layer/README.md)** goes from an annotation file and a reference genome to a trained, evaluated and registered model.
 
-1. [Data Preparation](meta_layer/01_data_preparation.md) — GTF/FASTA → splice-site labels
-2. [Base Scoring](meta_layer/02_base_scoring.md) — OpenSpliceAI per-nucleotide predictions
-3. [Feature Engineering](meta_layer/03_feature_engineering.md) — the 9-modality feature stack
-4. [Training M1-S](meta_layer/04_training_m1s.md) and [M2-S](meta_layer/05_training_m2s.md)
-5. [Evaluation](meta_layer/06_evaluation.md) — meta-vs-base, canonical and alternative sites
-6. [Reporting & Promotion](meta_layer/07_reporting.md) — results, provenance, canonical registry
-7. [GPU Pods](meta_layer/08_gpu_pods.md) — running it all at genome scale on RunPod
+![The workflow as two rows of cards. The main path has six cards: labels, base scores, evidence and features, training, evaluation, and reporting. A branch for novel sites leaves after the third card and has its own label curation, training and evaluation.](../images/workflow-pipeline.svg)
 
-**M3 (novel sites)** reuses Stages 1–3, then branches into its own sub-series — novel sites have no
-annotation to label against, so they need separate label curation and an anti-circular evaluation:
+The main path builds M1-S (canonical sites) and M2-S (alternative sites):
 
-9. [M3 Label Curation](meta_layer/09_m3_label_curation.md) — junctions, long-read, disease catalogs
-10. [M3 Training](meta_layer/10_training_m3.md) — recognizer (M3-S) and candidate refiner (M3-R)
-11. [M3 Evaluation](meta_layer/11_m3_evaluation.md) — per-gene precision@k against independent truth
+1. [Labels](meta_layer/01_data_preparation.md): from an annotation file to a table of known splice sites
+2. [Base scores](meta_layer/02_base_scoring.md): the base model's three probabilities at every nucleotide
+3. [Evidence and features](meta_layer/03_feature_engineering.md): conservation, chromatin, junction reads and protein binding
+4. [Training M1-S](meta_layer/04_training_m1s.md) and 5. [Training M2-S](meta_layer/05_training_m2s.md)
+6. [Evaluation](meta_layer/06_evaluation.md): the meta model against the base model on held-out genes
+7. [Reporting and promotion](meta_layer/07_reporting.md): cross-checked numbers, a provenance record, a registry entry
+8. [GPU pods](meta_layer/08_gpu_pods.md), optional: running the heavy stages on a rented GPU
 
-## Related workflows
+M3 (novel sites) reuses stages 1 to 3 and then has its own branch, because a site that no annotation lists cannot be labelled from an annotation or tested against one:
 
-- [Splice Prediction Guide](../base_layer/SPLICE_PREDICTION_GUIDE.md) — base-layer prediction
-- [Data Preparation CLI](../base_layer/DATA_PREPARATION_CLI.md) — data-processing commands
-- [Agency Patterns](../agency/MEMORY_PATTERNS.md) — agentic workflow patterns
+9. [Labels for M3](meta_layer/09_m3_label_curation.md): positives from sequencing reads, and two truth sets kept aside
+10. [Training M3](meta_layer/10_training_m3.md): the main model and a smaller candidate model
+11. [Evaluating M3](meta_layer/11_m3_evaluation.md): ranking inside each gene, against independent truth
 
-## Planned
+## Testing what a model relies on
 
-- Variant impact assessment
-- Agentic validation of M3 novel-site candidates (literature, expression, conservation)
+The **[ablation workflow](ablation/README.md)** removes one kind of evidence at a time and measures what is lost. It applies to any trained meta model.
+
+## Related pages
+
+- [Splice prediction guide](../base_layer/SPLICE_PREDICTION_GUIDE.md): running a base model on its own
+- [Data preparation CLI](../base_layer/DATA_PREPARATION_CLI.md): the data-processing commands
+- [Agency patterns](../agency/MEMORY_PATTERNS.md): memory patterns for agentic workflows
