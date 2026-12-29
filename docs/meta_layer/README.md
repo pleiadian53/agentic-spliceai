@@ -51,7 +51,7 @@ The M4 pages live with the research code: [overview](https://github.com/pleiadia
 
 ### History
 
-[ARCHITECTURE.md](ARCHITECTURE.md) describes the design inherited from the predecessor project, Meta-SpliceAI. The current models are different; it is kept for reference.
+The predecessor project, Meta-SpliceAI, is kept for reference. [ARCHITECTURE.md](ARCHITECTURE.md) describes the design it handed on; the current models are different. The [Meta-SpliceAI archive](meta-spliceai-archive/experiments/README.md) holds its four experiments on variant effects and their [method notes](meta-spliceai-archive/methods/README.md), which the first design discussion summarises.
 
 ## Code
 

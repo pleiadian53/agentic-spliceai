@@ -179,6 +179,6 @@ The numbering has gaps because three earlier pages moved. They are now the [desi
 | Training | `examples/meta_layer/shared/01_train_sequence_model.py` |
 | Evaluation | `examples/meta_layer/shared/02_evaluate_sequence_model.py`, `m2/01_...`, `m3/01_...` |
 
-**Predecessor.** Meta-SpliceAI ran four experiments on variant-level splice prediction. Their finding was that label quality, not model capacity, was the bottleneck; the story is told in [why a yes-or-no label cannot teach where splicing changes](../discussion/01_variant_effects_and_the_label_gap.md).
+**Predecessor.** Meta-SpliceAI ran four experiments on variant-level splice prediction. Their finding was that label quality, not model capacity, was the bottleneck; the story is told in [why a yes-or-no label cannot teach where splicing changes](../discussion/01_variant_effects_and_the_label_gap.md), and the original reports are in the [Meta-SpliceAI archive](../meta-spliceai-archive/experiments/README.md).
 
 **External.** Jaganathan et al., *Cell* 2019 (SpliceAI). Chao et al., *bioRxiv* 2025 (OpenSpliceAI). GTEx Consortium, *Science* 2020.

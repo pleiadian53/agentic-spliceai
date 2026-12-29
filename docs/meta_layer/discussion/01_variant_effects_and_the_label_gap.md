@@ -2,7 +2,7 @@
 
 Some genetic variants change how a gene is spliced. Predicting which ones, and what they do, is one of the main clinical uses of a splice-site model.
 
-The predecessor of this project, Meta-SpliceAI, spent four experiments on that problem and did not solve it. This page tells that story, because the reason it failed is more useful than the result: the labels that exist answer a different question from the one we want answered. That observation is what later shaped M4.
+The predecessor of this project, Meta-SpliceAI, spent four experiments on that problem and did not solve it. Their original write-ups are kept in the [Meta-SpliceAI archive](../meta-spliceai-archive/experiments/README.md), and each is linked below where its result is quoted. This page tells that story, because the reason it failed is more useful than the result: the labels that exist answer a different question from the one we want answered. That observation is what later shaped M4.
 
 To follow it you need to know what a training label is and what a correlation coefficient measures. A **donor** is the position where an intron starts and an **acceptor** is where it ends.
 
@@ -30,20 +30,20 @@ So the label is one word per variant. Knowing that a variant is "splice-altering
 
 ## 2. Four attempts
 
-Each experiment tried a different way to get from that one-word label to a useful prediction.
+Each experiment tried a different way to get from that one-word label to a useful prediction. The numbers in this section are the predecessor's, as recorded in its experiment reports.
 
 | | What was trained | Result | What it showed |
 |---|---|---|---|
-| 1 | a classifier for known splice sites, hoping it would react to variants | 99% accurate on known sites, yet flagged only 17% of splice-altering variants | recognising known sites is the wrong practice task |
-| 2 | a model to predict the base model's own score change between the reference and altered sequence | correlation 0.38 | a target copied from the base model cannot beat the base model |
-| 3 | a classifier for the database's yes-or-no verdict, from sequence alone | AUC 0.61, F1 0.53 | there is a signal, and it is weak |
-| 4 | experiment 2, with the target forced to zero whenever the database says "no effect" | correlation 0.41, the best | cleaning the target helped more than any change of network |
+| [1](../meta-spliceai-archive/experiments/001_canonical_classification/README.md) | a classifier for known splice sites, hoping it would react to variants | 99% accurate on known sites, yet flagged only 17% of splice-altering variants, where the base model alone flagged 67% | recognising known sites is the wrong practice task |
+| [2](../meta-spliceai-archive/experiments/002_delta_prediction/README.md) | a model to predict the base model's own score change between the reference and altered sequence | correlation 0.38 | a target copied from the base model cannot beat the base model |
+| [3](../meta-spliceai-archive/experiments/003_binary_classification/README.md) | a classifier for the database's yes-or-no verdict, from sequence alone | AUC 0.61, F1 0.53 | there is a signal, and it is weak |
+| [4](../meta-spliceai-archive/experiments/004_validated_delta/README.md) | experiment 2, with the target forced to zero whenever the database says "no effect" | correlation 0.41, the best | cleaning the target helped more than any change of network |
 
 ### Attempt 1: learn known sites, hope it transfers
 
 A model that reads sequence together with base-model scores learned to classify positions as donor, acceptor or neither, on balanced classes, and reached 99% accuracy.
 
-Shown variants, it noticed 17% of the splice-altering ones. It had never seen an altered sequence in training, and its objective rewarded confident answers on textbook sites, which works against sensitivity to small disturbances.
+Shown variants, it noticed 17% of the splice-altering ones. The base model on its own noticed 67%, so the extra training made things worse ([report](../meta-spliceai-archive/experiments/001_canonical_classification/README.md)). It had never seen an altered sequence in training, and its objective rewarded confident answers on textbook sites, which works against sensitivity to small disturbances.
 
 **Lesson:** being good at "is this a known splice site?" says little about "did this change alter splicing?".
 
@@ -55,7 +55,7 @@ Several loss functions were tried. The one that worked best penalised under-pred
 
 The ceiling was structural. The target *is* the base model's opinion. Where the base model wrongly reports a change, the network is trained on that error. A student graded against the teacher's answers cannot learn what the teacher gets wrong.
 
-**Lesson:** the quality of the target was the limit, not the network or the loss.
+**Lesson:** the quality of the target was the limit, not the network or the loss. ([Report](../meta-spliceai-archive/experiments/002_delta_prediction/README.md); [method notes](../meta-spliceai-archive/methods/PAIRED_DELTA_PREDICTION.md).)
 
 ### Attempt 3: predict the verdict directly
 
@@ -63,7 +63,7 @@ Use the laboratory verdict itself as the label: given the sequence around a vari
 
 AUC 0.61 means the surrounding sequence does carry some information. F1 0.53 means it is not usable. Three reasons were identified: the window was 501 bases, too short to see regulatory elements that act from further away; the model had no base-model scores to build on; and the variant was described only by its two bases, with no sense of where it sat relative to a splice site.
 
-A follow-on plan to predict the type and position of the effect was gated on this step reaching F1 0.7. It did not, so those steps were never run.
+A follow-on plan to predict the type and position of the effect was gated on this step reaching F1 0.7. It did not, so those steps were never run. ([Report](../meta-spliceai-archive/experiments/003_binary_classification/README.md).)
 
 ### Attempt 4: trust the two sources for what each is good at
 
@@ -77,7 +77,7 @@ The reasoning is an asymmetry. When a variant really does alter splicing, the ba
 
 This gave the best correlation, 0.41, with a network almost identical to attempt 3's. The gain came from the target.
 
-Its limits are worth stating plainly. The 0.41 is measured on splice-altering variants only; at telling altering from non-altering variants the model scored AUC 0.58. It was trained on about 2,000 of the 50,000 available variants. And for a variant whose effect the base model misses entirely, the target is still close to zero, so the model has no way to discover what the base model cannot see.
+Its limits are worth stating plainly. The 0.41 is measured on splice-altering variants only; at telling altering from non-altering variants the model scored AUC 0.58. It was trained on about 2,000 of the 50,000 available variants. And for a variant whose effect the base model misses entirely, the target is still close to zero, so the model has no way to discover what the base model cannot see. ([Report](../meta-spliceai-archive/experiments/004_validated_delta/README.md); [method notes](../meta-spliceai-archive/methods/VALIDATED_DELTA_PREDICTION.md).)
 
 ## 3. The ladder of labels
 

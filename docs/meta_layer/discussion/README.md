@@ -23,3 +23,7 @@ Predicting how splicing changes is limited by labels, not by networks.
 - So the work turned to data in which the change is measured directly, position by position, which is what knockdown experiments provide (page 03).
 
 That path is how the project arrived at M4 in its current form.
+
+## Source material
+
+Page 01 draws on the experiments of the predecessor project, Meta-SpliceAI. Its original reports and method notes are kept as written in the [Meta-SpliceAI archive](../meta-spliceai-archive/experiments/README.md).

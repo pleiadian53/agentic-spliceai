@@ -172,6 +172,16 @@ nav:
           - "Variant effects and the label gap": meta_layer/discussion/01_variant_effects_and_the_label_gap.md
           - "From sites to junctions": meta_layer/discussion/02_from_sites_to_junctions.md
           - "Data sources and related tools": meta_layer/discussion/03_data_sources_and_related_tools.md
+      - Archive (Meta-SpliceAI predecessor):
+          - Experiments Overview: meta_layer/meta-spliceai-archive/experiments/README.md
+          - Exp 001 — Canonical Classification: meta_layer/meta-spliceai-archive/experiments/001_canonical_classification/README.md
+          - Exp 002 — Delta Prediction: meta_layer/meta-spliceai-archive/experiments/002_delta_prediction/README.md
+          - Exp 003 — Binary Classification: meta_layer/meta-spliceai-archive/experiments/003_binary_classification/README.md
+          - Exp 004 — Validated Delta: meta_layer/meta-spliceai-archive/experiments/004_validated_delta/README.md
+          - Methods Overview: meta_layer/meta-spliceai-archive/methods/README.md
+          - Roadmap: meta_layer/meta-spliceai-archive/methods/ROADMAP.md
+          - Paired Delta Prediction: meta_layer/meta-spliceai-archive/methods/PAIRED_DELTA_PREDICTION.md
+          - Validated Delta Prediction: meta_layer/meta-spliceai-archive/methods/VALIDATED_DELTA_PREDICTION.md
   - Foundation Models:
       - Overview: foundation_models/README.md
       - Running the experiments: foundation_models/experiments.md
