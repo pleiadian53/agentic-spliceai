@@ -875,3 +875,158 @@ svg("m3-label-tables.svg", 388,
     "a truth site is never used as a training negative.",
     "FIVE TABLES: THREE FOR TRAINING, TWO KEPT ASIDE AS TRUTH", b)
 DEFS = _DEFS_KEEP
+
+# ═════════════════════════ base-layer figures ═════════════════════════
+# ───────────────────────── 21. one gene, two base models ─────────────────────────
+G0, G1, PX0, PX1 = 18906320, 18912088, 70, 810
+gx = lambda p: PX0 + (p - G0) / (G1 - G0) * (PX1 - PX0)
+DG_EXONS = [(18906320, 18906484), (18906565, 18906725), (18910172, 18910272), (18910888, 18911028), (18911540, 18912088)]
+DG_SITES = [(18906484, "d"), (18906565, "a"), (18906725, "d"), (18910172, "a"), (18910272, "d"), (18910888, "a"), (18911028, "d"), (18911540, "a")]
+DG_SCORES = {"OpenSpliceAI": [0.998, 0.987, 0.980, 0.993, 0.983, 0.994, 0.994, 0.965],
+             "SpliceBERT-derived predictor": [0.902, 0.665, 0.988, 0.970, 0.915, 0.959, 0.949, 0.912]}
+b = [t(24, 64, "The gene DGCR6 on chromosome 22: five exons, eight splice sites", 12.5, INK, 700),
+     line(PX0, 90, PX1, 90, LINE, 1.6)]
+for k, (s, e) in enumerate(DG_EXONS):
+    b += [rect(gx(s), 81, max(gx(e) - gx(s), 4), 18, "#e2e8f0", "#94a3b8", 1.1, 2),
+          t((gx(s) + gx(e)) / 2, 114, str(k + 1), 9.8, MUTE, 400, "middle")]
+b.append(t(PX1 + 6, 114, "exon", 9.8, MUTE))
+for row, (name, scores) in enumerate(DG_SCORES.items()):
+    base = 214 + row * 108
+    b += [t(24, base - 78, name, 11.5, INK, 700), line(PX0, base, PX1, base, LINE, 1.3),
+          line(PX0, base - 35, PX1, base - 35, RULE, 1, 'stroke-dasharray="3 4"'),
+          t(PX0 - 8, base + 4, "0", 9.5, MUTE, 400, "end"), t(PX0 - 8, base - 31, "0.5", 9.5, MUTE, 400, "end"),
+          t(PX0 - 8, base - 66, "1", 9.5, MUTE, 400, "end")]
+    for (pos, kind), sc in zip(DG_SITES, scores):
+        col = BLUE if kind == "d" else RED
+        b += [line(gx(pos), base, gx(pos), base - 70 * sc, col, 2.2), f'<circle cx="{gx(pos):.1f}" cy="{base - 70 * sc:.1f}" r="3.4" fill="{col}"/>']
+b += [rect(70, 338, 12, 10, BLUE, None, 0, 2), t(88, 347, "donor score", 10.5, MID),
+      rect(170, 338, 12, 10, RED, None, 0, 2), t(188, 347, "acceptor score", 10.5, MID),
+      t(300, 347, "Each stem is the score at one annotated site. Every other position scores below 0.5 in both models.", 10.5, MUTE)]
+svg("base-layer-one-gene-two-models.svg", 366,
+    "Two base models scoring the same gene",
+    "The gene DGCR6 drawn with its five exons. Below it, two panels show the scores two base models give at the "
+    "gene's eight annotated splice sites: OpenSpliceAI and a predictor built on SpliceBERT. In both panels all eight "
+    "sites score well above 0.5, and no other position in the gene does.",
+    "ONE GENE, TWO BASE MODELS, THE SAME KIND OF OUTPUT", b)
+
+# ───────────────────────── 22. blocks with context ─────────────────────────
+b = [t(24, 64, "1. The gene is cut into blocks of 5,000 nucleotides", 12.5, INK, 700)]
+for k in range(3):
+    x = 60 + k * 214
+    b += [rect(x, 78, 210, 26, "#eaf1f8" if k != 1 else "#cfe0f1", BLUE if k == 1 else "#b6cbe0", 1.4 if k == 1 else 1.1, 4),
+          t(x + 105, 95, f"block {k + 1}", 11, BLUE_D if k == 1 else MID, 700 if k == 1 else 400, "middle")]
+b += [rect(702, 78, 100, 26, "#ffffff", "#cbd5e1", 1.1, 4, 'stroke-dasharray="4 3"'), t(752, 95, "blank fill", 10, MUTE, 400, "middle"),
+      t(60, 122, "start of gene", 10, MUTE), t(700, 122, "end of gene", 10, MUTE, 400, "end"),
+      t(24, 164, "2. Each block is shown to the model with its surroundings", 12.5, INK, 700),
+      rect(60, 180, 214, 34, "#f8fafc", "#cbd5e1", 1.1, 4), t(167, 201, "5,000 before", 10.5, MUTE, 400, "middle"),
+      rect(274, 180, 214, 34, "#cfe0f1", BLUE, 1.5, 4), t(381, 201, "block 2: 5,000 nucleotides", 11, BLUE_D, 700, "middle"),
+      rect(488, 180, 214, 34, "#f8fafc", "#cbd5e1", 1.1, 4), t(595, 201, "5,000 after", 10.5, MUTE, 400, "middle"),
+      t(716, 194, "15,000 in", 10.5, MID, 700), t(716, 208, "(context = 10,000)", 9.8, MUTE),
+      arrow([(381, 214), (381, 246)], BLUE, 1.6, "b"),
+      t(24, 240, "3. Scores come back", 12.5, INK, 700), t(24, 256, "for the block only", 12.5, INK, 700)]
+for k, (lab, col) in enumerate([("donor", BLUE), ("acceptor", RED), ("neither", "#94a3b8")]):
+    yy = 252 + k * 15
+    b += [rect(274, yy, 214, 11, "#f8fafc", "#e2e8f0", 0.8, 2), t(498, yy + 9.5, lab, 10, MID)]
+    if lab == "neither":
+        b.append(rect(274, yy, 214, 11, "#e2e8f0", None, 0, 2))
+        b += [rect(sx - 4, yy, 8, 11, "#f8fafc", None, 0, 0) for sx in (318, 402, 446)]
+b += [rect(315, 252, 6, 11, BLUE, None, 0, 1), rect(443, 252, 6, 11, BLUE, None, 0, 1), rect(399, 267, 6, 11, RED, None, 0, 1),
+      t(560, 262, "5,000 positions out,", 10.5, MID, 700), t(560, 276, "three probabilities each", 9.8, MUTE),
+      t(24, 320, "The surroundings let the model judge a site by what lies up to 5,000 nucleotides on either side. Past the ends of the gene they are blank.", 10.5, MUTE)]
+svg("base-layer-blocks.svg", 338,
+    "How a gene is cut into blocks and shown to the model with context",
+    "A gene is cut into consecutive blocks of 5,000 nucleotides, with blank fill completing the last block. Each block "
+    "is given to the model together with the 5,000 nucleotides before it and the 5,000 after it, 15,000 in all. The "
+    "model returns three probabilities, donor, acceptor and neither, for each of the 5,000 positions of the block only.",
+    "FROM A GENE TO PER-NUCLEOTIDE SCORES", b)
+
+# ───────────────────────── 23. index to coordinate, by strand ─────────────────────────
+def strand_panel(x0, title, sub, coords, color):
+    out = [t(x0, 64, title, 12.5, INK, 700), t(x0, 80, sub, 10.5, MUTE),
+           t(x0, 112, "what the model returns", 10, MUTE), t(x0, 196, "where it belongs on the genome", 10, MUTE)]
+    for k in range(5):
+        cx = x0 + 30 + k * 66
+        out += [rect(cx - 22, 120, 44, 26, "#ffffff", color, 1.3, 4), t(cx, 137, f"index {k}", 9.6, INK, 700, "middle")]
+        gx_ = x0 + 30 + (coords[k] - 100) * 66
+        out += [arrow([(cx, 146), (gx_, 176)], color, 1.3, "b" if color == BLUE else "a")]
+    for k in range(5):
+        cx = x0 + 30 + k * 66
+        out += [rect(cx - 22, 204, 44, 26, "#f8fafc", "#cbd5e1", 1.1, 4), t(cx, 221, str(100 + k), 10.5, MID, 400, "middle", MONO)]
+    return out
+
+b = strand_panel(40, "A gene on the forward strand", "The model reads it left to right.", [100, 101, 102, 103, 104], BLUE)
+b += strand_panel(460, "A gene on the reverse strand", "The model reads it right to left.", [104, 103, 102, 101, 100], "#94a3b8")
+b += [line(430, 56, 430, 236, RULE, 1.2),
+      t(24, 262, "A reverse-strand gene is handed to the model already reverse-complemented, so the first score it returns belongs to the", 10.5, MUTE),
+      t(24, 277, "highest coordinate. One function, genomic_positions_for_indices, holds this rule for the whole base layer.", 10.5, MUTE)]
+svg("base-layer-strand-map.svg", 294,
+    "How a model's output positions map back to genome coordinates on each strand",
+    "Two panels for a five-nucleotide gene at coordinates 100 to 104. On the forward strand, output index 0 maps to "
+    "coordinate 100 and index 4 to 104. On the reverse strand the order is mirrored: index 0 maps to 104 and index 4 "
+    "to 100, because the gene is read from its higher coordinate to its lower one.",
+    "FROM THE MODEL'S OUTPUT ORDER BACK TO GENOME COORDINATES", b)
+
+# ───────────────────────── 24. components ─────────────────────────
+def comp(x, y, w, h, title, sub=None, color="#cbd5e1", fill="#ffffff", mono=False, dash=False):
+    out = [rect(x, y, w, h, fill, color, 1.3, 6, 'stroke-dasharray="5 4"' if dash else "")]
+    out.append(t(x + w / 2, y + (h / 2 + 4 if not sub else h / 2 - 3), title, 11, INK, 700, "middle", MONO if mono else ""))
+    if sub:
+        out.append(t(x + w / 2, y + h / 2 + 12, sub, 9.6, MUTE, 400, "middle"))
+    return out
+
+b = [t(24, 66, "You ask by name", 11, MUTE), t(24, 150, "The registry finds", 11, MUTE), t(24, 164, "the model", 11, MUTE),
+     t(24, 246, "Shared steps turn", 11, MUTE), t(24, 260, "a gene into scores", 11, MUTE), t(24, 338, "Everything", 11, MUTE),
+     t(24, 352, "downstream reads", 11, MUTE), t(24, 366, "one table", 11, MUTE)]
+b += comp(170, 52, 300, 40, "agentic-spliceai-base predict", "the command line", "#94a3b8", "#f8fafc", True)
+b += comp(500, 52, 300, 40, 'get_predictor("openspliceai")', "Python", "#94a3b8", "#f8fafc", True)
+b += [arrow([(320, 92), (320, 126)]), arrow([(650, 92), (650, 126)])]
+for k, (name, sub_, dash) in enumerate([("openspliceai", "PyTorch, 5 models", False), ("spliceai", "TensorFlow, 5 models", False),
+                                        ("splicebert_classifier", "foundation model + head", False), ("your model", "one adapter", True)]):
+    b += comp(170 + k * 160, 128, 150, 46, name, sub_, "#d4a514", "#fffbeb" if not dash else "#ffffff", True, dash)
+b += [arrow([(485, 174), (485, 208)])]
+for k, (title, sub_) in enumerate([("Gene sequences", "annotation + genome"), ("Windows with context", "sized for the model"),
+                                   ("Run the model", "average the ensemble"), ("Map to coordinates", "by strand")]):
+    b += comp(170 + k * 160, 210, 150, 46, title, sub_, BLUE, "#f3f7fb")
+    if k < 3:
+        b.append(arrow([(320 + k * 160, 233), (330 + k * 160, 233)], BLUE, 1.4, "b"))
+b += [arrow([(485, 256), (485, 290)])]
+b += comp(170, 292, 300, 58, "chrom, position, donor_prob, acceptor_prob", "one row per nucleotide", GREEN, GREEN_BG, True)
+for k, name in enumerate(["the meta layer", "evaluation", "the Lab UI"]):
+    b += comp(500 + k * 102, 302, 96, 38, name, None, "#cbd5e1", "#ffffff")
+b += [arrow([(470, 321), (498, 321)], GREEN, 1.4, "a"),
+      t(170, 384, "For a whole genome, a chunked workflow repeats the shared steps a few hundred genes at a time and can resume after a stop.", 10.5, MUTE)]
+svg("base-layer-components.svg", 402,
+    "The parts of the base layer and how a request flows through them",
+    "A request made on the command line or in Python names a predictor. The registry finds it among openspliceai, "
+    "spliceai, splicebert_classifier or a model you add. Shared steps then extract gene sequences, cut them into "
+    "windows with context, run the model and map the output to genome coordinates. The result is one table with a "
+    "row per nucleotide, which the meta layer, evaluation and the Lab UI all read.",
+    "THE BASE LAYER ON ONE PAGE", b)
+
+# ───────────────────────── 25. two reasons for low recall ─────────────────────────
+def recall_panel(x0, title, sites, peaks, extra, caption1, caption2):
+    out = [t(x0, 64, title, 12.5, INK, 700), line(x0, 170, x0 + 360, 170, LINE, 1.5),
+           t(x0, 196, "the answer key", 10, MUTE), t(x0, 96, "the model's scores", 10, MUTE)]
+    for sx in sites:
+        out.append(f'<circle cx="{x0 + sx}" cy="170" r="5.5" fill="{GREEN}"/>')
+    for sx in extra:
+        out.append(f'<circle cx="{x0 + sx}" cy="170" r="5.5" fill="#ffffff" stroke="{RED}" stroke-width="1.8"/>')
+    for px in peaks:
+        out += [line(x0 + px, 168, x0 + px, 112, BLUE, 2.4), f'<circle cx="{x0 + px}" cy="112" r="3.6" fill="{BLUE}"/>']
+    out += [t(x0, 222, caption1, 10.8, MID), t(x0, 238, caption2, 10.8, MID)]
+    return out
+
+b = recall_panel(40, "More transcripts in the answer key", [40, 120, 230, 320], [40, 120, 230, 320], [80, 180, 275],
+                 "The peaks sit exactly on the sites the model learned.", "The extra sites come from other transcripts and get no score.")
+b += recall_panel(460, "A coordinate shift", [40, 120, 230, 320], [52, 132, 242, 332], [],
+                  "Every peak misses its site by the same small distance.", "Often on one strand only.")
+b += [line(430, 56, 430, 244, RULE, 1.2),
+      f'<circle cx="46" cy="268" r="5.5" fill="{GREEN}"/>', t(58, 272, "site the model was trained on", 10.5, MID),
+      f'<circle cx="246" cy="268" r="5.5" fill="#ffffff" stroke="{RED}" stroke-width="1.8"/>', t(258, 272, "site from another transcript", 10.5, MID),
+      line(446, 274, 446, 260, BLUE, 2.4), t(456, 272, "a high score", 10.5, MID)]
+svg("base-layer-low-recall.svg", 290,
+    "Two different reasons a base model can appear to miss sites",
+    "Left: the answer key lists more sites than the model was trained on. The model's peaks sit exactly on the sites "
+    "it learned, and the extra sites from other transcripts get no score. Right: a coordinate shift. Every peak is "
+    "displaced from its site by the same small distance.",
+    "TWO REASONS A BASE MODEL CAN SEEM TO MISS SITES", b)
