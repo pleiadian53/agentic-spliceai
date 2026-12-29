@@ -1,14 +1,11 @@
-# Stage 6 — Evaluation
+# Stage 6: Evaluation
 
-**Pipeline position:** `training → ` **this stage** ` → reporting`
+**Where this sits:** training → **evaluation** → reporting
 
-Evaluation measures the one thing the meta layer exists to do: **improve on the base model.** Every
-metric here is reported as *meta vs base* on held-out chromosomes, so the output answers "did refining
-help, and where?" rather than a standalone accuracy number.
+Evaluation measures the one thing the meta layer exists to do: **improve on the base model.** Every metric here is reported as *meta vs base* on held-out chromosomes, so the output answers "did refining help, and where?" rather than a standalone accuracy number.
 
-!!! abstract "Inputs → Outputs"
-    **Reads:** a trained checkpoint (`best.pt` + `config.pt`) and a `.npz` test cache.
-    **Writes:** `eval_results.json` (M1-S / M2-S yardstick), `m2a_eval_results.json` (M2-S alt sites).
+!!! abstract "What this stage reads and writes"
+    **Reads:** a trained checkpoint (`best.pt` + `config.pt`) and a `.npz` test cache. **Writes:** `eval_results.json` (M1-S / M2-S yardstick), `m2a_eval_results.json` (M2-S alt sites).
 
 ---
 
@@ -37,8 +34,7 @@ To hold all of this in memory for hundreds of millions of positions, the evaluat
 
 ## M1-S (and the M2-S yardstick)
 
-[`examples/meta_layer/shared/02_evaluate_sequence_model.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/shared/02_evaluate_sequence_model.py)
-runs the streaming held-out evaluation on the SpliceAI test split (chr1, 3, 5, 7, 9 by default):
+[`examples/meta_layer/shared/02_evaluate_sequence_model.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/shared/02_evaluate_sequence_model.py) runs the streaming held-out evaluation on the SpliceAI test split (chr1, 3, 5, 7, 9 by default):
 
 ```bash
 # Build the test cache once, then it is reused on subsequent runs
@@ -49,42 +45,28 @@ python examples/meta_layer/shared/02_evaluate_sequence_model.py \
 # → output/meta_layer/m1s_v4_cleanannot/eval_results.json
 ```
 
-`config.pt` is read automatically from the checkpoint's directory. The evaluator streams one gene at a
-time (`StreamingEvaluator` in
-[`src/…/splice_engine/eval/streaming_metrics.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/src/agentic_spliceai/splice_engine/eval/streaming_metrics.py)),
-so memory stays flat across the genome.
+`config.pt` is read automatically from the checkpoint's directory. The evaluator streams one gene at a time (`StreamingEvaluator` in [`src/…/splice_engine/eval/streaming_metrics.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/src/agentic_spliceai/splice_engine/eval/streaming_metrics.py)), so memory stays flat across the genome.
 
-Run the **same command on the M2-S checkpoint** to get its canonical yardstick — this is the standard
-M1-vs-M2 comparison on the shared MANE test set.
+Run the **same command on the M2-S checkpoint** to get its canonical yardstick. This is the standard M1-vs-M2 comparison on the shared MANE test set.
 
 ### What `eval_results.json` contains
 
 For both the meta model and the base model, aggregated over the test gene set:
 
-- **Per-class PR-AUC** (donor, acceptor, neither) over every position, and **macro PR-AUC**, the mean
-  of donor and acceptor. This is the primary metric.
-- **Per-class precision / recall / F1** at the default call (the highest-scoring class). These describe
-  the default call only; see the note below before quoting them.
+- **Per-class PR-AUC** (donor, acceptor, neither) over every position, and **macro PR-AUC**, the mean of donor and acceptor. This is the primary metric.
+- **Per-class precision / recall / F1** at the default call (the highest-scoring class). These describe the default call only; see the note below before quoting them.
 - **`fn_count` / `fp_count`** and **`fn_reduction_pct` / `fp_reduction_pct`**, also at the default call.
-- **Top-k accuracy** at k = 0.5, 1, 2, 4 × (number of true sites) — the SpliceAI-style ranking metric,
-  computed per gene.
-- With `--sweep-thresholds`: a **`threshold_sweep`** block holding precision, recall and error counts at
-  a grid of thresholds, and **`f1_optimal`**, each model's best-F1 threshold with the counts there.
-  These are the error counts to report.
+- **Top-k accuracy** at k = 0.5, 1, 2, 4 × (number of true sites): the SpliceAI-style ranking metric, computed per gene.
+- With `--sweep-thresholds`: a **`threshold_sweep`** block holding precision, recall and error counts at a grid of thresholds, and **`f1_optimal`**, each model's best-F1 threshold with the counts there. These are the error counts to report.
 
 !!! tip "Read the metrics honestly"
-    Splice sites are extremely imbalanced, so judge models by **PR-AUC and top-k at matched recall**,
-    and report precision/recall at an **F1-optimal** or matched-recall threshold — never raw FP/FN
-    counts at a fixed 0.5 cutoff. The `--sweep-thresholds` and `--calibrate-temperature` options
-    (below) exist precisely so you don't have to lean on 0.5.
+    Splice sites are extremely imbalanced, so judge models by **PR-AUC and top-k at matched recall**, and report precision/recall at an **F1-optimal** or matched-recall threshold, never raw FP/FN counts at a fixed 0.5 cutoff. The `--sweep-thresholds` and `--calibrate-temperature` options (below) exist precisely so you don't have to lean on 0.5.
 
 ---
 
 ## M2-S alternative sites (the metric that matters for M2)
 
-The aggregate yardstick understates M2-S because most test positions are canonical. The point of M2-S
-is the **alternative sites** (Ensembl `\` MANE), evaluated by
-[`examples/meta_layer/m2/01_evaluate_alternative_sites.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/m2/01_evaluate_alternative_sites.py):
+The aggregate yardstick understates M2-S because most test positions are canonical. The point of M2-S is the **alternative sites** (Ensembl `\` MANE), evaluated by [`examples/meta_layer/m2/01_evaluate_alternative_sites.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/m2/01_evaluate_alternative_sites.py):
 
 ```bash
 python examples/meta_layer/m2/01_evaluate_alternative_sites.py \
@@ -96,29 +78,18 @@ python examples/meta_layer/m2/01_evaluate_alternative_sites.py \
 # → m2a_eval_results.json  (overall + alternative_sites sub-dicts)
 ```
 
-It builds the MANE reference set, subtracts it from the Ensembl sites to isolate the alternative sites,
-and reports two blocks:
+It builds the MANE reference set, subtracts it from the Ensembl sites to isolate the alternative sites, and reports two blocks:
 
 - **`overall`**: all Ensembl sites against every background position.
-- **`alternative_sites`**: the alternative sites against every background position. Sites shared with
-  MANE are set aside, counting as neither positive nor negative. This block also carries
-  **`recall_at_f1_optimal`**: the share of alternative sites each model finds at its own best-F1
-  threshold from the overall block.
+- **`alternative_sites`**: the alternative sites against every background position. Sites shared with MANE are set aside, counting as neither positive nor negative. This block also carries **`recall_at_f1_optimal`**: the share of alternative sites each model finds at its own best-F1 threshold from the overall block.
 
 `--annotation-source gencode` (with a `--gtf`) gives the GENCODE `\` MANE protocol instead.
 
 ### Tissue-stratified recall (M2-S)
 
-Because alternative splicing is context-dependent, alternative-site recall can be stratified by the
-**GTEx tissue whose junctions support each site**. `m2/02_evaluate_tissue_stratified.py` does this over
-the 5 DNase-matched tissues (brain cortex, heart, lung, muscle, liver): it derives the alternative
-sites, builds a per-tissue junction-support index from the GTEx v8 by-tissue table, and reports
-per-tissue recall for base and M2-S.
+Because alternative splicing is context-dependent, alternative-site recall can be stratified by the **GTEx tissue whose junctions support each site**. `m2/02_evaluate_tissue_stratified.py` does this over the 5 DNase-matched tissues (brain cortex, heart, lung, muscle, liver): it derives the alternative sites, builds a per-tissue junction-support index from the GTEx v8 by-tissue table, and reports per-tissue recall for base and M2-S.
 
-Base recall runs locally from the precomputed base scores; **M2-S recall needs the neural eval**, so
-`m2/01_evaluate_alternative_sites.py --dump-site-outcomes` writes a per-site parquet during the alt-site eval
-(`chrom`, `position`, `splice_type`, whether each model called the site at its default call, and each
-model's score for the site's own class, so recall at any threshold can be recomputed later), which `m2/02_evaluate_tissue_stratified.py --meta-outcomes` consumes:
+Base recall runs locally from the precomputed base scores; **M2-S recall needs the neural eval**, so `m2/01_evaluate_alternative_sites.py --dump-site-outcomes` writes a per-site parquet during the alt-site eval (`chrom`, `position`, `splice_type`, whether each model called the site at its default call, and each model's score for the site's own class, so recall at any threshold can be recomputed later), which `m2/02_evaluate_tissue_stratified.py --meta-outcomes` consumes:
 
 ```bash
 # on a pod (dense features): m2/01 dumps per-site outcomes, then m2/02 stratifies
@@ -129,13 +100,7 @@ m2/02_evaluate_tissue_stratified.py --models base,meta --tissues dnase5 \
 ```
 
 !!! warning "Evidence-stratified, not tissue-conditioned"
-    M2-S is tissue-agnostic — it emits one prediction per site. So per-tissue differences reflect
-    *which alternative sites carry junction support in each tissue and how detectable they are*, not
-    tissue-specific prediction. Read it as **recall by tissue of junction support**. The recall it
-    reports is at each model's default call, which for M2-S comes with many false calls, so use it to
-    compare tissues with one another and not as a headline. A tissue-agnostic model should look nearly
-    uniform across tissues, and it does. The Bio Lab UI renders this
-    ([Stage 7](07_reporting.md#presenting-results-the-bio-lab-ui-dashboard)).
+    M2-S is tissue-agnostic: it emits one prediction per site. So per-tissue differences reflect *which alternative sites carry junction support in each tissue and how detectable they are*, not tissue-specific prediction. Read it as **recall by tissue of junction support**. The recall it reports is at each model's default call, which for M2-S comes with many false calls, so use it to compare tissues with one another and not as a headline. A tissue-agnostic model should look nearly uniform across tissues, and it does. The Bio Lab UI renders this ([Stage 7](07_reporting.md#see-the-result-in-the-lab-ui)).
 
 ---
 
@@ -149,9 +114,7 @@ By default `shared/02_evaluate_sequence_model.py`/`m2/01_evaluate_alternative_si
 | Per-chromosome | re-run with `--test-chroms chr1` (one chrom at a time) |
 | Per-gene inference | `--genes BRCA1 TP53 CFTR` |
 
-Note that true **per-gene precision@k / recall@k** (a ranking metric per gene) is the design of the M3
-novel-site evaluator (`m3/01_evaluate_m3_novel.py`), not of `shared/02_evaluate_sequence_model.py`/`m2/01_evaluate_alternative_sites.py`. For M1-S/M2-S, per-gene means
-running inference on named genes, not a per-gene metric breakdown.
+Note that true **per-gene precision@k / recall@k** (a ranking metric per gene) is the design of the M3 novel-site evaluator (`m3/01_evaluate_m3_novel.py`), not of `shared/02_evaluate_sequence_model.py`/`m2/01_evaluate_alternative_sites.py`. For M1-S/M2-S, per-gene means running inference on named genes, not a per-gene metric breakdown.
 
 ---
 
@@ -166,18 +129,12 @@ running inference on named genes, not a per-gene metric breakdown.
 | Base-score / calibration studies | `m1/02_calibration_analysis.py`, `m1/03_modality_ablation.py` (tabular `-P` line) |
 
 !!! note "Calibration is a claim that needs evidence"
-    Only describe a model as "calibrated" when you have the reliability curve / ECE from the
-    calibration path to back it up. Temperature scaling produces `eval_results_calibrated.json` and a
-    fitted temperature — cite those, don't assume calibration from a high PR-AUC.
+    Only describe a model as "calibrated" when you have the reliability curve / ECE from the calibration path to back it up. Temperature scaling produces `eval_results_calibrated.json` and a fitted temperature; cite those, don't assume calibration from a high PR-AUC.
 
 ---
 
-**Reference:** the exhaustive evaluation walkthrough (all modes, cache building, FASTA inference,
-threshold and calibration flags) is
-[`examples/meta_layer/docs/shared/evaluation_tutorial.md`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/shared/evaluation_tutorial.md),
-with the four-mode framing in
-[`evaluation_hierarchy.md`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/shared/evaluation_hierarchy.md).
+**Reference:** the exhaustive evaluation walkthrough (all modes, cache building, FASTA inference, threshold and calibration flags) is [`examples/meta_layer/docs/shared/evaluation_tutorial.md`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/shared/evaluation_tutorial.md), with the four-mode framing in [`evaluation_hierarchy.md`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/shared/evaluation_hierarchy.md).
 
 ---
 
-→ **Next: [Stage 7 — Reporting](07_reporting.md)**
+**Next: [Stage 7: Reporting and promotion](07_reporting.md)**

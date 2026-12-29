@@ -1,99 +1,102 @@
-# Stage 7 — Reporting & Promotion
+# Stage 7: Reporting and promotion
 
-**Pipeline position:** `evaluation → ` **this stage** (the end of the loop)
+**Where this sits:** evaluation → **reporting and promotion**, the last stage of the main path
 
-The final stage turns raw evaluation output into something durable: cross-checked numbers, a
-human-readable results write-up, provenance metadata, and — for a model that earns it — **promotion**
-to canonical status so the rest of the system (inference, the Bio Lab UI) can find it by name.
+Evaluation leaves a few result files in a directory. That is not yet something another person can rely on. This stage turns the files into four durable things: numbers that have been cross-checked, a write-up, a record of how the model was made, and a registry entry that lets the rest of the system load the model by name.
 
----
+!!! abstract "What this stage reads and writes"
+    **Reads:** the result files from [Stage 6](06_evaluation.md) and the model directory from [Stage 4](04_training_m1s.md) or [Stage 5](05_training_m2s.md).
 
-## 1. Machine-readable results
+    **Writes:** a results page, a `MANIFEST.yaml` in the model directory, an updated `output/REGISTRY.md`, and an entry in the `meta_models:` block of the project settings.
 
-Each evaluation run leaves JSON in the model's own directory:
+The steps below are in the order to do them. Promotion comes last, because it is the step other code depends on.
 
-| File | From | Contents |
-|------|------|----------|
-| `best_metrics.json` | training ([Stage 4](04_training_m1s.md)) | best-epoch validation metrics |
-| `eval_results.json` | `shared/02_evaluate_sequence_model.py` | held-out meta-vs-base metrics |
-| `m2a_eval_results.json` | `m2/01_evaluate_alternative_sites.py` | M2-S overall + alternative-site metrics |
-| `eval_ablation_*.json`, `eval_results_calibrated.json` | `shared/02_evaluate_sequence_model.py` diagnostics | ablation / calibration studies |
+## Step 1: know which file holds which number
 
-These are the source of truth. Everything below is derived from them.
+| File | Written by | What it holds |
+|---|---|---|
+| `best_metrics.json` | training (Stage 4) | validation numbers at the best epoch, for choosing an epoch only |
+| `eval_results.json` | `shared/02_evaluate_sequence_model.py` | the meta model against the base model on held-out genes |
+| `m2a_eval_results.json` | `m2/01_evaluate_alternative_sites.py` | M2-S on all Ensembl sites and on the alternative sites |
+| `tissue_stratified.json` | `m2/02_evaluate_tissue_stratified.py` | alternative sites found, per tissue |
+| `eval_ablation_*.json` | `shared/02_evaluate_sequence_model.py --zero-channels …` | the same evaluation with some evidence removed |
 
-## 2. Cross-check the numbers
+These files are the source. Every number in a write-up should be traceable to one of them.
 
-Before quoting a metric in a write-up, reconcile it with the annotation statistics using
-[`examples/meta_layer/m2/03_verify_evaluation_stats.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/m2/03_verify_evaluation_stats.py):
+## Step 2: cross-check before quoting anything
+
+[`examples/meta_layer/m2/03_verify_evaluation_stats.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/m2/03_verify_evaluation_stats.py) recomputes the facts a write-up leans on and prints them next to the numbers in the result files.
 
 ```bash
 python examples/meta_layer/m2/03_verify_evaluation_stats.py --section all
 ```
 
-It recomputes gene/site counts and the Ensembl `\` MANE and GENCODE `\` MANE set differences, then
-reprints the model metrics straight from the result JSONs so the tables in the results docs can't drift
-from the artifacts. It writes nothing — it's a read-and-reprint guard.
+| `--section` | What it prints |
+|---|---|
+| `data` | genes and sites in each annotation, and how many sites are in Ensembl or GENCODE but not in MANE |
+| `metrics` | the scores, read straight from the result files |
+| `comparison` | the models side by side |
+| `all` | all three |
 
-## 3. Human-readable roll-ups
+It writes nothing. Its job is to stop a table in a write-up from drifting away from the files it was copied from. Run it again whenever a result file is regenerated.
 
-The curated write-ups live next to each variant's design notes in
-[`examples/meta_layer/docs/<variant>/`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/)
-as checked-in Markdown — e.g. `m1/m1s_ablation_study.md`, `m2/m2s_ensembl_trained_results.md`,
-`m2/alternative_site_evaluation_results.md`. A new model's results doc should state the base-vs-meta
-comparison at a matched-recall / F1-optimal threshold plus PR-AUC and top-k — the
-[reporting norms from Stage 6](06_evaluation.md) — and link the exact JSON it
-was computed from.
+## Step 3: write the results up
 
-## Presenting results — the Bio Lab UI dashboard
+A results page should let a reader who has never seen the model understand what was measured. The pages under [meta_layer/results/](../../meta_layer/results/README.md) follow one pattern, and a new model's page should too:
 
-For a live, audience-facing view of the base-vs-meta story, the **Bio Lab UI** serves a metrics
-dashboard that reads the promoted eval JSONs directly (no extra scripts needed):
+1. Say what the model predicts, in a sentence or two, before showing any number.
+2. Say what it was scored on: which genes, how many positions, what counts as a positive.
+3. Give the comparison with the base model in terms a reader can picture, such as how many sites each one finds, with each model at its own best threshold. Then give PR-AUC and top-k.
+4. Name the result file each number came from.
 
-```bash
-conda run -n agentic-spliceai python -m server.bio.app   # http://localhost:8005/metrics
-```
+[Stage 6](06_evaluation.md) explains why those are the right measures for a task where true sites are one position in several thousand. Working notes and intermediate analyses belong with the scripts, under [`examples/meta_layer/docs/`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/).
 
-The **Meta-Layer vs Base** section auto-loads the promoted models (from `settings.yaml meta_models`).
-Selecting a run shows headline deltas (for M2-S, alternative-site PR-AUC and the share of alternative sites found at each model's own threshold) and
-grouped base-vs-meta charts (per-class recall / PR-AUC, confusion counts, top-k). When a model's eval
-dir has a `tissue_stratified.json` ([Stage 6](06_evaluation.md#tissue-stratified-recall-m2-s)), a
-**per-tissue recall panel** appears too.
+## Step 4: record how the model was made
 
-This dashboard (`server/bio/`) is distinct from the demo scripts in `examples/UI_integration/`, which
-drive the per-gene **genome view** (cryptic-site overlays, Integrated-Gradients) and the static
-`06_demo_synthesis.py` story-board.
-
-## 4. Provenance
-
-Every model directory carries a `MANIFEST.yaml` recording how it was produced:
+Each model directory carries a `MANIFEST.yaml`. A directory with a manifest is a tracked artifact; one without is scratch.
 
 ```yaml
-status: active
-produced_by: shared/01_train_sequence_model.py --mode m1
-referenced_by: settings.yaml meta_models."m1s.concat_fusion.cleanannot"
+status: active                # active | baseline | experimental | archived | placeholder
+produced_by:
+  - examples/meta_layer/shared/01_train_sequence_model.py --mode m1
+superseded_by: null
+notes: >
+  M1-S on the strand-corrected MANE labels. Held-out results in eval_results.json.
+tags:
+  - arch:concat_fusion
+  - corpus:cleanannot
+referenced_by:
+  - settings.yaml meta_models."m1s.concat_fusion.cleanannot"
 ```
 
-Directory-level provenance rolls up into `output/REGISTRY.md`. Superseded models
-(`m1s_v2_logit_blend/`, `m2s_v2/`, `m2s_v3_baseline_repro/`) are kept, not deleted, with their status
-marked in the manifest — so a comparison can always be reproduced. The full convention is in
-[Output & Artifact Management](../../system_design/output_management.md).
+The registry tool writes a starter manifest and rebuilds the index of everything under `output/`:
 
----
+```bash
+# starter manifest for a new model directory
+python -m agentic_spliceai.registry add output/meta_layer/my_new_run \
+    --status experimental \
+    --produced-by "examples/meta_layer/shared/01_train_sequence_model.py --mode m1" \
+    --tag arch:concat_fusion --tag corpus:cleanannot
 
-## 5. Promotion — making a model canonical
+# rebuild output/REGISTRY.md, then check every manifest
+python -m agentic_spliceai.registry build
+python -m agentic_spliceai.registry validate
+```
 
-A trained checkpoint in `output/meta_layer/…` is not "the" M1-S until it is **promoted** in
-[`config/settings.yaml`](https://github.com/pleiadian53/agentic-spliceai/blob/main/src/agentic_spliceai/splice_engine/config/settings.yaml).
-The `meta_models:` block is a pointer registry:
+A model that has been replaced is not deleted. Its manifest is marked `archived` and names its replacement in `superseded_by`, so an old comparison can still be reproduced. [Output and artifact management](../../system_design/output_management.md) has the full convention.
+
+## Step 5: promote the model
+
+A trained model in `output/meta_layer/` is only a directory until the settings file points at it. The `meta_models:` block in [`settings.yaml`](https://github.com/pleiadian53/agentic-spliceai/blob/main/src/agentic_spliceai/splice_engine/config/settings.yaml) is that pointer.
 
 ```yaml
 meta_models:
-  m1s.concat_fusion.cleanannot:      # <variant>.<arch>.<corpus>
+  m1s.concat_fusion.cleanannot:      # <question>.<network>.<training data>
     name: "M1-S (canonical)"
     variant: "M1-S"
     arch: "concat_fusion"
     corpus: "cleanannot"
-    dir: "output/meta_layer/m1s_v4_cleanannot"   # historical dir name, decoupled
+    dir: "output/meta_layer/m1s_v4_cleanannot"
     base_model: "openspliceai"
   m2s.concat_fusion.cleanannot:
     name: "M2-S (alternative)"
@@ -104,28 +107,40 @@ meta_models:
     base_model: "openspliceai"
 ```
 
-The **key** is the canonical model ID and names all three axes; the **`dir`** is just where the bytes
-live, so checkpoint directories keep their historical names. Retired keys (`m1s_v4_cleanannot`, …)
-still resolve through `META_MODEL_ALIASES`, so older scripts and bookmarked URLs keep working. See
-[Naming convention](../../meta_layer/methods/naming_convention.md); verify with
-`python scripts/check_meta_model_registry.py`.
+Three points about this block:
 
-This block — and *only* this block — decides which directory is canonical. The `arch`/`corpus` fields
-are declarative labels for humans and the consistency checker; the authoritative hyperparameters live
-in the checkpoint's `config.pt`. It is consumed by `model_resources.py`
-(`list_available_meta_models()` / `get_meta_model_config()`), which is how the inference path and the
-Bio Lab UI discover a meta model by name.
+- **The key is the model's name.** It states the question, the network and the training data. Code asks for a model by this key.
+- **`dir` is only a location.** Directories keep whatever name they were created with, so replacing M1-S with a better one means changing this one line.
+- **`base_model` records the pairing.** A meta model was trained on one base model's scores and must be run with the same one.
 
-!!! success "The loop is closed"
-    Once promoted, the model is reachable through the standard resource resolver — the same way every
-    other stage in this series resolved its inputs. A new, better M1-S is shipped by pointing this
-    block at its directory, no code change required.
+The `arch` and `corpus` fields are labels for people. The settings the network was actually built with are in the model's own `config.pt`, and a check compares the two:
 
----
+```bash
+python scripts/check_meta_model_registry.py
+```
+
+It fails if a registry entry disagrees with what is stored in the model directory.
+
+Code finds a promoted model through two functions in `model_resources.py`: `list_available_meta_models()` and `get_meta_model_config()`. The inference path and the Lab UI both go through them. Older names such as `m1s_v4_cleanannot` still resolve to the current keys, so existing scripts and saved links keep working.
+
+## See the result in the Lab UI
+
+Once a model is promoted, the Lab UI shows its evaluation without any extra step.
+
+```bash
+conda run -n agentic-spliceai python -m server.bio.app   # then open http://localhost:8005/metrics
+```
+
+The "Meta-Layer vs Base" section lists the promoted models. Choosing one shows the meta model beside the base model: sites found and missed, PR-AUC per site type, and top-k. For M2-S the headline is the alternative sites. If the model's evaluation directory holds a `tissue_stratified.json`, a per-tissue panel is added.
+
+## Check the result
+
+- `python -m agentic_spliceai.registry validate` passes.
+- `python scripts/check_meta_model_registry.py` passes.
+- The model appears on the `/metrics` page, with the numbers you wrote up.
 
 ## Where to go next
 
-- Run the whole thing at genome scale on a GPU: **[Stage 8 — GPU Pods](08_gpu_pods.md)**.
-- Understand the model internals: [how the meta layer works](../../system_design/meta_layer_architecture.md), and the [system on one page](../../meta_layer/ARCHITECTURE.md).
-- The novel-site (M3) and perturbation (M4) variants reuse Stages 1–3 and swap the training/eval
-  scripts — see the M3/M4 design notes under `examples/meta_layer/docs/`.
+- To run the pipeline genome-wide on a GPU: [Stage 8](08_gpu_pods.md).
+- To build the novel-site model: [Stage 9](09_m3_label_curation.md).
+- To test which evidence a model relies on: the [ablation workflow](../ablation/README.md).
