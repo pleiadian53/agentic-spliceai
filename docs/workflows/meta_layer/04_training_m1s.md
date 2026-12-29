@@ -1,127 +1,128 @@
-# Stage 4 — Training M1-S (Canonical)
+# Stage 4: Training M1-S
 
-**Pipeline position:** `features → ` **this stage** ` → evaluation → reporting`
+**Where this sits:** evidence → **training** → evaluation → reporting
 
-This is where the sequence-level meta model is trained. **M1-S** is the *canonical* refiner: it learns
-to sharpen OpenSpliceAI's per-nucleotide predictions at MANE splice sites using the multimodal
-context from [Stage 3](03_feature_engineering.md). The trainer is a single script driven by two flags —
-`--mode` (which variant) and `--arch` (which architecture).
+This is where a meta model is trained. M1-S answers the first of the four questions: where are the canonical splice sites? It takes the base model's three scores at each nucleotide, looks at the DNA sequence and the evidence around that nucleotide, and returns three improved scores.
 
-!!! abstract "Inputs → Outputs"
-    **Reads:** MANE `splice_sites_enhanced.tsv` (labels), `predictions_{chrom}.parquet` (base scores),
-    reference FASTA, and the dense modality channels (built on the fly, cached per gene).
-    **Writes:** `output/meta_layer/m1s_v4_cleanannot/` — `best.pt`, `final.pt`, `config.pt`,
-    `best_metrics.json`, `train.log`, `gene_cache/`.
+One script trains every sequence-level meta model. This page describes it in full using M1-S as the example. [Stage 5](05_training_m2s.md) and [Stage 10](10_training_m3.md) then cover only what changes for M2-S and M3-S.
 
----
+!!! abstract "What this stage reads and writes"
+    **Reads:** the MANE label table ([Stage 1](01_data_preparation.md)), the base scores ([Stage 2](02_base_scoring.md)), the reference genome, and the evidence files ([Stage 3](03_feature_engineering.md), part A).
+
+    **Writes:** a model directory, `output/meta_layer/m1s_v4_cleanannot/`, holding `best.pt`, `final.pt`, `config.pt`, `best_metrics.json`, `train.log` and a training cache.
 
 ## The command
 
-The trainer is
-[`examples/meta_layer/shared/01_train_sequence_model.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/shared/01_train_sequence_model.py).
-For M1-S, `--mode m1` selects the canonical variant and auto-selects MANE labels:
+The script is [`examples/meta_layer/shared/01_train_sequence_model.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/shared/01_train_sequence_model.py).
 
 ```bash
 python examples/meta_layer/shared/01_train_sequence_model.py \
     --mode m1 \
     --use-shards \
-    --bigwig-cache <bigwig-cache-dir> \
+    --bigwig-cache <track-cache-dir> \
     --output-dir output/meta_layer/m1s_v4_cleanannot
 ```
 
-For a quick local check on a handful of genes before committing to a genome-scale run, add `--smoke`.
-The full genome-scale run is GPU-bound — see the [GPU Pods runbook](08_gpu_pods.md).
+`--mode m1` selects the M1 question and, with it, the MANE labels.
 
----
+Before a full run, add `--smoke`. It trains a tiny model on three genes for one epoch and finishes in seconds, which is enough to confirm that every input is found and every step runs. A full run needs a GPU; see [Stage 8](08_gpu_pods.md).
 
-## What the trainer does — two phases
+## What the script does
 
-`shared/01_train_sequence_model.py` runs in two phases:
+It works in three steps: divide the genes, build a cache, train.
 
-1. **Cache build.** For each gene it assembles the training tensors — the base-score stream, the dense
-   multimodal channels (via `DenseFeatureExtractor`, pulling bigWig / junction / eCLIP values), and the
-   per-position label array — and writes them to a disk-backed per-gene `.npz` cache under
-   `gene_cache/{train,val}/`. With `--use-shards` these are packed into shards
-   (`gene_cache/{train,val}_shards/`) for efficient loading. This phase is the expensive one; it is
-   reused across re-training runs.
-2. **Train.** It streams samples from the cache (`--samples-per-epoch`), trains the `MetaSpliceModel`,
-   tracks validation macro PR-AUC, and checkpoints the best epoch.
+### Step 1: divide the genes
+
+Before anything is computed, every gene is assigned to training, validation or test.
+
+![The 24 chromosomes in a row, with chromosomes 1, 3, 5, 7 and 9 highlighted as test. Three cards below describe the training, validation and test sets, and a note explains that close relatives are removed.](../../images/gene-split.svg)
+
+The split is by chromosome, and it is the same split SpliceAI and OpenSpliceAI used, so the meta model is tested on genes the base model was not trained on either. The removal of close relatives is on by default (`--remove-paralogs`). It compares gene sequences, so it adds several minutes at start-up.
+
+### Step 2: build the cache
+
+For each training and validation gene, the script gathers everything the network will need and saves it as one file.
+
+![Four aligned arrays for one gene: the DNA sequence, the base model's three scores per nucleotide, nine evidence channels per nucleotide, and a label per nucleotide. A dashed box marks one training window of 5,001 nucleotides.](../../images/gene-cache-entry.svg)
+
+| Array | Shape | Where it comes from |
+|---|---|---|
+| `sequence` | length of the gene | the reference genome |
+| `base_scores` | length × 3 | the score files from Stage 2 |
+| `mm_features` | length × 9 | the evidence files from Stage 3, read by `DenseFeatureExtractor` |
+| `labels` | length | the label table from Stage 1 |
+
+The files go to `gene_cache/train/` and `gene_cache/val/` inside the model directory, or to the directory given by `--cache-dir`. With `--use-shards`, they are then packed into one file per chromosome (`train_shards/`, `val_shards/`), from which a training window can be read without loading the whole gene. Use it for any genome-wide run.
+
+Building the cache is the slow part, because it reads the evidence for every nucleotide of every gene. It is done once. A later run that points at the same cache skips straight to training.
+
+Two safeguards run here. If reading an evidence source fails for a gene, that gene is skipped and not cached, so a failed read can never be mistaken for a measured zero. And if any of the nine channels is zero across the whole cache, the script stops, because that means a source was not found at all.
 
 ### Labels { #labels }
 
-The per-position labels are materialized here, from the [Stage 1](01_data_preparation.md) table, by
-`build_splice_labels()`. It produces a `[gene_length]` array over each gene window: the internal
-"chunking" convention (0 = none, 1 = acceptor, 2 = donor) is remapped to the **meta convention** the
-model trains against — **0 = donor, 1 = acceptor, 2 = neither**. Every window position not listed as a
-donor or acceptor in `splice_sites_enhanced.tsv` becomes "neither"; there is no separate negative
-sampling. (The base-score evaluation and the `-P` line use the same labels.)
+The label array is built from the Stage 1 table by `build_splice_labels()`. Every nucleotide in the gene gets one of three values:
 
----
+| Value | Meaning |
+|---:|---|
+| 0 | donor |
+| 1 | acceptor |
+| 2 | neither |
 
-## Selecting the architecture
+A nucleotide listed in the table as a donor or an acceptor gets 0 or 1. Every other nucleotide gets 2. No negatives are sampled or chosen: the "neither" class is simply everything else in the gene, which is why it outnumbers the two site classes by thousands to one.
 
-Two orthogonal choices define the model, and neither lives in a YAML:
+### Step 3: train
 
-| Flag | Default | Effect |
-|------|---------|--------|
-| `--mode {m1,m2,m3}` | `m1` | Variant + label source. `m1` → M1-S, MANE. |
-| `--arch {concat_fusion,xattn_fusion}` | `concat_fusion` | Neural architecture. `concat_fusion` = dilated CNN, three streams concatenated into a 1×1 conv (promoted); `xattn_fusion` = cross-attention fusion (WIP, not yet promoted). Legacy `v3` / `v4_xattn` still accepted, with a warning. |
+Each training example is a window of 5,001 nucleotides cut from one gene. Half the windows are centred on a splice site and half are placed at random, so the network sees plenty of sites without losing sight of how rare they are. The network predicts three scores for every nucleotide in the window and is corrected against the labels.
 
-The chosen architecture's config dataclass (`MetaSpliceConfig` for `concat_fusion`,
-`MetaSpliceXAttnConfig` for `xattn_fusion`) is built by the model factory and **pickled to
-`config.pt`** as the definitive record of how the checkpoint was constructed. Evaluation reloads it
-from there, and `loader.arch_of_config()` maps the class back to its architecture name — which is
-why the class names themselves can never be renamed.
+After each epoch the model is scored on the validation genes, and the best epoch so far is saved as `best.pt`. Training stops early when validation has not improved for `--patience` epochs.
 
-!!! note "Reading `m1s_v4_cleanannot`"
-    The `v4_cleanannot` in the output directory name is the **corpus** generation (clean
-    minus-strand annotation + neuronal-RBP union); the architecture is `concat_fusion`. The
-    canonical ID for this model is `m1s.concat_fusion.cleanannot`, which names both axes —
-    see the [series overview](README.md#3-three-independent-config-levers) and the
-    [naming convention](../../meta_layer/methods/naming_convention.md).
+## Choosing the network
 
----
+| Flag | Default | What it selects |
+|---|---|---|
+| `--mode {m1,m2,m3}` | `m1` | The question, and with it the labels. |
+| `--arch {concat_fusion,xattn_fusion}` | `concat_fusion` | The network. |
 
-## Key hyperparameters
+`concat_fusion` is the network behind every reported result. It has two small encoders, one that reads the DNA sequence and one that reads the base scores together with the nine evidence channels. Their outputs are combined, and the result is blended with the base model's own scores. [How the meta layer works](../../system_design/meta_layer_architecture.md) walks through it with a worked example. `xattn_fusion` is an experimental variant that combines the two encoders with attention.
 
-Sensible defaults are baked in; these are the ones you'll most often touch:
+The settings a model was built with are saved next to it as `config.pt`. Evaluation and inference rebuild the network from that file, so a model directory is self-describing: nothing has to be remembered or passed again on the command line.
+
+!!! note "Reading the directory name"
+    In `m1s_v4_cleanannot`, "v4" and "cleanannot" both describe the training data, not the network. The network is `concat_fusion`. The model's full name, `m1s.concat_fusion.cleanannot`, states question, network and data separately. See the [naming convention](../../meta_layer/methods/naming_convention.md).
+
+## Settings you are most likely to change
 
 | Flag | Default | Notes |
-|------|---------|-------|
-| `--epochs` | 50 | Early stopping via `--patience` (pod runs use 10). |
-| `--lr` | 1e-3 | |
-| `--hidden-dim` | 32 | Frozen at 32 — wider hidden state does not help sparse splice signal. |
-| `--activation` | gelu | |
-| `--samples-per-epoch` | 50000 | Pod runs use 100000. |
-| `--exclude-channels` | — | Drop specific dense channels (channel ablation). |
-| `--use-shards` | off | Pack the `.npz` cache into shards; recommended for genome-scale. |
-| `--device` | auto | `cuda` on pods, `mps`/`cpu` locally. Batch/accum auto-set (cuda 16×1, cpu/mps 4×4). |
+|---|---|---|
+| `--epochs` | 50 | An upper limit. Early stopping usually ends the run sooner. |
+| `--patience` | 10 | Epochs without improvement before stopping. |
+| `--samples-per-epoch` | 50,000 | Windows drawn per epoch. The genome-wide runs use 100,000. |
+| `--lr` | 1e-3 | Learning rate. |
+| `--hidden-dim` | 32 | Width of the network. Wider settings did not help on this task. |
+| `--window-size` | 5,001 | Nucleotides per training window. |
+| `--exclude-channels <names>` | none | Leaves the named evidence channels out. A model trained this way must be evaluated with the same exclusion. |
+| `--device` | `auto` | `cuda` when a GPU is present, otherwise the CPU. Batch size follows the device. |
+| `--checkpoint <path>` | none | Continues from a saved model. |
 
----
-
-## Artifacts produced
-
-The output directory is a self-contained model bundle:
+## What the model directory contains
 
 | File | Contents |
-|------|----------|
-| `best.pt` | Best-epoch `state_dict` (the checkpoint used for eval and promotion). |
-| `final.pt` | Last-epoch `state_dict`. |
-| `config.pt` | Pickled architecture config (`MetaSpliceConfig`) — the architecture record. |
-| `best_metrics.json` | `{epoch, loss, accuracy, pr_aucs{donor,acceptor,neither}, macro_pr_auc}` on validation. |
-| `train.log` | Full tee'd training log. |
-| `gene_cache/` | Disk-backed `.npz` cache (+ shards) — reused across runs. |
-| `MANIFEST.yaml` | Provenance (added at promotion, [Stage 6](07_reporting.md)). |
+|---|---|
+| `best.pt` | The weights from the best validation epoch. This is the model that gets evaluated and promoted. |
+| `final.pt` | The weights from the last epoch. |
+| `config.pt` | The settings the network was built with. |
+| `best_metrics.json` | Validation loss, accuracy and PR-AUC at the best epoch. |
+| `train.log` | Everything the run printed, starting with the exact command line. |
+| `gene_cache/` | The training cache from step 2, unless `--cache-dir` put it elsewhere. |
+| `MANIFEST.yaml` | A provenance record, added when the model is promoted ([Stage 7](07_reporting.md)). |
 
-### Reading `best_metrics.json`
+!!! warning "`best_metrics.json` is for choosing an epoch, not for reporting"
+    The numbers in this file are computed on validation windows, half of which were deliberately centred on a splice site, and the PR-AUC it reports averages in the "neither" class, which is nearly perfect for any model. Both choices make the numbers higher than a fair test would give. They are the right tool for comparing one epoch with the next and the wrong tool for saying how good the model is. The number to report comes from [Stage 6](06_evaluation.md), which scores every nucleotide of the held-out test genes.
 
-`macro_pr_auc` is the headline: the mean of the donor/acceptor/neither PR-AUCs at the best validation
-epoch. The promoted M1-S reaches a validation macro PR-AUC of **0.998** (epoch 8) — a strong canonical
-refiner. This is a **validation** figure used to pick the best epoch. It is computed on sampled
-training-style windows and averages in the near-perfect `neither` class, so it reads higher than the
-held-out test numbers and is not comparable with them. The held-out **test** comparison against the
-base model (the number you report) comes from [Stage 6](06_evaluation.md), not from this file.
+## Check the result before moving on
 
----
+- `train.log` shows the gene split near the top. Confirm that the test chromosomes are 1, 3, 5, 7 and 9 and that the training set has genes.
+- The same log reports the cache build. No evidence channel should be reported as empty.
+- `best.pt`, `config.pt` and `best_metrics.json` exist, and the validation PR-AUC printed for each epoch in `train.log` rises over the first few epochs.
 
-→ **Next: [Stage 5 — Training M2-S](05_training_m2s.md)**
+**Next: [Stage 5: Training M2-S](05_training_m2s.md)**
