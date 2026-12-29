@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 402" width="860" height="402" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 372" width="860" height="372" role="img" aria-labelledby="t d">
 <title id="t">The parts of the base layer and how a request flows through them</title>
 <desc id="d">A request made on the command line or in Python names a predictor. The registry finds it among openspliceai, spliceai, splicebert_classifier or a model you add. Shared steps then extract gene sequences, cut them into windows with context, run the model and map the output to genome coordinates. The result is one table with a row per nucleotide, which the meta layer, evaluation and the Lab UI all read.</desc>
-<rect width="860" height="402" fill="#ffffff"/>
+<rect width="860" height="372" fill="#ffffff"/>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
 <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
 <text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">THE BASE LAYER ON ONE PAGE</text>
@@ -61,6 +61,5 @@
 <rect x="704" y="302" width="96" height="38" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
 <text x="752.0" y="325.0" font-size="11" fill="#0f172a" font-weight="700" text-anchor="middle" >the Lab UI</text>
 <path d="M 470 321 L 498 321" stroke="#27ae60" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
-<text x="170" y="384" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >For a whole genome, a chunked workflow repeats the shared steps a few hundred genes at a time and can resume after a stop.</text>
 </g>
 </svg>

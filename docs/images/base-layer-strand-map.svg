@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 294" width="860" height="294" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" width="860" height="250" role="img" aria-labelledby="t d">
 <title id="t">How a model's output positions map back to genome coordinates on each strand</title>
 <desc id="d">Two panels for a five-nucleotide gene at coordinates 100 to 104. On the forward strand, output index 0 maps to coordinate 100 and index 4 to 104. On the reverse strand the order is mirrored: index 0 maps to 104 and index 4 to 100, because the gene is read from its higher coordinate to its lower one.</desc>
-<rect width="860" height="294" fill="#ffffff"/>
+<rect width="860" height="250" fill="#ffffff"/>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
 <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
 <text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">FROM THE MODEL'S OUTPUT ORDER BACK TO GENOME COORDINATES</text>
@@ -65,7 +65,5 @@
 <rect x="732" y="204" width="44" height="26" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
 <text x="754" y="221" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">104</text>
 <line x1="430" y1="56" x2="430" y2="236" stroke="#e2e8f0" stroke-width="1.2" />
-<text x="24" y="262" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >A reverse-strand gene is handed to the model already reverse-complemented, so the first score it returns belongs to the</text>
-<text x="24" y="277" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >highest coordinate. One function, genomic_positions_for_indices, holds this rule for the whole base layer.</text>
 </g>
 </svg>

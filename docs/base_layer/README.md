@@ -24,11 +24,15 @@ Here is one small gene scored by two of them.
 
 ![The gene DGCR6 with its five exons. Two panels show the scores OpenSpliceAI and the SpliceBERT-derived predictor give at the gene's eight annotated splice sites. All eight score well above 0.5 in both, and no other position does.](../images/base-layer-one-gene-two-models.svg)
 
+Both find all eight sites, and neither gives any other position in the gene a score above 0.5.
+
 The numbers in the results pages of this documentation were produced with OpenSpliceAI as the base model. That is one choice for the slot, not a property of the system.
 
 ## How the pieces fit
 
 ![A request names a predictor. The registry finds it. Shared steps extract gene sequences, cut them into windows with context, run the model and map the output to genome coordinates. The result is one table that the meta layer, evaluation and the Lab UI read.](../images/base-layer-components.svg)
+
+You name a model. A registry finds it. Shared steps fetch the gene's sequence, run the model and place each score on the genome. What comes back is one table, the same shape whichever model produced it. For a whole genome, a chunked workflow repeats those steps a few hundred genes at a time and can resume after a stop.
 
 ## Pages in this section
 

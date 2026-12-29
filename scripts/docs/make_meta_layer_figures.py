@@ -901,7 +901,7 @@ for row, (name, scores) in enumerate(DG_SCORES.items()):
         b += [line(gx(pos), base, gx(pos), base - 70 * sc, col, 2.2), f'<circle cx="{gx(pos):.1f}" cy="{base - 70 * sc:.1f}" r="3.4" fill="{col}"/>']
 b += [rect(70, 338, 12, 10, BLUE, None, 0, 2), t(88, 347, "donor score", 10.5, MID),
       rect(170, 338, 12, 10, RED, None, 0, 2), t(188, 347, "acceptor score", 10.5, MID),
-      t(300, 347, "Each stem is the score at one annotated site. Every other position scores below 0.5 in both models.", 10.5, MUTE)]
+      t(300, 347, "each stem: the score at one annotated splice site", 10.5, MUTE)]
 svg("base-layer-one-gene-two-models.svg", 366,
     "Two base models scoring the same gene",
     "The gene DGCR6 drawn with its five exons. Below it, two panels show the scores two base models give at the "
@@ -931,9 +931,8 @@ for k, (lab, col) in enumerate([("donor", BLUE), ("acceptor", RED), ("neither", 
         b.append(rect(274, yy, 214, 11, "#e2e8f0", None, 0, 2))
         b += [rect(sx - 4, yy, 8, 11, "#f8fafc", None, 0, 0) for sx in (318, 402, 446)]
 b += [rect(315, 252, 6, 11, BLUE, None, 0, 1), rect(443, 252, 6, 11, BLUE, None, 0, 1), rect(399, 267, 6, 11, RED, None, 0, 1),
-      t(560, 262, "5,000 positions out,", 10.5, MID, 700), t(560, 276, "three probabilities each", 9.8, MUTE),
-      t(24, 320, "The surroundings let the model judge a site by what lies up to 5,000 nucleotides on either side. Past the ends of the gene they are blank.", 10.5, MUTE)]
-svg("base-layer-blocks.svg", 338,
+      t(560, 262, "5,000 positions out,", 10.5, MID, 700), t(560, 276, "three probabilities each", 9.8, MUTE)]
+svg("base-layer-blocks.svg", 308,
     "How a gene is cut into blocks and shown to the model with context",
     "A gene is cut into consecutive blocks of 5,000 nucleotides, with blank fill completing the last block. Each block "
     "is given to the model together with the 5,000 nucleotides before it and the 5,000 after it, 15,000 in all. The "
@@ -956,10 +955,8 @@ def strand_panel(x0, title, sub, coords, color):
 
 b = strand_panel(40, "A gene on the forward strand", "The model reads it left to right.", [100, 101, 102, 103, 104], BLUE)
 b += strand_panel(460, "A gene on the reverse strand", "The model reads it right to left.", [104, 103, 102, 101, 100], "#94a3b8")
-b += [line(430, 56, 430, 236, RULE, 1.2),
-      t(24, 262, "A reverse-strand gene is handed to the model already reverse-complemented, so the first score it returns belongs to the", 10.5, MUTE),
-      t(24, 277, "highest coordinate. One function, genomic_positions_for_indices, holds this rule for the whole base layer.", 10.5, MUTE)]
-svg("base-layer-strand-map.svg", 294,
+b += [line(430, 56, 430, 236, RULE, 1.2)]
+svg("base-layer-strand-map.svg", 250,
     "How a model's output positions map back to genome coordinates on each strand",
     "Two panels for a five-nucleotide gene at coordinates 100 to 104. On the forward strand, output index 0 maps to "
     "coordinate 100 and index 4 to 104. On the reverse strand the order is mirrored: index 0 maps to 104 and index 4 "
@@ -993,9 +990,8 @@ b += [arrow([(485, 256), (485, 290)])]
 b += comp(170, 292, 300, 58, "chrom, position, donor_prob, acceptor_prob", "one row per nucleotide", GREEN, GREEN_BG, True)
 for k, name in enumerate(["the meta layer", "evaluation", "the Lab UI"]):
     b += comp(500 + k * 102, 302, 96, 38, name, None, "#cbd5e1", "#ffffff")
-b += [arrow([(470, 321), (498, 321)], GREEN, 1.4, "a"),
-      t(170, 384, "For a whole genome, a chunked workflow repeats the shared steps a few hundred genes at a time and can resume after a stop.", 10.5, MUTE)]
-svg("base-layer-components.svg", 402,
+b += [arrow([(470, 321), (498, 321)], GREEN, 1.4, "a")]
+svg("base-layer-components.svg", 372,
     "The parts of the base layer and how a request flows through them",
     "A request made on the command line or in Python names a predictor. The registry finds it among openspliceai, "
     "spliceai, splicebert_classifier or a model you add. Shared steps then extract gene sequences, cut them into "
@@ -1099,14 +1095,10 @@ for r, (pos, d_, a_, n_, hot) in enumerate(ROWS_):
         col = BLUE_D if (bold and hot == "d") else (RED_D if bold else MID)
         b.append(t(cx + (w_ - 4) / 2, yy + 15, val, 10, col, 700 if bold else 400, "middle", MONO))
 b += [line(490, 250, 816, 250, RULE, 1), t(490, 268, "L rows, one per nucleotide. Three probabilities per row, summing to 1.", 10.2, MID),
-      t(490, 284, "The third class means the nucleotide is not a splice site.", 10.2, MUTE),
-      rect(24, 322, 812, 34, "#f3f7fb", "#b6cbe0", 1.1, 7),
-      t(40, 343, "Because the output has the same shape every time, nothing downstream changes when the model does:", 10.8, MID),
-      t(612, 343, "the meta layer, evaluation, the Lab UI.", 10.8, INK, 700)]
-svg("base-model-swap.svg", 372,
+      t(490, 284, "The third class means the nucleotide is not a splice site.", 10.2, MUTE)]
+svg("base-model-swap.svg", 322,
     "Swapping the base model without changing anything downstream",
     "A DNA sequence of L nucleotides enters a slot. Four models are shown for the slot: OpenSpliceAI, which is in use, "
     "SpliceAI, a SpliceBERT model with a classifier, and a model you add. Whichever is in the slot, the output is the "
-    "same: L rows, one per nucleotide, each with a donor, acceptor and neither probability that sum to 1. Because the "
-    "output has the same shape every time, the meta layer, evaluation and the Lab UI are unchanged.",
+    "same: L rows, one per nucleotide, each with a donor, acceptor and neither probability that sum to 1.",
     "ANY MODEL CAN FILL THE SLOT IF ITS OUTPUT HAS THIS SHAPE", b)
