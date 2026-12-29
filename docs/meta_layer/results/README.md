@@ -18,7 +18,7 @@ This page is the index: what each model asks, what came out, and the conventions
 | **[M3](m3_novel.md)** | Is it a site no annotation records at all? | RNA-seq junction evidence | research |
 | **M4** | How does its use change when a regulator is removed? | perturbation experiments | research, no trained model |
 
-These are four different questions rather than four difficulty levels. Each sits further from what an annotation records than the last, so the evidence available to answer it gets thinner, but that is a consequence of the question rather than the reason the four exist.
+The four serve different purposes. They also differ in how much has been recorded to learn from: a curated annotation for M1, a broader one for M2, only sequencing reads for M3, and only experiments that measure a change for M4.
 
 ## What came out
 

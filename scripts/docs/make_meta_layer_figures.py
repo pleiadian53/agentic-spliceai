@@ -494,3 +494,53 @@ svg("pr-auc-walk.svg", 392,
     "model's line starts high and falls to 0.20; a random ordering sits at 0.20 throughout, because it finds sites at "
     "the rate they occur. For real splice sites that rate is about 1 in 6,800.",
     "HOW PR-AUC IS COMPUTED, ON TEN POSITIONS", b)
+
+# ───────────────────────── 12. the base model is a slot ─────────────────────────
+b = [t(24, 62, "Base models", 12.5, INK, 700), t(300, 62, "The contract", 12.5, INK, 700), t(640, 62, "What consumes it", 12.5, INK, 700)]
+models = [("SpliceAI", "the original sequence model", "plain"),
+          ("OpenSpliceAI", "used for the results in these pages", "used"),
+          ("SpliceBERT-derived predictor", "a foundation model plus a classifier", "plain"),
+          ("Your model", "anything that meets the contract", "open")]
+for i, (name, sub_, kind) in enumerate(models):
+    y = 76 + i * 54
+    if kind == "used":
+        b.append(rect(24, y, 216, 44, "#eef4fa", BLUE, 1.4, 5))
+    elif kind == "open":
+        b.append(rect(24, y, 216, 44, "#ffffff", "#cbd5e1", 1.3, 5, 'stroke-dasharray="5 4"'))
+    else:
+        b.append(rect(24, y, 216, 44, "#ffffff", "#cbd5e1", 1.3, 5))
+    b += [t(36, y + 19, name, 11.5, BLUE_D if kind == "used" else (MID if kind == "open" else INK), 700),
+          t(36, y + 35, sub_, 10, MUTE), arrow([(240, y + 22), (300, 150 + i * 16)])]
+b += [rect(300, 76, 270, 206, "#fffbeb", YEL, 1.4, 6), t(316, 100, "For every nucleotide, three probabilities", 11.5, INK, 700),
+      t(316, 116, "that add up to 1", 10.5, MUTE)]
+seq = "CAGGTAAGT"
+don = [0.00, 0.01, 0.01, 0.96, 0.01, 0.00, 0.00, 0.01, 0.00]
+acc = [0.01, 0.00, 0.02, 0.00, 0.00, 0.01, 0.00, 0.00, 0.01]
+for j, ch in enumerate(seq):
+    x = 392 + j * 19
+    if j == 3:
+        b.append(rect(x - 9, 136, 18, 96, "#fde68a", rx=3))
+    b.append(t(x, 150, ch, 11, INK, 700, "middle", MONO))
+for r, (lab, vals) in enumerate([("donor", don), ("acceptor", acc), ("neither", [round(1 - d - a, 2) for d, a in zip(don, acc)])]):
+    y = 174 + r * 22
+    b.append(t(316, y, lab, 10.5, MID, 600))
+    for j, v in enumerate(vals):
+        strong = v > 0.5
+        b.append(t(392 + j * 19, y, f"{v:.2f}"[1:] if v < 1 else "1.0", 9, BLUE_D if (strong and r == 0) else (MID if strong else LINE),
+                   700 if strong else 400, "middle"))
+b += [t(316, 254, "The highlighted position is a donor site.", 10, "#8a6d1f"),
+      t(316, 270, "One table like this per gene, whatever the model.", 10, "#8a6d1f"),
+      arrow([(570, 178), (640, 178)]), rect(640, 76, 196, 206, "#ffffff", "#cbd5e1", 1.3, 6)]
+for i, s in enumerate(["the meta layer, M1 to M4", "evaluation", "variant scoring", "the Lab UI"]):
+    b += [rect(654, 92 + i * 46, 168, 32, PALE, rx=5), t(738, 112 + i * 46, s, 11, MID, 600, "middle")]
+b += [t(24, 312, "Adding a base model is a registration step. Nothing on the right has to change, because all of it reads the same table.", 10.5, MID),
+      t(24, 329, "One caveat: a meta model learns from one base model's scores, so pairing it with a different base model means retraining it.", 10.5, MUTE)]
+svg("base-model-slot.svg", 346,
+    "The base model is a slot: any model that meets the output contract can fill it",
+    "On the left, four base models: SpliceAI, OpenSpliceAI, which is used for the results in these pages, a predictor "
+    "built on SpliceBERT embeddings, and a placeholder for any other model. Each feeds the same contract, shown in the "
+    "middle: for every nucleotide, three probabilities for donor, acceptor and neither that add up to 1, illustrated "
+    "on a nine-base sequence in which one position is a donor site. On the right are the consumers of that format: "
+    "the meta layer, evaluation, variant scoring and the Lab UI. Adding a base model does not change anything "
+    "downstream, though a meta model has to be retrained for a different base model.",
+    "THE BASE MODEL IS A SLOT", b)

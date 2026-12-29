@@ -6,6 +6,8 @@ The meta layer sits on top of a frozen base model (for example OpenSpliceAI, Spl
 
 The base model is a slot, not a fixed choice: any model that returns a donor, acceptor and neither score for every nucleotide can fill it, including a predictor built on a genomic foundation model. Three are registered today. The measured results in this documentation use OpenSpliceAI, as one instance of that slot.
 
+![Four base models on the left, SpliceAI, OpenSpliceAI, a SpliceBERT-derived predictor and a placeholder for any other, all feeding one contract: three probabilities per nucleotide for donor, acceptor and neither. The meta layer, evaluation, variant scoring and the Lab UI consume that format](../../images/base-model-slot.svg)
+
 This page is the orientation: what each model asks, what distinguishes them, and where the detail lives. It links out rather than restating, so it should stay short enough to read in one sitting.
 
 | Looking for | Go to |
@@ -19,20 +21,20 @@ This page is the orientation: what each model asks, what distinguishes them, and
 
 ---
 
-## 1. Four questions, not four difficulty levels
+## 1. Four questions, four purposes
 
-Four people come to a splice-site model with different needs.
+Four people come to a splice-site model wanting different things.
 
-1. A clinician asks *"is this position a donor or an acceptor?"* and needs to be right about the sites every reference already agrees on.
+1. A molecular biologist asks *"where are the splice sites in this gene?"* and needs to be right about the sites every reference already agrees on.
 2. A genomics researcher asks *"which sites are used here but not in the reference transcript?"* and needs sites that are annotated somewhere, just not in the curated set.
 3. A computational biologist asks *"are there splice sites here that no database records?"* and has no label to train on at all.
 4. A precision-medicine team asks *"what changes when this regulator is lost, or this variant is present?"* and needs a prediction about a condition the reference genome does not describe.
 
-These differ in what evidence exists, what counts as ground truth, and how rare the positive signal is. One model serving all four would compromise on all four.
+The four differ in purpose, and with it in what evidence exists, what counts as ground truth, and how rare the positive signal is. One model serving all four would compromise on all four, so each has its own.
 
 ![The same four-exon gene drawn four times, once per question: the sites a curated annotation contains, an alternative site in a broader annotation, a cryptic exon in no annotation, and a site used only after a regulator is knocked down](../../images/agentic-spliceai-task-hierarchy.svg)
 
-Each question sits further from what an annotation records than the last, so the labels available to answer it get thinner. That is a **consequence** of the question, not the reason the four exist, and it does not mean the same techniques help progressively more. They do not: see section 6.
+They also differ in how much has been recorded to learn from. M1 has a curated annotation, M2 a broader one, M3 only sequencing reads at positions no annotation lists, and M4 only experiments that measure a change. Each model's design follows from what its question has to work with, as section 4 sets out.
 
 ## 2. Two model lines: `-P` and `-S`
 
