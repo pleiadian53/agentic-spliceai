@@ -34,7 +34,7 @@ A reference for every column the feature pipeline can add to a table, grouped by
 
 ### Group 1: Model Output
 
-#### base_scores (43 columns)
+#### base_scores (43 columns) { #base-scores }
 
 Derives ~43 engineered features from the three raw per-nucleotide probabilities (`donor_prob`, `acceptor_prob`, `neither_prob`) output by the base model. All features are **derived** via vectorized Polars expressions. Context-aware features use `.over('gene_id')` to prevent cross-gene leakage.
 
@@ -50,14 +50,14 @@ Source file: `modalities/base_scores.py`
 
 **Context scores (4 columns, default window=2)**
 
-Raw predicted splice probabilities at neighboring positions, extracted via `shift()` within gene groups.
+Raw predicted splice probabilities at the neighbouring rows of the table, extracted via `shift()` within gene groups. `m` is the row before in genomic coordinates and `p` the row after. In a table holding every position these are the adjacent nucleotides; in a sampled table they are the nearest kept positions (see [the note on neighbours](02_the_nine_modalities.md#base-scores)).
 
 | Column | Description |
 |--------|-------------|
-| `context_score_m2` | Max(donor, acceptor) probability 2 positions upstream |
-| `context_score_m1` | Max(donor, acceptor) probability 1 position upstream |
-| `context_score_p1` | Max(donor, acceptor) probability 1 position downstream |
-| `context_score_p2` | Max(donor, acceptor) probability 2 positions downstream |
+| `context_score_m2` | Max(donor, acceptor) probability 2 rows before |
+| `context_score_m1` | Max(donor, acceptor) probability 1 row before |
+| `context_score_p1` | Max(donor, acceptor) probability 1 row after |
+| `context_score_p2` | Max(donor, acceptor) probability 2 rows after |
 
 **Derived probability features (7 columns)**
 

@@ -59,6 +59,26 @@ The extractor reads the same public data as the feature tables: the conservation
 !!! warning "A failed read is an error, not a zero"
     If a track cannot be read, the extractor stops and reports it. It does not fill the channel with zeros, because a zero is a real measurement ("no reads here") and the two must not be confused.
 
+## Telling "no data" from "measured zero"
+
+A channel is a number at every position, so it cannot be left blank. Where a track holds no value for a position, the channel stores 0. That is also the number for a real measurement of zero.
+
+For junction reads the two mean the same thing: no reads is the measurement. For conservation they do not. A position that is missing from the cross-species alignment and a position that is free to change both read as 0, although only the second says anything about selection.
+
+One pair of channels already keeps the two apart. `junction_has_support` says *whether* there is anything to read, and `junction_log1p` says *how much*. The first is an indicator: it marks where the second carries information.
+
+**The design choice.** The same pattern can be given to every group of evidence: one indicator channel each for conservation, histone marks, accessibility, junction reads and protein binding, set to 1 where the group has data and 0 where it does not. The indicator acts as a mask. Wherever it is 0, the network learns to disregard that group's values and rely on the rest.
+
+| Without indicators | With one indicator per group |
+|---|---|
+| a missing value and a measured zero are the same number | the two are distinguishable |
+| every group of evidence must be present to run the model | a group can be absent, and the model is told so |
+| asking what a group contributes means retraining without it | the group can be switched off at prediction time |
+
+An indicator only works if it varies during training. On the reference genome each group is present almost everywhere, so a network would see 1 throughout and learn nothing from it. Training therefore has to blank a randomly chosen group now and then, with its indicator set to 0 (often called modality dropout), so that the network practises predicting without each kind of evidence.
+
+This matters most for evidence that will not always exist: a cell type with no accessibility data, a new assay, or an optional group such as [foundation-model embeddings](02_the_nine_modalities.md#fm-embeddings). The current models read the nine channels above and do not yet carry these indicators.
+
 ## Computed once per gene
 
 Reading the tracks is the slow part, so it is done once. For each gene the sequence, the base scores, the nine channels and the labels are saved together in one file, and training reads those files. The [training stage](../workflows/meta_layer/04_training_m1s.md) describes the file, and the [meta-layer architecture](../system_design/meta_layer_architecture.md) shows how the network combines the channels with the sequence.

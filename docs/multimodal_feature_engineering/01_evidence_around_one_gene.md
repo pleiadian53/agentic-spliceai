@@ -8,7 +8,7 @@ Before any pipeline, it helps to look at the evidence itself. This page takes on
 
 ## Reading the rows
 
-**The base model** gives ten sharp spikes, one at each annotated splice site: blue for donors, red for acceptors. Everywhere else it is near zero. This is the starting point the other rows add to.
+**The base model** gives ten sharp spikes, one at each annotated splice site: blue for donors, red for acceptors. Everywhere else it is near zero. This is the starting point the other rows add to. The feature table also carries 43 columns that describe the shape of these scores around a position. They are computed from this row and add no new measurement, so they have no row of their own here; [page 2 enlarges this row](02_the_nine_modalities.md#base-scores) to show them.
 
 **Conservation** measures how little a position has changed across species. Both rows rise over the exons and fall in the introns. Exons code for protein, so changes there are usually harmful and are removed by selection.
 

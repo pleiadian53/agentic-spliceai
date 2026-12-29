@@ -1244,3 +1244,52 @@ svg("feature-two-forms.svg", 308,
     "and by analysis. Right: dense channels with one number per channel at every nucleotide of a gene, nine channels, "
     "read by the sequence models.",
     "THE SAME EVIDENCE, STORED IN TWO FORMS", b)
+
+# ───────────────────────── 34. zooming in on the base model's scores ─────────────────────────
+# Real OpenSpliceAI scores for TARDBP (chr1:11,012,654-11,025,491, + strand), read at every position.
+ZOOM_SITES = [(89, "D", 0.830), (1062, "A", 0.983), (1311, "D", 0.999), (4190, "A", 0.998), (4353, "D", 0.998),
+              (6079, "A", 0.999), (6219, "D", 0.999), (7775, "A", 0.997), (7945, "D", 0.998), (9470, "A", 0.950)]
+ZOOM_LEN = 12838
+ZOOM_PANELS = [  # title, coordinate, index in gene, letters at -2..+2, donor score at -2..+2, facts
+    ("A strong donor", "chr1:11,013,965", 1311, "AGGTT", [3.5e-7, 2.8e-5, 0.9987, 3.5e-5, 1.3e-7],
+     [("score", "0.999"), ("above its neighbours", "+0.999"), ("splice against neither", "+6.6"), ("uncertainty", "0.01")]),
+    ("A weak look-alike", "chr1:11,013,012", 358, "CGGTA", [4.8e-7, 4.0e-6, 0.0546, 1.1e-6, 6.2e-6],
+     [("score", "0.055"), ("above its neighbours", "+0.055"), ("splice against neither", "−2.9"), ("uncertainty", "0.21")]),
+]
+sx = lambda i: 40 + 780 * i / ZOOM_LEN
+b = [t(40, 64, "TARDBP: the base model's score at every position of the gene", 10.5, MID),
+     line(40, 112, 820, 112, LINE, 1.2)]
+for i, kind, s in ZOOM_SITES:
+    b.append(line(sx(i), 112, sx(i), 112 - 38 * s, BLUE if kind == "D" else RED, 2.2))
+b += [line(sx(358), 112, sx(358), 112 - 38 * 0.0546, BLUE, 2.2),
+      rect(680, 54, 10, 3, BLUE, None, 0, 1), t(694, 59, "donor", 9.5, MUTE), rect(740, 54, 10, 3, RED, None, 0, 1), t(754, 59, "acceptor", 9.5, MUTE)]
+for k, (title, coord, idx, letters, scores, facts) in enumerate(ZOOM_PANELS):
+    x0 = 24 + k * 412
+    tag = "ab"[k]
+    b += [rect(sx(idx) - 5, 72, 10, 44, "none", "#475569", 1, 2), t(sx(idx), 128, tag, 10.5, INK, 700, "middle"),
+          rect(x0, 140, 400, 206, "#ffffff", "#cbd5e1", 1.2, 8),
+          f'<circle cx="{x0 + 26}" cy="160" r="9" fill="{INK}"/>', t(x0 + 26, 164, tag, 10.5, "#ffffff", 700, "middle"),
+          t(x0 + 42, 164, title, 12.5, INK, 700), t(x0 + 16, 184, coord + " and the two positions on each side", 10, MUTE),
+          line(x0 + 20, 300, x0 + 236, 300, LINE, 1.1)]
+    for j, (ch, s) in enumerate(zip(letters, scores)):
+        bx = x0 + 28 + j * 42
+        h = max(100 * s, 1.2)
+        b += [rect(bx, 300 - h, 32, h, BLUE if j == 2 else "#b6c8da", None, 0, 2),
+              t(bx + 16, 300 - h - 5, f"{s:.3f}" if s >= 0.001 else "&lt;0.001", 9.5, INK if j == 2 else MUTE, 700 if j == 2 else 400, "middle"),
+              t(bx + 16, 316, ch, 12, INK if j == 2 else MID, 700 if j == 2 else 400, "middle", MONO),
+              t(bx + 16, 332, ["−2", "−1", "here", "+1", "+2"][j], 9.5, MUTE, 400, "middle")]
+    for j, (lab, val) in enumerate(facts):
+        b += [t(x0 + 256, 212 + j * 30, lab, 9.5, MUTE), t(x0 + 256, 226 + j * 30, val, 12, INK, 700)]
+GROUPS = [("the three scores", 3), ("scores of the neighbours", 4), ("the three scores compared", 7), ("the neighbourhood summarised", 3),
+          ("shape of the donor peak", 11), ("shape of the acceptor peak", 11), ("donor against acceptor", 4)]
+b.append(t(24, 376, "43 columns are computed from these numbers", 11, INK, 700))
+for j, (lab, n) in enumerate(GROUPS):
+    gx, gy = 24 + (j % 4) * 204, 388 + (j // 4) * 36
+    b += [rect(gx, gy, 196, 28, BASE_BG, BASE_C, 1, 6), t(gx + 10, gy + 18, lab, 10, INK), t(gx + 186, gy + 18, str(n), 11, INK, 700, "end")]
+svg("base-score-zoom.svg", 468,
+    "Zooming in on the base model's scores",
+    "Top: the base model's score along TARDBP, with ten tall spikes at the reference splice sites. Two positions are "
+    "enlarged. A strong donor at chr1:11,013,965 scores 0.999 with neighbours below 0.001. A weak look-alike at "
+    "chr1:11,013,012 scores 0.055, also with neighbours below 0.001. Below: the seven groups of columns computed from "
+    "these numbers, 43 in total.",
+    "ZOOMING IN ON ONE ROW: THE BASE MODEL'S SCORES", b)
