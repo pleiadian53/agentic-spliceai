@@ -1,118 +1,93 @@
-# Stage 11 — M3 Evaluation (Anti-Circular)
+# Stage 11: Evaluating M3
 
-**Pipeline position:** `10 training → ` **this stage** ` → reporting (Stage 7)`
+**Where this sits:** training M3 → **evaluating M3** → reporting (Stage 7)
 
-Novel-site evaluation cannot reuse the M1-S/M2-S protocol
-([Stage 6](06_evaluation.md)), because evaluating a novel-site model against the annotation it trained
-on is **circular**. M3 has its own evaluator built around three principles — *independent truth*,
-*held-out chromosomes*, and *per-gene (within-gene) ranking* — with the novelty post-filter applied as
-part of the metric. The methodology is [methods §6](../../meta_layer/methods/06_m3_novel_site_formulation.md#6-anti-circular-evaluation-the-core-contribution);
-this stage is how to run it.
+The evaluation in [Stage 6](06_evaluation.md) scores a model against an annotation. That cannot work for M3. Its whole purpose is to find sites that are not in any annotation, so an annotation has nothing to score it against. This stage uses a different test, built on three ideas: truth that comes from somewhere other than the training labels, chromosomes the model never trained on, and ranking inside each gene.
 
-!!! abstract "Inputs → Outputs"
-    **Reads:** a checkpoint (M3-S) or booster (M3-R), the D1/D2 truth sets, the annotation mask, and a
-    per-gene `.npz` cache (recognizer) or the feature parquets (refiner).
-    **Writes:** `m3_eval_metrics.json` + a comparison table (base vs each model on D1 / D1_hiconf / D2).
+!!! abstract "What this stage reads and writes"
+    **Reads:** a trained M3-S or M3-R model ([Stage 10](10_training_m3.md)), the two truth sets and the mask of known sites ([Stage 9](09_m3_label_curation.md)), and an evaluation cache.
 
----
+    **Writes:** `m3_eval_metrics.json` and a readable table, `m3_eval_summary.md`, in `output/meta_layer/m3_eval_d1/`.
 
-## The two evaluators
+## What the test measures
 
-| Model | Script | How it scores |
-|-------|--------|---------------|
-| **M3-S** (recognizer) | `m3/01_evaluate_m3_novel.py` | dense per-position inference → post-filter → per-gene precision@k |
-| **M3-R** (refiner) | `m3/04_evaluate_candidate_classifier.py` | rerank the candidate pool → same metric library |
+### Independent truth
 
-Both report **per-gene precision@k / recall@k** (k = 5/10/20) over the truth-containing genes on the
-held-out chromosomes (1, 3, 5, 7, 9), against three truth sets:
+![Two ways to score the same model. The circular route scores it against the annotation it was trained from. The other route scores it against long-read junctions and curated disease sites, collected separately, with every annotated position removed first.](../../images/m3-anticircular-truth.svg)
 
-- **D1** — ENCODE long-read novel junctions (131,820 sites);
-- **D1_hiconf** — the ≥ 2-biosample subset (53,956);
-- **D2** — held-out disease anchors (171 novel).
+The model is scored against the two truth sets from Stage 9, restricted to the held-out chromosomes 1, 3, 5, 7 and 9:
 
-The novelty **post-filter** (subtract annotated sites before ranking) is built into the metric, so
-precision@k measures novelty recovery, not "is this a canonical site."
+| Truth set | What it is | Sites on the held-out chromosomes |
+|---|---|---:|
+| **D1** | novel junction ends seen in long reads | 131,820 |
+| **D1, high confidence** | the same, seen in at least two biosamples | 53,956 |
+| **D2** | novel cryptic sites from disease studies | 171 |
 
----
+They are spread over 4,956 genes.
 
-## M3-S — recognizer eval (three modes)
+### Ranking inside a gene
 
-`m3/01_evaluate_m3_novel.py` separates the one GPU-dependent step (the feature cache) from the cheap local steps:
+Picture how the model would be used: someone opens a gene and asks for its most likely unannotated splice sites. What matters to them is whether the top few suggestions are real. So the test works gene by gene.
+
+Take a gene with three novel donor sites in the truth set. The model scores every position in the gene. Positions an annotation already lists are removed, since they are not discoveries. The rest are sorted by score, and the top five are compared with the truth:
+
+| Rank | Position | In the truth set? |
+|---:|---|---|
+| 1 | A | yes |
+| 2 | B | no |
+| 3 | C | yes |
+| 4 | D | no |
+| 5 | E | no |
+
+Two of the five are real, so **precision at 5** is 2/5 = 0.40. Two of the gene's three true sites were found, so **recall at 5** is 2/3 = 0.67. The same is done for the top 10 and the top 20, for donors and acceptors, in every gene that has truth sites, and the results are averaged over genes.
+
+Removing the known sites before ranking is part of the measure, not a clean-up step. Without it, the top of every list would be filled with canonical sites and the test would be measuring something else.
+
+## Running it for M3-S
+
+[`examples/meta_layer/m3/01_evaluate_m3_novel.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/m3/01_evaluate_m3_novel.py) splits the work into three steps, so that only the one step that needs the track cache has to run on a pod.
 
 ```bash
-# 1. LOCAL — resolve the truth-containing test-gene universe (no pod)
+# 1. On a laptop: list the held-out genes that contain truth sites
 python examples/meta_layer/m3/01_evaluate_m3_novel.py --mode emit-universe
+# writes eval_genes.txt and eval_genes.parquet
 
-# 2. POD — build the shared per-gene .npz cache (bigWig; the only pod step)
+# 2. On a pod: build the evaluation cache for those genes
 python examples/meta_layer/m3/01_evaluate_m3_novel.py --mode build-cache \
     --gene-list output/meta_layer/m3_eval_d1/eval_genes.txt \
     --cache-dir output/meta_layer/m3_eval_d1/gene_cache \
-    --bigwig-cache /runpod-volume/bigwig_cache
+    --bigwig-cache <track-cache-dir> --device cuda
 
-# 3. LOCAL — score every model on the cache, report precision@k
+# 3. On a laptop: score the models on the cache
 python examples/meta_layer/m3/01_evaluate_m3_novel.py --mode eval \
     --cache-dir output/meta_layer/m3_eval_d1/gene_cache
 ```
 
-`--mode eval` scores **base / M1-S / M2-S / M3-v1 / M3-v1-mm0 / M3-v1.1 / M3-anchor** on the *same*
-candidate set, so every number is meta-vs-base on identical genes. It **fails fast** if base scores are
-missing (they would silently become a uniform prior and invalidate the eval) and loads each checkpoint
-via the config-type dispatcher `load_meta_model` (not the `concat_fusion`-hardcoded path in `shared/02_evaluate_sequence_model.py`/`m2/01_evaluate_alternative_sites.py`).
+Step 3 scores the base model and every meta model it finds a directory for, all on the same genes and the same candidate positions, so every row of the output can be compared with the base model's row. It stops at once if the base scores are missing, because a run with placeholder base scores would produce numbers that mean nothing.
 
-Two flags keep the comparison tractable:
+Two flags keep step 3 quick:
 
-- `--models base,M3-v1,M3-anchor` scores a **subset** of `DEFAULT_MODELS`. Scoring every
-  locally-present checkpoint over the 4,956-gene universe is ~15 h of CPU inference; a three-model
-  subset is minutes.
-- `--device mps` runs forward inference on the Apple-Silicon GPU, ~13× faster than CPU (~65 min for the
-  three-model comparison versus ~15 h on CPU).
+| Flag | What it does |
+|---|---|
+| `--models base,M3-v1` | Scores only the named models. The names are listed in `DEFAULT_MODELS` at the top of the script. |
+| `--device mps` | Uses the GPU of an Apple Silicon laptop. Scoring three models takes about an hour this way, against most of a day on the CPU. |
 
-!!! note "The BatchNorm MPS warning is benign"
-    On `--device mps` PyTorch warns about BatchNorm; that warning is autograd/training-only. Forward-only
-    inference reproduces the published CPU M3-v1 numbers *exactly*, which doubles as a built-in
-    reproducibility check.
+!!! note "A warning you can ignore"
+    With `--device mps`, PyTorch prints a warning about batch normalisation. It concerns training. For scoring, the results are identical to the CPU's.
 
-## M3-R — refiner eval
+## Running it for M3-R
 
-`m3/04_evaluate_candidate_classifier.py` reranks the candidate pool by base score vs M3-R and scores both through the **same** metric library
-(`m3/_m3_novel_eval.py`), by rasterizing per-candidate scores into the `[L,3]` array the recognizer path
-uses (with `-inf` fill so the precision@k denominator stays candidate-native):
+[`examples/meta_layer/m3/04_evaluate_candidate_classifier.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/m3/04_evaluate_candidate_classifier.py) puts M3-R through the same test. It ranks each gene's candidates once by the base model's score and once by M3-R's, and scores both lists with the same code that scores M3-S.
 
 ```bash
 python examples/meta_layer/m3/04_evaluate_candidate_classifier.py \
     --universe output/meta_layer/m3_eval_d1/eval_genes.parquet
+# writes m3r_eval_metrics.json
 ```
 
----
+## Comparing two versions of M3-S
 
-## What the results say (Tier 0 / 1 / 2)
-
-The evaluator was built as **Tier 0** of an improvement ladder; the rungs and their honest outcomes:
-
-| Tier | Experiment | Verdict |
-|------|-----------|---------|
-| **0** | Build the anti-circular eval, score M3-v1 | **M3-v1 is the best novel ranker** (D1 P@5 0.335 vs base 0.277; D2 R@20 0.79 vs 0.51); multimodal adds little |
-| **1** | Confirmed-only recognizer retrain | **No help** — `m3s_v1_1_confirmed` marginally worse; label noise wasn't the ceiling |
-| **2** | M3-R candidate refiner | **Honest negative** — trains to AUC 0.90 but **ties base**; its edge is between-gene, not within-gene |
-
-The full tables and the within-vs-between-gene decomposition that explains Tier 2 are in
-[results/m3_novel.md](../../meta_layer/results/m3_novel.md).
-
-!!! tip "The reusable evaluation idea"
-    Report **per-gene precision@k against independent truth**, not genome-wide PR-AUC against the training
-    annotation. And when a model's global AUC and its per-gene precision@k disagree, decompose into
-    within-gene vs between-gene — that decomposition is what turned M3-R from a mystery into a precise,
-    reusable lesson (genome-averaged multimodal tracks are locus-level, not position-level).
-
----
-
-## Evaluating the disease-anchor fold (M3-anchor)
-
-`M3-anchor` is M3 trained with the budgeted disease-anchor fold
-([Stage 10](10_training_m3.md#folding-disease-anchors-into-training-opt-in)):
-`output/meta_layer/m3s_anchorpos` (best epoch 20, 5% budget), registered in `DEFAULT_MODELS` as
-`M3-anchor`. The question this stage answers is whether folding curated SF3B1 / ENCODE-KD cryptic sites
-in as positives helps the held-out disease truth **without** costing general novel recall.
+To compare the standard model with one trained with disease sites added ([Stage 10](10_training_m3.md#optional-teach-m3-s-from-disease-sites)), name both:
 
 ```bash
 python examples/meta_layer/m3/01_evaluate_m3_novel.py --mode eval \
@@ -121,81 +96,37 @@ python examples/meta_layer/m3/01_evaluate_m3_novel.py --mode eval \
     --models base,M3-v1,M3-anchor --device mps
 ```
 
-**D1, ENCODE long-read novel (general recall):**
+Read the two truth sets together. D2 shows whether adding disease sites helped on disease sites the model did not train on. D1 shows whether that help cost anything on novel sites in general. A change is worth keeping only if D2 improves and D1 holds.
 
-| Model | P@5 | R@20 |
-|-------|-----|------|
-| base | 0.277 | 0.315 |
-| M3-v1 | 0.335 | 0.367 |
-| M3-anchor | 0.333 | 0.364 |
+## Check the result
 
-General novel recall **holds** (no regression): the fold does not trade away the D1 gain.
+`m3_eval_summary.md` holds one table per truth set. For the three models named above, a run on the standard tables gives:
 
-**D2, held-out SF3B1 disease anchors (anti-circular by chromosome):**
+| Truth set | Model | P@5 | R@20 |
+|---|---|---:|---:|
+| D1 | base | 0.277 | 0.315 |
+| D1 | M3-v1 | 0.335 | 0.367 |
+| D1 | M3-anchor | 0.333 | 0.364 |
+| D2 | base | 0.061 | 0.506 |
+| D2 | M3-v1 | 0.108 | 0.791 |
+| D2 | M3-anchor | 0.120 | 0.859 |
 
-| Model | P@5 | R@5 | R@20 |
-|-------|-----|-----|------|
-| base | 0.061 | 0.294 | 0.506 |
-| M3-v1 | 0.108 | 0.515 | 0.791 |
-| M3-anchor | **0.120** | **0.571** | **0.859** |
+If your base-model row matches, the truth sets, the mask and the cache are all in order. What these numbers mean, and what follows from them, is on the [M3 results page](../../meta_layer/results/m3_novel.md).
 
-M3-anchor **improves across the board** on the mechanism it was fed (R@20 +6.8 pts, R@5 +5.6 pts over
-M3-v1), and does so anti-circularly: the scored SF3B1 anchors sit on held-out chromosomes the fold
-never trained.
+Two more things to confirm in `m3_eval_metrics.json`: the test chromosomes are 1, 3, 5, 7 and 9, and no genes were skipped.
 
-**STMN2 / UNC13A within-gene rank** (TDP-43, kept masked and untrained; a cross-mechanism transfer
-probe):
+## Look at one gene
 
-| Site | M3-v1 rank | M3-anchor rank |
-|------|-----------|----------------|
-| STMN2 acceptor | #4 | **#2** |
-| UNC13A donor | #260 | **#187** |
-| UNC13A acceptor | #660 | #872 |
-
-(of ~55K / ~87K novel candidates.) Because `tdp43_cryptic` is kept *masked*, the ALS panel is a genuine
-cross-mechanism probe (SF3B1-learning was never shown these sites). The result is **mixed** (2 of 3
-improved): transfer to the ALS regime is only partial.
-
-!!! note "What the anchor fold does, and does not, do"
-    The budgeted fold works **within-mechanism** (SF3B1) without hurting general recall (D1).
-    Cross-mechanism transfer to the weak, perturbation-gated **TDP-43** regime is weak, which is
-    **M4's** domain (conditional, regulator-driven), not M3's. `M3-anchor` is **not yet promoted**: this
-    is a single split and the decision is pending. Full write-up:
-    [results/m3_novel.md](../../meta_layer/results/m3_novel.md).
-
----
-
-## Inspect the ranker interactively — the Novel Site Explorer
-
-The aggregate precision@k numbers say M3 ranks well; the **Novel Site Explorer** lets you see it
-per gene. Launch the Bio Lab UI and open a gene:
+The averages say how the model does across thousands of genes. The Lab UI shows what it does in one.
 
 ```bash
-conda run -n agentic-spliceai python -m server.bio.app   # http://localhost:8005/novel/TPR
+conda run -n agentic-spliceai python -m server.bio.app   # then open http://localhost:8005/novel/TPR
 ```
 
-For a gene it shows M3's top-k candidate **unannotated** sites with the novelty post-filter applied,
-each row carrying its M3 score, the base model's score and rank at the same position, the splice
-dinucleotide, and **independent** evidence badges — ENCODE long-read support (D1, with biosample
-count) and held-out disease anchors (D2, with mechanism). SpliceVault/`positives_pooled` is
-deliberately *not* shown as evidence: it is M3's training pool, so it would be circular.
+For the gene in the address, the page lists M3-S's top unannotated candidates. Each row shows M3-S's score, the base model's score and rank at the same position, the two intron letters beside the site, and badges for independent support: long reads (with the number of biosamples) and disease catalogs (with the mechanism).
 
-The serving universe is the same held-out set this stage evaluates (test chromosomes 1/3/5/7/9), so
-every inspectable gene is one M3 never trained on. `TPR` is a good first look — both of its
-SF3B1-cryptic anchors land in the top 5, at base scores of ~0.09–0.13.
+Two design choices keep the page consistent with this stage. Only genes on the held-out chromosomes can be opened, so every gene shown is one the model never trained on. And the sources M3-S was trained from are not shown as support, because agreeing with your own training data is not evidence. `TPR` is a good first gene to open.
 
-Implementation: `server/bio/m3_inference.py`, sharing the ranking primitives in
-[`splice_engine/eval/novel_site_ranking.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/src/agentic_spliceai/splice_engine/eval/novel_site_ranking.py)
-with this stage's harness, so the UI and the eval rank identically by construction.
+The page and this stage's scripts rank sites with the same code, [`splice_engine/eval/novel_site_ranking.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/src/agentic_spliceai/splice_engine/eval/novel_site_ranking.py), so what the page shows is what the test measured.
 
-## Related
-
-- Tissue-stratified evaluation (an M2-S-oriented protocol, applicable when tissue context matters):
-  [`examples/meta_layer/m2/02_evaluate_tissue_stratified.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/m2/02_evaluate_tissue_stratified.py).
-- Local dev results: [`examples/meta_layer/docs/m3/`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m3/)
-  (`m3_eval_D_results.md`, `m3r_candidate_refiner_results.md`).
-
----
-
-→ **Reporting:** roll these into the [results pages](../../meta_layer/results/m3_novel.md) as in
-[Stage 7 — Reporting](07_reporting.md).
+**Next:** write the results up and register the model as in [Stage 7](07_reporting.md).

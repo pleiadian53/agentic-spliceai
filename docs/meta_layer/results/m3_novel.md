@@ -125,9 +125,9 @@ Not promoted: this rests on a single chromosome split, and a chromosome-fold cro
 ## Reproducing this
 
 ```bash
-python examples/meta_layer/m3/01_evaluate_m3_novel.py \
-    --checkpoint output/meta_layer/m3_v1/best.pt \
-    --truth d1 --output-dir output/meta_layer/m3_eval_d1
+python examples/meta_layer/m3/01_evaluate_m3_novel.py --mode eval \
+    --cache-dir output/meta_layer/m3_eval_d1/gene_cache \
+    --models base,M3-v1
 ```
 
-Novel-site ranking uses its own evaluation path, separate from the PR-AUC evaluator the other pages use.
+This scores both truth sets and writes `m3_eval_summary.md`. It needs an evaluation cache, which is built once; [Stage 11 of the workflow](../../workflows/meta_layer/11_m3_evaluation.md) has the full sequence. Novel-site ranking uses its own evaluation path, separate from the PR-AUC evaluator the other pages use.
