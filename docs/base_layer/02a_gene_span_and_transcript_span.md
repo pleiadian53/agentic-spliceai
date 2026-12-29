@@ -51,13 +51,17 @@ Only a site within 5,000 letters of a transcript's end can be affected. There, o
 
 ## What was measured
 
-Forty genes on chromosome 22 whose Ensembl gene span is longer than their MANE Select transcript (by at least 200 letters) were scored twice with OpenSpliceAI: once on the transcript span and once on the gene span. The table compares the two scores at the 772 splice sites of the MANE transcripts.
+Forty genes on chromosome 22 whose Ensembl gene span is longer than their MANE Select transcript (by at least 200 letters) were scored twice with OpenSpliceAI: once on the transcript span and once on the gene span. The table compares the two runs at the 772 splice sites of the MANE transcripts.
 
-| Sites | How many | Mean score, transcript span | Mean score, gene span | Scoring above 0.5 |
-|---|---|---|---|---|
-| First donor, where the gene span extends upstream | 38 | 0.857 | 0.701 | 36, then 30 |
-| Last acceptor, where the gene span extends downstream | 19 | 0.953 | 0.918 | 18, then 18 |
-| Every other site | 715 | 0.951 | 0.951 | 692, then 692 |
+Each row is a group of sites. For each group the table gives two things, once per run: the average score of its sites, and how many of them score above 0.5.
+
+| Sites | How many | Mean score, transcript span | Mean score, gene span | Above 0.5, transcript span | Above 0.5, gene span |
+|---|---|---|---|---|---|
+| First donor, where the gene span extends upstream | 38 | 0.857 | 0.701 | 36 | 30 |
+| Last acceptor, where the gene span extends downstream | 19 | 0.953 | 0.918 | 18 | 18 |
+| Every other site | 715 | 0.951 | 0.951 | 692 | 692 |
+
+The first donor is the donor at the end of the first exon, the site nearest the start of the transcript. The last acceptor opens the final exon, so it is the site nearest the end. The 0.5 is only a convenient marker for "clearly called", not a recommended cutoff.
 
 Three things to read from it:
 
