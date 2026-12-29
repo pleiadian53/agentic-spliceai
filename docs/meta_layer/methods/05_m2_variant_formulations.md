@@ -130,11 +130,43 @@ This idea fits M3 better than M2, since M3 is the model that sets out to find un
 | Tissue as input (M2e) | inputs and labels | extra input channels | not built | sparse data for most tissues |
 | Positive-unlabelled (M2f) | loss | none | not built | needs a prior that is hard to estimate |
 
-## 8. What to try next
+## 8. A conjecture: any broader annotation can teach the model
+
+Everything above uses Ensembl, with GENCODE as the obvious next candidate. The idea behind M2 is more general than either, and it is worth stating on its own.
+
+!!! note "This is a conjecture, not a result"
+    It is stated here so that it can be tested. One instance of it has been measured (M2-S); the general claim has not.
+
+**The conjecture.** Keep the base model fixed. Take *any* annotation that lists splice sites the base model was never trained on: a broader catalogue, a new release, the annotation of a newer genome assembly. Train the meta layer on it. By reading the sequence around each position together with the measured evidence, the meta layer can learn to recognise kinds of site the base layer never learned, without the base model being retrained.
+
+If it holds, the base model becomes a stable foundation and each new annotation becomes a way to extend coverage on top of it.
+
+### What supports it
+
+| Observation | What it suggests |
+|---|---|
+| M2-S, trained on Ensembl with the base model frozen, finds alternative sites in genes it never saw | the idea works for at least one broader annotation |
+| M3-v1 with its evidence channels blanked still ranks novel sites better than the base model (precision at top 5 of 0.319 against 0.277) | retraining on new labels helps through sequence and base scores alone |
+| M2-S raises a hidden disease-associated donor site in UNC13A from about 0 to about 0.51, at a position with no sequencing reads in normal tissue | what was learned from a broader annotation carries over to a site that no annotation lists |
+
+### The two conditions it depends on
+
+**The evidence has to reach the new sites.** For M2-S, the gain over the base model at prediction time rides on RNA-seq junction reads ([what carries the M2 result](../results/m2_ablation.md)). A new annotation helps most where the evidence tracks have something to say. Where they are silent, the model is left with sequence and base scores, and how much that alone buys for M2 has not been measured.
+
+**The annotation has to add something new.** A broader catalogue on the same assembly adds sites directly. A newer assembly is a different case, for two reasons:
+
+- The evidence tracks used here are all aligned to GRCh38. Regions that exist only in a newer assembly have no tracks, so the first condition fails exactly where the annotation is most novel.
+- Annotations of newer assemblies are built largely by carrying entries over from existing catalogues. Their genuinely new entries tend to be additional copies of known genes, which are close relatives of training genes and would flatter an evaluation unless filtered out.
+
+So the conjecture is most likely to hold for broader catalogues on the current assembly, and least certain for regions no existing evidence covers.
+
+## 9. What to try next
 
 In order of cost, and of how much each would tell us.
 
 1. **Run `Eval-GENCODE-Alt` on the current evaluation**, split into the two groups of section 3. It needs no training and says how M2-S behaves on the least certain sites.
-2. **Tier-weighted training on GENCODE**, if step 1 shows a clear drop on GENCODE-only sites.
-3. **An availability mask with random hiding of evidence groups.** Not one of the original six: it came out of the ablation, which could not separate "evidence missing" from "evidence says no". It would also show how the model behaves where a track does not exist.
-4. **Tissue as an input**, starting with a few well-sampled tissues. The largest piece of work, and the one that would change what the model can be asked.
+2. **Retrain M2-S without the evidence channels.** This separates "broader labels plus sequence" from "broader labels plus evidence", which is the heart of the conjecture in section 8, and it is the experiment the ablation could not stand in for.
+3. **Tier-weighted training on GENCODE**, if step 1 shows a clear drop on GENCODE-only sites.
+4. **An availability mask with random hiding of evidence groups.** Not one of the original six: it came out of the ablation, which could not separate "evidence missing" from "evidence says no". It would also show how the model behaves where a track does not exist, which is what an annotation from a newer assembly would require.
+5. **An annotation from a newer assembly**, starting with the sites that map back to GRCh38 so that the evidence tracks still apply.
+6. **Tissue as an input**, starting with a few well-sampled tissues. The largest piece of work, and the one that would change what the model can be asked.
