@@ -1079,3 +1079,67 @@ svg("base-model-swap.svg", 322,
     "SpliceAI, a SpliceBERT model with a classifier, and a model you add. Whichever is in the slot, the output is the "
     "same: L rows, one per nucleotide, each with a donor, acceptor and neither probability that sum to 1.",
     "ANY MODEL CAN FILL THE SLOT IF ITS OUTPUT HAS THIS SHAPE", b)
+
+# ───────────────────────── 28. gene span and transcript span ─────────────────────────
+X0, XA0, XA1, X1 = 250, 350, 700, 800          # gene span runs X0..X1, the reference transcript XA0..XA1
+b = [rect(X0, 52, XA0 - X0, 178, "#fffbeb", None, 0, 0), rect(XA1, 52, X1 - XA1, 178, "#fffbeb", None, 0, 0),
+     t((X0 + XA0) / 2, 68, "only in the", 9.6, "#8a6d0f", 400, "middle"), t((X0 + XA0) / 2, 81, "gene span", 9.6, "#8a6d0f", 400, "middle"),
+     t((XA1 + X1) / 2, 68, "only in the", 9.6, "#8a6d0f", 400, "middle"), t((XA1 + X1) / 2, 81, "gene span", 9.6, "#8a6d0f", 400, "middle"),
+     t(24, 68, "direction of transcription", 10, MUTE), arrow([(152, 64), (182, 64)])]
+
+
+def transcript_row(y, exons, color, name, sub_):
+    out = [t(24, y + 2, name, 11.5, INK if color == BLUE else MID, 700), t(24, y + 16, sub_, 9.8, MUTE),
+           line(exons[0][0], y, exons[-1][1], y, color, 1.4)]
+    out += [rect(x0, y - 8, x1 - x0, 16, color, None, 0, 2) for x0, x1 in exons]
+    return out
+
+
+b += transcript_row(110, [(XA0, 392), (455, 500), (560, 598), (648, XA1)], BLUE, "Reference transcript", "the one a curated set keeps")
+b += transcript_row(152, [(X0, 286), (455, 500), (560, 598), (648, XA1)], "#94a3b8", "Another transcript", "starts further upstream")
+b += transcript_row(194, [(XA0, 392), (455, 500), (648, 690), (764, X1)], "#94a3b8", "Another transcript", "ends further downstream")
+for x in (X0, XA0, XA1, X1):
+    b.append(line(x, 92, x, 282, "#cbd5e1", 1, 'stroke-dasharray="3 4"'))
+b += [line(XA0, 250, XA1, 250, BLUE, 2.2), line(XA0, 244, XA0, 256, BLUE, 2.2), line(XA1, 244, XA1, 256, BLUE, 2.2),
+      t(24, 254, "Transcript span", 11.5, BLUE_D, 700), t(132, 254, "one pre-mRNA", 9.8, MUTE),
+      line(X0, 280, X1, 280, BASE_C, 2.2), line(X0, 274, X0, 286, BASE_C, 2.2), line(X1, 274, X1, 286, BASE_C, 2.2),
+      t(24, 284, "Gene span", 11.5, "#8a6d0f", 700), t(98, 284, "all transcripts together", 9.8, MUTE)]
+svg("gene-span-and-transcript-span.svg", 306,
+    "The span of one transcript and the span of a gene",
+    "Three transcripts of one gene are drawn on the same stretch of DNA. The reference transcript covers the middle. "
+    "A second transcript starts further upstream and a third ends further downstream. The transcript span covers the "
+    "reference transcript only. The gene span runs from the earliest start to the latest end of all three, so it "
+    "includes a stretch on each side that the reference transcript does not.",
+    "ONE GENE, SEVERAL TRANSCRIPTS, TWO SPANS", b)
+
+# ───────────────────────── 29. what the model sees before a first donor ─────────────────────────
+# mean first-donor score over the 38 sampled genes whose gene span extends upstream of the transcript
+FIRST_DONOR = {"tx": 0.857, "gene": 0.701}
+WX0, WXS, WXD, WX1, BX = 190, 400, 500, 610, 668
+b = [t(WXS, 62, "transcript start", 9.8, MUTE, 400, "middle"), line(WXS, 68, WXS, 222, "#cbd5e1", 1, 'stroke-dasharray="3 4"'),
+     t(WXD, 62, "first donor", 9.8, BLUE_D, 700, "middle"), t(BX, 62, "First-donor score, mean of 38 genes", 9.8, MUTE)]
+for k, (key, name, sub_, kind) in enumerate([("tx", "Transcript span", "as the model was trained", "blank"),
+                                             ("gene", "Gene span", "upstream letters included", "real")]):
+    y = 86 + k * 74
+    b += [t(24, y + 20, name, 11.5, INK, 700), t(24, y + 35, sub_, 9.8, MUTE)]
+    if kind == "blank":
+        b += [rect(WX0, y, WXS - WX0, 30, "#ffffff", "#cbd5e1", 1.1, 3, 'stroke-dasharray="4 3"'),
+              t((WX0 + WXS) / 2, y + 19, "blank", 10.5, MUTE, 400, "middle"),
+              t((WX0 + WXS) / 2, y + 46, "nothing before the transcript", 9.6, MUTE, 400, "middle")]
+    else:
+        b += [rect(WX0, y, WXS - WX0, 30, "#fffbeb", BASE_C, 1.1, 3),
+              t((WX0 + WXS) / 2, y + 19, "…GCTTAGGCATTCCGATTGCA…", 10, "#8a6d0f", 400, "middle", MONO),
+              t((WX0 + WXS) / 2, y + 46, "the genome before the transcript", 9.6, MUTE, 400, "middle")]
+    b += [rect(WXS, y, WXD - WXS, 30, BLUE, None, 0, 2), t((WXS + WXD) / 2, y + 19, "exon 1", 10.5, "#ffffff", 700, "middle"),
+          line(WXD, y + 15, WX1, y + 15, BLUE, 1.4), t(WX1 + 6, y + 19, "…", 11, MUTE),
+          f'<path d="M {WXD - 6} {y - 9} L {WXD + 6} {y - 9} L {WXD} {y - 1} z" fill="{BLUE_D}"/>',
+          t((WXD + WX1) / 2, y + 46, "intron", 9.6, MUTE, 400, "middle"),
+          rect(BX, y + 8, 120, 14, "#f1f5f9", None, 0, 3), rect(BX, y + 8, round(120 * FIRST_DONOR[key], 1), 14, BLUE, None, 0, 3),
+          t(BX + 128, y + 20, f"{FIRST_DONOR[key]:.2f}", 11.5, INK, 700)]
+svg("first-donor-context.svg", 232,
+    "What the model sees before a transcript's first donor",
+    "Two rows show the input around the first donor of a transcript. In the first row the model is given the "
+    "transcript span, so everything before the transcript start is blank, and the first-donor score averages 0.86. "
+    "In the second row the model is given the gene span, so real letters from the genome precede the transcript, "
+    "and the score averages 0.70.",
+    "THE SAME FIRST DONOR, WITH AND WITHOUT LETTERS BEFORE THE TRANSCRIPT", b)

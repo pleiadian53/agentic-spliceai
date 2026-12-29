@@ -147,6 +147,7 @@ nav:
       - Overview: base_layer/README.md
       - 1. Running a Base Model: base_layer/01_running_a_base_model.md
       - 2. How a Prediction Is Computed: base_layer/02_how_a_prediction_is_computed.md
+      - 2a. Gene Span and Transcript Span: base_layer/02a_gene_span_and_transcript_span.md
       - 3. Adding a Base Model: base_layer/03_adding_a_base_model.md
       - 4. Positions and Coordinates: base_layer/04_positions_and_coordinates.md
       - 5. When Recall Is Low: base_layer/05_when_recall_is_low.md

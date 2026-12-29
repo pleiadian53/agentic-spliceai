@@ -44,6 +44,7 @@ Read them in order the first time. Each one says what you need to have read befo
 |---|---|
 | [1. Running a base model](01_running_a_base_model.md) | The commands and the Python calls, with one gene worked through from start to finish. |
 | [2. How a prediction is computed](02_how_a_prediction_is_computed.md) | What happens between a gene name and a table of scores, and how the same steps scale to a whole genome. |
+| [2a. Gene span, transcript span and pre-mRNA](02a_gene_span_and_transcript_span.md) | A supplement to page 2: what the model is given when a gene has several transcripts, and which scores that changes. |
 | [3. Adding a base model](03_adding_a_base_model.md) | The promise a model has to keep, and the two ways to register one. The SpliceBERT-derived predictor is the worked example. |
 | [4. Positions and coordinates](04_positions_and_coordinates.md) | What the `position` column means, how strand is handled, and how to check that scores land on the right base. |
 | [5. When recall is low](05_when_recall_is_low.md) | The two reasons a base model can seem to miss sites, and how to tell them apart. |

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 232" width="860" height="232" role="img" aria-labelledby="t d">
+<title id="t">What the model sees before a transcript's first donor</title>
+<desc id="d">Two rows show the input around the first donor of a transcript. In the first row the model is given the transcript span, so everything before the transcript start is blank, and the first-donor score averages 0.86. In the second row the model is given the gene span, so real letters from the genome precede the transcript, and the score averages 0.70.</desc>
+<rect width="860" height="232" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">THE SAME FIRST DONOR, WITH AND WITHOUT LETTERS BEFORE THE TRANSCRIPT</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<text x="400" y="62" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="middle" >transcript start</text>
+<line x1="400" y1="68" x2="400" y2="222" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="500" y="62" font-size="9.8" fill="#2a5a85" font-weight="700" text-anchor="middle" >first donor</text>
+<text x="668" y="62" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >First-donor score, mean of 38 genes</text>
+<text x="24" y="106" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >Transcript span</text>
+<text x="24" y="121" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >as the model was trained</text>
+<rect x="190" y="86" width="210" height="30" rx="3" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="4 3"/>
+<text x="295.0" y="105" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="middle" >blank</text>
+<text x="295.0" y="132" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="middle" >nothing before the transcript</text>
+<rect x="400" y="86" width="100" height="30" rx="2" fill="#3572a5" />
+<text x="450.0" y="105" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle" >exon 1</text>
+<line x1="500" y1="101" x2="610" y2="101" stroke="#3572a5" stroke-width="1.4" />
+<text x="616" y="105" font-size="11" fill="#64748b" font-weight="400" text-anchor="start" >…</text>
+<path d="M 494 77 L 506 77 L 500 85 z" fill="#2a5a85"/>
+<text x="555.0" y="132" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="middle" >intron</text>
+<rect x="668" y="94" width="120" height="14" rx="3" fill="#f1f5f9" />
+<rect x="668" y="94" width="102.8" height="14" rx="3" fill="#3572a5" />
+<text x="796" y="106" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >0.86</text>
+<text x="24" y="180" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >Gene span</text>
+<text x="24" y="195" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >upstream letters included</text>
+<rect x="190" y="160" width="210" height="30" rx="3" fill="#fffbeb" stroke="#d4a514" stroke-width="1.1" />
+<text x="295.0" y="179" font-size="10" fill="#8a6d0f" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">…GCTTAGGCATTCCGATTGCA…</text>
+<text x="295.0" y="206" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="middle" >the genome before the transcript</text>
+<rect x="400" y="160" width="100" height="30" rx="2" fill="#3572a5" />
+<text x="450.0" y="179" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle" >exon 1</text>
+<line x1="500" y1="175" x2="610" y2="175" stroke="#3572a5" stroke-width="1.4" />
+<text x="616" y="179" font-size="11" fill="#64748b" font-weight="400" text-anchor="start" >…</text>
+<path d="M 494 151 L 506 151 L 500 159 z" fill="#2a5a85"/>
+<text x="555.0" y="206" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="middle" >intron</text>
+<rect x="668" y="168" width="120" height="14" rx="3" fill="#f1f5f9" />
+<rect x="668" y="168" width="84.1" height="14" rx="3" fill="#3572a5" />
+<text x="796" y="180" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >0.70</text>
+</g>
+</svg>
