@@ -1,55 +1,48 @@
-# Metrics Dashboard (`/metrics`)
+# 4. Metrics Dashboard
 
-Aggregate model comparison across held-out genes — the counterpart to the per-gene pages.
+The other pages look at one gene. This one summarises a model over every held-out gene, and always shows a meta model next to the base model it refines.
 
-## Two sources
+## What the page shows
 
-- **Base-model runs** are discovered from evaluation outputs under `examples/base_layer/output/`.
-- **Meta-model runs** are **registry-driven**: the dashboard lists what `settings.yaml` declares
-  under `meta_models`, then loads that model's evaluation JSON. It never guesses from directory
-  names, so a run appears here only if it is a registered model.
+At the top is one tab per registered meta model. Selecting a tab shows:
 
-Models registered `status: research` (currently M3-S) are excluded. They are evaluated by metrics
-this dashboard does not display, so listing them would show empty columns.
+| Part | What it tells you |
+|---|---|
+| **Summary tiles** | recall, PR-AUC and missed sites, base then meta |
+| **Recall and PR-AUC by site type** | the same, split into donors and acceptors |
+| **Counts** | sites found, false calls and missed sites |
+| **Top-k accuracy** | how many true sites are among the model's highest-scoring positions |
+| **Alternative sites by tissue** (M2-S) | the alternative sites grouped by the tissues whose sequencing reads support them |
+| **Operating points** | each model's own best threshold, and the precision and recall there |
 
-## Reading a comparison
+For M2-S there are two views: the alternative sites only, and all annotated sites.
 
-Each meta model is shown against **its own** base model — the one it refines, from the registry's
-`base_model` field. Comparing M2-S against a base it never saw would be meaningless.
+## Where the entries come from
 
-The provenance fields tell you what a model was built from:
+- **Meta models** are listed from the model registry. A model appears here only if it is registered, and it is always compared with the base model named in its registry entry.
+- **Base-model runs** are read from saved evaluation runs of the base layer, where there are any. They appear in a second section of the page.
 
-| Field | Example | Why it matters |
+The novel-site model is not listed, because it is judged by ranking within each gene and has its own [page](03_novel_sites.md).
+
+## Know what a model was built from
+
+Each entry carries a few facts about the model. Read them before comparing two entries.
+
+| Field | Example | What it tells you |
 |---|---|---|
-| `variant` | `M2-S` | which task: canonical / alternative / novel |
-| `arch` | `concat_fusion` | the network, named for its mechanism |
-| `corpus` | `cleanannot` | the data generation |
-| `train_annotation` | `ensembl` | **which annotation it learned from** |
-| `eval_protocol` | `alt_sites` | which truth set its headline number uses |
+| `variant` | `M2-S` | which question the model answers |
+| `arch` | `concat_fusion` | the network design |
+| `corpus` | `cleanannot` | the version of the training data |
+| `train_annotation` | `ensembl` | which annotation it learned from |
+| `eval_protocol` | `alt_sites` | which set of sites its headline number is measured on |
 
-`train_annotation` is the one people skip and shouldn't. M1-S learned MANE; M2-S learned Ensembl.
-A number is only interpretable once you know which.
+`train_annotation` is the one most often skipped. M1-S learned from MANE and M2-S from Ensembl, so their numbers answer different questions and are not to be compared with each other.
 
-## Which numbers are safe to quote
+## Which numbers to quote
 
-!!! danger "Never quote FP or FN at threshold 0.5"
-    Splice sites are under 0.5% of positions. At a fixed 0.5 cutoff the M2-S genome-wide evaluation
-    shows FN −89.8% *and* FP 1,006,348 against base 13,163. Both are real; both are artifacts of the
-    operating point. Report **PR-AUC** (threshold-free) or counts **at each model's F1-optimal
-    threshold**, and say which you used.
+!!! warning "Do not quote false calls or missed sites at threshold 0.5"
+    Fewer than one position in two hundred is a splice site, so 0.5 is not a meaningful cutoff, and the base and meta models respond to it very differently. Quote PR-AUC, which needs no threshold, or counts at each model's own best threshold, and say which.
 
-!!! warning "Precision was corrected in August 2026"
-    The evaluator subsamples "neither" positions to 1% to keep PR-AUC tractable over 600M positions.
-    Threshold sweeps had been counting false positives over the *retained* rows, inflating precision
-    on the FP side by roughly 100×. This dragged every stored F1 optimum far too low — M1-S meta read
-    0.35 where the corrected value is 0.99.
+For anything that will be cited, use the [results pages](../meta_layer/results/README.md). They state how each number was measured.
 
-    Recall, TP and FN were never affected, because positives are never subsampled. That is exactly
-    why it stayed hidden: every recall-side headline was correct. Figures on the results pages are
-    corrected; older screenshots and any `FP 346` figure are not.
-
-## Related
-
-- [Reading the numbers](05_reading_the_numbers.md) — the general version of the cautions above.
-- [Published results](../meta_layer/results/README.md) — the citable held-out figures.
-- [Reporting & promotion](../workflows/meta_layer/07_reporting.md) — how a run becomes a registered model.
+**Next: [Reading the numbers](05_reading_the_numbers.md)**

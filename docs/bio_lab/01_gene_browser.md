@@ -1,65 +1,50 @@
-# Gene Browser (`/`)
+# 1. Gene Browser
 
-A paginated table of protein-coding genes. Its job is to get you to a gene and to make the
-**annotation** you are looking at explicit.
+The first page is a table of protein-coding genes. It does two jobs: it gets you to a gene, and it makes clear which annotation you are looking at.
 
-## Model and Annotation are two different axes
+![The Gene Browser: selectors for model, annotation, chromosome and search above four summary tiles and a table of genes with their coordinates and number of splice sites.](../images/bio_lab/gene-browser.png)
 
-This trips people up, so it is worth stating directly.
+***Figure 1.** The Gene Browser. The selectors at the top choose the model and the annotation. Each row is a gene; its name opens the Genome View.*
 
-- **Model** picks a base predictor. It also sets the **default** annotation, because each model was
-  trained against one — that mapping is the point, not an accident. `openspliceai` was trained on
-  MANE GRCh38, so selecting it shows you MANE.
-- **Annotation** overrides that. Browsing genes needs no model at all; it needs a GTF.
+## Model and annotation are two separate choices
 
-| Annotation | Build | Protein-coding genes | Notes |
+- **Model** chooses a base model. It also sets which annotation is shown *by default*, because each model was trained on one. Choosing `openspliceai` shows MANE.
+- **Annotation** overrides that default. Browsing genes needs no model at all, only a gene list.
+
+| Annotation | Genome build | Protein-coding genes listed | What it is |
 |---|---|---|---|
-| MANE | GRCh38 | 19,288 | One transcript per gene. Trains M1-S and M3-S. |
-| Ensembl 112 | GRCh38 | 20,089 | All transcripts. Trains **M2-S**. |
-| GENCODE v47 | GRCh38 | 20,092 | Near-superset of Ensembl (+136,858 sites genome-wide, mostly non-coding). |
-| Ensembl 87 | **GRCh37** | 20,356 | Legacy build, for the SpliceAI base model. |
+| MANE v1.3 | GRCh38 | 19,288 | one transcript per gene |
+| Ensembl 112 | GRCh38 | 20,089 | all transcripts |
+| GENCODE v47 | GRCh38 | 20,092 | close to Ensembl for protein-coding genes; most of what it adds is elsewhere |
+| Ensembl 87 | GRCh37 | 20,356 | the older genome build, used with the SpliceAI base model |
 
-!!! warning "Different builds are not comparable"
-    Selecting a GRCh37 annotation while a GRCh38 model is chosen shows a notice and **disables the
-    gene links**. Coordinates from one build mean nothing to a model trained on the other, so the
-    UI refuses to hand you through to a prediction rather than quietly reconciling them.
+!!! warning "Genome builds do not mix"
+    A coordinate on GRCh37 means a different place on GRCh38. If you choose an annotation on one build while the model is on the other, the page shows a notice and the gene names stop being links. It will not hand a gene to a model that would read the wrong letters.
 
-The first load of a new annotation parses its GTF (4.5–54 s), then caches to Parquet.
+The first time an annotation is opened, its gene list is read from the annotation file, which can take up to a minute. After that it loads at once.
 
-## Search: name, ID, synonym, or description
+## Search by the name people use
 
-Gene symbols are frequently not what a gene is *known* as. The ALS gene everyone calls **TDP-43** is
-filed as `TARDBP`, and searching `TDP` returns three unrelated tyrosyl-DNA phosphodiesterases.
+A gene's official symbol is often not what it is called. The protein everyone knows as TDP-43 is filed under the symbol *TARDBP*. So search looks in four places: symbol, gene ID, other names, and description.
 
-Search therefore covers four fields:
+![The Gene Browser after searching for TDP-43: one row, the gene TARDBP.](../images/bio_lab/gene-browser-search.png)
 
-| Query | Matches via | Result |
+***Figure 2.** Searching for a protein name. "TDP-43" is not a gene symbol, but it is recorded as another name for TARDBP, so the search finds it.*
+
+| You type | It matches through | You get |
 |---|---|---|
-| `TARDBP` | symbol | TARDBP |
-| `TDP-43` | **synonym** | TARDBP |
-| `TAR DNA binding` | description | TARDBP |
-| `ALS10` | synonym | TARDBP |
+| `TARDBP` | the symbol | TARDBP |
+| `TDP-43` | another name for the gene | TARDBP |
+| `TAR DNA binding` | the description | TARDBP |
+| `TDP` | part of a symbol | 31 genes, led by TDP1 and TDP2 (different genes) |
 
-Synonyms come from the RefSeq GFF (`gene_synonym`), which carries them for **16,890 of 19,288** MANE
-genes. The GTF has none, which is why they were invisible for so long. Ensembl and GENCODE GTFs also
-carry none, so they borrow the RefSeq map joined on gene name — a synonym belongs to the gene, not to
-the annotation listing it.
+**Results are ordered by how well they match:** an exact symbol first, then an exact other name, then symbols that start with or contain what you typed, and last, genes that only mention it in their description. That ordering matters. Search for `BRCA1` and ten genes match, because BARD1, BAP1 and others mention BRCA1 in their descriptions. BRCA1 itself is listed first.
 
-**Results are relevance-ranked**: exact symbol → exact synonym → symbol prefix → symbol substring →
-description-only. Without that, `BRCA1` returns ten rows led by `BRAP`, because BRIP1, BARD1 and
-BABAM1 all mention BRCA1 in *their* descriptions.
+!!! tip "If a gene is not found"
+    Search matches the letters you type. It does not understand meaning, so a question such as "genes involved in mRNA decay" finds nothing. Use a symbol, a known alias, or words from the gene's description.
 
-!!! tip "Not found?"
-    Literal substring matching only. `TDP-43` works because it is a recorded synonym; a functional
-    query like *"genes involved in nonsense-mediated decay"* will not. Semantic search over the
-    agentic layer is on the roadmap, not built.
+## The splice-site column changes with the annotation
 
-## Columns
+The last column counts the gene's splice sites *in the annotation you selected*. For TARDBP it reads 10 in MANE and 40 in Ensembl. Those thirty extra sites belong to transcripts that MANE leaves out, and they are what the next page is about.
 
-`n_splice_sites` is the count for that gene **in the selected annotation**, so it changes when you
-switch. TARDBP: **10** in MANE, **40** in Ensembl. That gap is the entire subject of the
-[Genome View](02_genome_view.md) — those 30 extra sites are what M2-S exists to find.
-
-## Next
-
-Click a gene name to open the [Genome View](02_genome_view.md).
+**Next: [Genome View](02_genome_view.md)**

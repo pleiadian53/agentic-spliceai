@@ -1,100 +1,62 @@
-# Reading the numbers
+# 5. Reading the numbers
 
-The Lab makes it easy to produce a number and easy to misread one. This page is the short list of
-what to check first.
+The Lab makes it easy to produce a number, and just as easy to misread one. This page lists what to check before you repeat a number from any of its pages.
 
-## Which yardstick? {#which-yardstick}
+## 1. Which answer key was it checked against? { #which-yardstick }
 
-**Every score is relative to a truth set, and the truth set can decide the winner.** The genome view
-now labels this on each block; read the label before quoting the number.
+Every count of found, false and missed sites is made against an annotation, and the choice of annotation can decide which model looks better.
 
-| Where | Scored against | Consequence |
-|---|---|---|
-| Classification TP/FP/FN | **the overlaid meta model's training annotation** (Ensembl for M2-S), else the base model's — shown as a `vs …` tag beside the counts, overridable with the **Ground truth** selector | correct by default |
-| F1-optimal, "this gene" | the base model's annotation, canonical only | **penalises M2-S for working** — labelled in the panel |
-| F1-optimal, "held-out" | the meta model's eval: Ensembl, all annotated sites | canonical sites dominate the average |
-| **Alt-sites badge** | **Ensembl ∖ MANE** | the headline for M2-S |
+![Two panels of bars for TARDBP at threshold 0.9. Scored against MANE, base finds 9 of 10 and meta finds 10 with 19 calls counted as false. Scored against Ensembl, base finds 9 of 32 and meta finds 29 with none false.](../images/lab-two-answer-keys.svg)
 
-The classification row auto-resolves because the same predictions score wildly differently by
-yardstick. TARDBP, M2-S at threshold 0.9, identical predictions throughout:
+***Figure 1.** One gene, one set of calls, two answer keys. The nineteen calls counted as false against MANE are annotated splice sites in Ensembl.*
 
-| truth | base TP/FP/FN | meta TP/FP/FN |
-|---|---|---|
-| MANE | 9/0/1 | 10/**19**/0 |
-| **Ensembl** *(auto for M2-S)* | 9/0/23 | **29/0/3** |
+The Genome View names the answer key next to each number. This is what each one uses:
 
-Those 19 "false positives" are real annotated splice sites. Scored on the annotation M2-S was
-trained on, it has **none**.
-
-!!! note "Why the delta set is recall, not TP/FP/FN"
-    You cannot compute a false positive against a *subset* of truth: a call away from the subset may
-    be a perfectly correct canonical call. Scoring the base model on the delta reports 9 "false
-    positives" on TARDBP that are all correct MANE calls. The delta is therefore reported as
-    **recall** (the alt-sites badge), and `Ensembl (all)` — which is the delta *plus* MANE — carries
-    the well-defined TP/FP/FN.
-
-The clearest illustration: on TARDBP the per-gene sweep reports base F1 **1.000** and meta **0.833**.
-That is measured on MANE, where every alternative site M2-S correctly finds is scored as an error.
-A metric that improves when the model stops doing its job is the wrong metric — which is why the
-published M2-S result uses the **delta set** (Ensembl ∖ MANE), matching
-`m2/01_evaluate_alternative_sites.py`.
-
-Two consequences worth internalising:
-
-- A model can only be judged against the annotation its task is defined by.
-- "F1-optimal" without a named truth set is not a claim. It is half a claim.
-
-## 0.5 is not an operating point
-
-Splice sites are under 0.5% of positions, so a 0.5 cutoff is arbitrary. Base and meta score
-distributions differ enough that one shared threshold always flatters one of them:
-
-| threshold | favours |
+| Number | Checked against |
 |---|---|
-| 0.5 | **base** — meta's calls look like false positives |
-| 0.99 | **meta** — base has started dropping true sites |
+| Found / false / missed in the summary line | the annotation the selected meta model was trained on, or the base model's if there is none. The **Ground truth** selector overrides it. |
+| Find F1-optimal, "this gene" | the base model's annotation, reference transcript only |
+| Find F1-optimal, "held-out" | the meta model's own evaluation: all annotated sites, over all held-out genes |
+| The **Alt sites** badge | the sites Ensembl lists and MANE does not |
 
-Neither is "correct". Use the two sliders, or report PR-AUC, which is threshold-free. See
-[Genome View](02_genome_view.md#the-two-thresholds).
+A model can only be judged against the annotation its task is defined by. On TARDBP, the per-gene search reports a higher F1 for the base model than for M2-S, because it is measured on MANE, where every alternative site M2-S finds is counted as an error.
 
-## Recall on a subset is not TP/FP/FN
+## 2. A threshold of 0.5 is not special
 
-The alt-sites badge reads `base 0/22 → meta 20/22`, deliberately **not** TP/FP/FN. "False positive"
-is not well defined against a *subset* of truth: a call away from an alternative site may be a
-perfectly correct canonical call. Recall on the delta set is the well-defined quantity.
+Fewer than one position in two hundred is a splice site, so there is nothing natural about 0.5. The two models also spread their scores differently, so any single threshold suits one of them better:
 
-## Per-gene numbers are exploratory
+| Shared threshold | Effect |
+|---|---|
+| 0.5 | suits the base model; many of the meta model's calls look false |
+| 0.99 | suits the meta model; the base model has started to lose true sites |
 
-Everything on the genome view is one gene. The F1-optimal sweep is a **post-hoc optimum on the data
-being displayed** — a navigation aid for the slider, not a held-out operating point. The citable
-numbers are the [results pages](../meta_layer/results/README.md), over thousands of held-out genes.
+Use the two sliders, or compare with PR-AUC, which needs no threshold. See [the Genome View](02_genome_view.md#why-two-thresholds).
 
-## Not every annotated site is scoreable
+## 3. The Alt sites badge is a recall, and only a recall
 
-Prediction runs over the gene span in the *model's* annotation. Where another annotation's gene is
-longer, its extra sites fall outside the window and cannot be detected by anything. TARDBP: 8 of 30.
-Those are excluded from denominators, with the count shown. A denominator that includes undetectable
-sites understates every model.
+The badge reads `base 0/22`, `meta 19/22`: how many of the alternative sites were found. It gives no count of false calls, and it cannot. A call that is not on an alternative site may be a correct call on a reference site, so "false" has no meaning against part of an annotation. Found, false and missed are well defined only against a whole annotation, which is what **Ground truth: Ensembl (all)** gives.
 
-## Dead channels {#dead-channels}
+## 4. One gene is an illustration
 
-Feature extraction pulls conservation from bigWig files. A network failure used to zero-fill the
-channel and write the cache anyway, leaving a gene whose features were silently wrong — and the
-all-zero guard could not catch it, because it pools evidence across genes and one bad gene among
-healthy ones reads as healthy.
+Everything on the Genome View is one gene. The threshold that **Find F1-optimal** reports for "this gene" was chosen by looking at that same gene, so it is a help for setting the slider and nothing more. Numbers to cite are on the [results pages](../meta_layer/results/README.md), measured over thousands of held-out genes.
 
-A failed channel query now raises and the gene is **skipped rather than cached**. If a gene is
-missing after a build, check the run log for `SKIPPED on channel-extraction failure` before assuming
-the data is fine. Caching the bigWigs locally removes the failure entirely — see
-[Getting started](00_getting_started.md#what-needs-prebuilt-data).
+## 5. Not every annotated site can be scored
+
+The model scores a gene over the stretch its own annotation records. Where another annotation makes the gene longer, the extra sites lie outside that stretch, and no model could have found them. For TARDBP that is 8 of 30. They are left out of the counts and the page states how many. See [gene span and transcript span](../base_layer/02a_gene_span_and_transcript_span.md).
+
+## 6. A gene missing from the overlay { #dead-channels }
+
+A meta model needs a gene's evidence file. If evidence could not be read while the file was being built, the gene is skipped, so a gene you prepared may be absent. Look for `SKIPPED on channel-extraction failure` in the build log, and see [getting started](00_getting_started.md#prepare-a-gene-for-the-meta-overlay).
 
 ## Quick reference
 
-| Symptom | Likely cause |
+| What you see | Likely reason |
 |---|---|
-| Meta shows many FPs | threshold too low, and/or scored against MANE — check the alt-sites badge |
-| Base looks perfect | threshold suits base; raise it and watch base lose true sites |
-| Alt-site denominator < track count | sites outside the scored gene span |
-| An annotation row is empty | GENCODE ∖ Ensembl is ~always 0 for coding genes |
-| Gene 404s on the overlay | no feature cache — build it with `02_build_showcase_feature_cache.py` |
-| Gene 404s on `/novel` | not in the held-out universe (chromosomes 1/3/5/7/9) |
+| The meta model has many false calls | the threshold is low for it, or the counts are against MANE: check the Alt sites badge |
+| The base model looks perfect | the threshold suits it: raise it and watch the base model lose sites |
+| The Alt sites total is smaller than the annotation's | some sites lie outside the scored stretch |
+| The `Gc∖Ens` row is empty | normal for a protein-coding gene |
+| The overlay reports a missing gene | the gene has no evidence file: build one |
+| The Novel Site Explorer reports a missing gene | the gene is not on chromosomes 1, 3, 5, 7 or 9 |
+
+**Next: [Variant Effect](06_variant_effect.md)**

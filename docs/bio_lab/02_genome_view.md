@@ -1,117 +1,110 @@
-# Genome View (`/genome/{gene}`)
+# 2. Genome View
 
-The main workspace: per-position splice-site probabilities for one gene, optionally with a meta model
-overlaid on its base model.
+The Genome View is the main workspace. It draws a model's score at every position of one gene, marks the annotated splice sites underneath, and counts how many the model found. With a meta model laid over the base model, it shows the two side by side.
 
-## The four track bands
+**Before this page:** [Gene Browser](01_gene_browser.md).
 
-| Band | Shows |
+![The Genome View for TARDBP with the base model only: controls at the top, a row of gene facts, a classification summary, then four stacked bands sharing one genomic axis.](../images/bio_lab/genome-view-base.png)
+
+***Figure 1.** The Genome View for TARDBP, base model only. The model's donor and acceptor scores are the two upper bands. The bottom band shows where each annotation places a splice site.*
+
+## Reading the chart
+
+The four bands share one horizontal axis, the position along the chromosome.
+
+| Band | What it shows |
 |---|---|
-| Donor Prob | per-position P(donor), base and meta |
-| Acceptor Prob | per-position P(acceptor) |
-| Classification | TP / FP / FN markers at the current threshold; meta as open diamonds |
-| **Annotations** | stacked ground-truth rows — see below |
+| **Donor Prob** | the probability that each position is a donor site |
+| **Acceptor Prob** | the same for acceptor sites |
+| **Classification** | one marker per call or annotated site: found (green), false call (red), missed (amber) |
+| **Annotations** | where each annotation places a site, one row per annotation |
 
-Genes over 10,000 positions are downsampled for rendering, but **peak-preserving**: every position
-above a small probability floor is kept, then evenly-spaced background fills the budget. Naive
-every-Nth slicing would drop the sharp 1–2 position spikes that *are* the signal.
+A splice site is one position, so the scores are flat near zero with thin spikes. On a long gene the chart draws fewer points than there are positions, but it never drops a spike: every position with a visible score is kept, and only the flat background is thinned.
 
-## Annotation tracks
+### The annotation rows
 
-Four rows, toggled by the checkbox panel **below the chart** (or by clicking a chart legend entry):
-
-| Row | Default | Meaning |
-|---|---|---|
-| MANE | on | Canonical reference. What the base model was trained on. |
-| **Ens∖MANE** | on | **The delta set** — alternative sites MANE does not contain. What M2-S exists to find. |
-| Ensembl | on | All Ensembl sites. Visually contains MANE ∪ delta. |
-| Gc∖Ens | off | GENCODE's additions. Essentially always 0 for protein-coding genes, so shown greyed. |
-
-A row label reads `Ens∖MANE (10)` where the count is **sites inside the scored window**.
-
-!!! warning "Sites outside the gene span cannot be scored"
-    Prediction runs over the gene's span in the *model's* annotation. Ensembl genes are often longer:
-    TARDBP is 18,184 bp in Ensembl against 12,838 in MANE, so **8 of its 30** alternative sites fall
-    outside the window entirely. They are excluded from the denominator and clipped from the tracks,
-    with the count stated under the badges. Counting them as misses would understate every model
-    equally and for no reason.
-
-## The two thresholds
-
-A splice model's raw output is a probability per position; a threshold turns that into a call. The
-base and meta models have **very different score distributions**, so a single shared cutoff always
-scores one of them at the wrong operating point.
-
-- **LINK checked** (default) — one cutoff for both. The first slider is labelled `Threshold`.
-- **LINK unchecked** — two independent cutoffs. The first slider relabels to `Base threshold`.
-
-**Find F1-optimal** sweeps this gene and reports both models' optima, each with its own *Use* button.
-Applying a meta threshold that differs from base unchecks LINK for you.
-
-The panel reports two blocks, and **names the truth set for each** — read that label before quoting
-either:
-
-| Block | Scored against |
+| Row | What it marks |
 |---|---|
-| This gene (post-hoc) | the base model's annotation, canonical transcript only (MANE for openspliceai) |
-| Held-out evaluation | the meta model's own eval — Ensembl, **all annotated sites**, 14,724 test genes |
+| **MANE** | the sites of the one reference transcript. This is what the base model was trained on. |
+| **Ens∖MANE** | sites that Ensembl lists and MANE does not: the alternative sites |
+| **Ensembl** | every Ensembl site, so the two rows above combined |
+| **Gc∖Ens** | sites only GENCODE lists. For a protein-coding gene this row is almost always empty. |
 
-Neither is the delta set. See [Reading the numbers](05_reading_the_numbers.md#which-yardstick).
+The number in a row's label, as in `Ens∖MANE (22)`, counts the sites inside the stretch that was scored. The checkboxes under the chart switch rows on and off.
 
-## Reading base vs meta — worked example
+!!! note "Some annotated sites lie outside the scored stretch"
+    The model scores the gene as its own annotation records it. Another annotation can make the same gene longer. TARDBP is 12,838 letters long in MANE and 18,184 in Ensembl, so 8 of its 30 alternative sites lie outside what was scored. They are left out of the counts, and the page says how many. The base-layer page on [gene span and transcript span](../base_layer/02a_gene_span_and_transcript_span.md) explains where the two lengths come from.
 
-Open `/genome/TARDBP`, base `openspliceai`, meta **M2-S**, threshold **0.5**.
+## Laying a meta model over the base model
 
-!!! note "Ground truth auto-resolves"
-    With a meta overlay active, TP/FP/FN is scored against **that model's training annotation** —
-    Ensembl for M2-S — shown as a `vs ensembl` tag beside the counts. The **Ground truth** selector
-    overrides it. The walkthrough below uses `truth=mane` to show *why* the default changed; set the
-    selector to MANE to reproduce it.
+Choose a model under **Meta overlay**. The chart now carries two sets of scores, and the summary line reports both models.
 
-**Scored on MANE, the meta model looks bad:**
+![The Genome View for TARDBP with the M2-S meta model overlaid at threshold 0.9. The summary line reads: base 9 found, 0 false, 23 missed; meta 29 found, 0 false, 3 missed; alternative sites base 0 of 22, meta 19 of 22.](../images/bio_lab/genome-view-overlay.png)
 
-| | TP | FP | FN |
+***Figure 2.** The same gene with M2-S laid over the base model, at threshold 0.9. The green peaks are the meta model's scores. They rise at the alternative sites (the orange marks in the second annotation row), where the base model stays flat.*
+
+The summary line has three parts:
+
+- **A tag such as `vs ensembl`.** This names the annotation the counts were checked against. With a meta model selected, it is the annotation that model was trained on.
+- **Found, false and missed** for the base model and for the meta model.
+- **Alt sites.** How many of the alternative sites each model found, as in `base 0/22`, `meta 19/22`.
+
+## The controls
+
+| Control | What it does |
+|---|---|
+| **Base model** | which base model scores the gene |
+| **Meta overlay** | which meta model to lay over it, or none |
+| **Threshold** | the score above which a position counts as a call |
+| **Meta threshold**, with **Link** | a separate threshold for the meta model. While Link is ticked, both models share one threshold. |
+| **Ground truth** | which annotation the counts are checked against. *Auto* picks the model's own. |
+| **Find F1-optimal** | finds, for this gene, the threshold that suits each model best, with a button to apply it |
+| **Go to gene** | jumps to another gene |
+
+### Why two thresholds
+
+The two models spread their scores differently. The base model is usually either near 0 or near 1. A meta model gives more positions a middling score. One shared threshold is therefore always a poor fit for one of them, which is why each model can have its own.
+
+**Find F1-optimal** reports two things, each labelled with the annotation it was measured against. The first is the best threshold *for this gene*, which is useful for setting the slider and should not be quoted. The second is each model's best threshold over all held-out genes.
+
+## A worked example: TARDBP
+
+Open `/genome/TARDBP`, with base model `openspliceai` and meta overlay **M2-S**. The example shows how much the choice of ground truth matters.
+
+**Step 1. Set Ground truth to MANE and Threshold to 0.5.**
+
+| | Found | False | Missed |
 |---|---|---|---|
 | Base | 10 | 0 | 0 |
-| Meta | 10 | **39** | 0 |
+| Meta | 10 | 39 | 0 |
 
-Same true positives, 39 extra false positives. On this reading the meta layer hurts.
+Both models find all ten reference sites. The meta model also makes 39 calls that MANE does not list. Read this way, the meta model looks worse.
 
-**Now look at the Alt-sites badge: `base 0/22 → meta 20/22`.** Of the 39 "false positives",
-**20 sit exactly on splice sites Ensembl annotates**. They are false only because the ground truth
-here is MANE, which lists one transcript per gene.
+**Step 2. Look at the Alt sites badge.** It reads `base 0/22`, `meta 20/22`. Twenty of those 39 calls sit exactly on splice sites that Ensembl annotates. They count as false only because MANE keeps one transcript per gene.
 
-**Raise the threshold to 0.9:**
+**Step 3. Raise the threshold.**
 
-| thr | base TP/FP/FN | meta TP/FP/FN | meta FPs that are annotated alt sites | alt recall base → meta |
+| Threshold | Base: found / false / missed | Meta: found / false / missed | Meta's "false" calls that are Ensembl sites | Alt sites found by meta |
 |---|---|---|---|---|
-| 0.5 | 10/0/0 | 10/39/0 | 20 / 39 | 0/22 → 20/22 |
-| **0.9** | **9/0/1** | **10/19/0** | **19 / 19 — all of them** | 0/22 → **19/22** |
-| 0.99 | 7/0/3 | 10/13/0 | 13 / 13 | 0/22 → 13/22 |
+| 0.5 | 10 / 0 / 0 | 10 / 39 / 0 | 20 of 39 | 20 of 22 |
+| 0.9 | 9 / 0 / 1 | 10 / 19 / 0 | 19 of 19 | 19 of 22 |
+| 0.99 | 7 / 0 / 3 | 10 / 13 / 0 | 13 of 13 | 13 of 22 |
 
-At 0.9 **every** meta false positive is a real annotated splice site. The unexplained ones at 0.5
-were an operating-point artifact, not bad predictions. Meanwhile the base model has begun losing
-*canonical* sites — 9 of 10, then 7.
+At 0.9 every call the meta model makes beyond MANE is an annotated Ensembl site. The remaining ones at 0.5 came from a threshold too low for this model. The base model, meanwhile, starts to lose reference sites as the threshold rises.
 
-**The summary:** base finds 10 sites and misses 22; meta finds the same 10, plus 19 of the 22, with
-no unexplained false positives.
+**Step 4. Set Ground truth to Ensembl (all)**, which is what *Auto* chooses for M2-S. Same scores, threshold 0.9:
 
-**Now switch Ground truth to `Ensembl (all)`** — the default when M2-S is overlaid, and the
-annotation it was actually trained on. Same predictions, threshold 0.9:
-
-| | TP | FP | FN |
+| | Found | False | Missed |
 |---|---|---|---|
 | Base | 9 | 0 | 23 |
-| **Meta** | **29** | **0** | **3** |
+| Meta | 29 | 0 | 3 |
 
-29 of 32 sites with **zero** false positives, against base's 9 of 32. The 19 "false positives" from
-the MANE view were never errors — they were the yardstick refusing to count the model's purpose.
+![Two panels of bars for TARDBP at threshold 0.9. Scored against MANE, base finds 9 of 10 and meta finds 10 with 19 calls counted as false. Scored against Ensembl, base finds 9 of 32 and meta finds 29 with none false.](../images/lab-two-answer-keys.svg)
 
-The base model is not broken. It was trained on MANE and is doing exactly what it was trained to do.
-The meta layer adds the context that lets it see past the canonical reference.
+***Figure 3.** The same calls for one gene, scored against two answer keys. Against MANE, the meta model's extra calls are counted as false. Against Ensembl, which lists the transcripts those calls belong to, they are counted as found.*
 
-## Gene navigation
+The base model is doing what it was trained to do: find the sites of the reference transcript. The meta model was trained on the broader annotation, and finds 29 of its 32 sites in this gene with no false call.
 
-The **Go to gene** box jumps to another gene, keeping the current base model. Genes without a
-prebuilt feature cache return a 404 naming the command to build one — see
-[Getting started](00_getting_started.md#what-needs-prebuilt-data).
+One gene is an illustration, not a result. The measured comparison over all held-out genes is on the [M2 results page](../meta_layer/results/m2_alternative.md).
+
+**Next: [Novel Site Explorer](03_novel_sites.md)**

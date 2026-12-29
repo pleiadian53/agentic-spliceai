@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 214" width="860" height="214" role="img" aria-labelledby="t d">
+<title id="t">The five pages of the Lab and the question each one answers</title>
+<desc id="d">Five pages: Genes asks which gene and annotation; Genome asks where a model places a gene's splice sites; Novel Sites asks which unannotated positions look like splice sites; Variant Effect asks what one changed letter does to splicing nearby; Metrics asks how the models compare over all held-out genes. The first four look at one gene at a time.</desc>
+<rect width="860" height="214" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">FIVE PAGES, FIVE QUESTIONS</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<rect x="24" y="58" width="156" height="118" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+<rect x="24" y="58" width="156" height="30" rx="8" fill="#1e3a5f" />
+<rect x="24" y="78" width="156" height="10" rx="0" fill="#1e3a5f" />
+<text x="36" y="78" font-size="12" fill="#ffffff" font-weight="700" text-anchor="start" >Genes</text>
+<text x="36" y="106" font-size="9.6" fill="#2a5a85" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/</text>
+<text x="36" y="128" font-size="10.6" fill="#475569" font-weight="400" text-anchor="start" >Which gene, and</text>
+<text x="36" y="143" font-size="10.6" fill="#475569" font-weight="400" text-anchor="start" >in which</text>
+<text x="36" y="158" font-size="10.6" fill="#475569" font-weight="400" text-anchor="start" >annotation?</text>
+<rect x="188" y="58" width="156" height="118" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+<rect x="188" y="58" width="156" height="30" rx="8" fill="#1e3a5f" />
+<rect x="188" y="78" width="156" height="10" rx="0" fill="#1e3a5f" />
+<text x="200" y="78" font-size="12" fill="#ffffff" font-weight="700" text-anchor="start" >Genome</text>
+<text x="200" y="106" font-size="9.6" fill="#2a5a85" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/genome/{gene}</text>
+<text x="200" y="128" font-size="10.6" fill="#475569" font-weight="400" text-anchor="start" >Where does a model</text>
+<text x="200" y="143" font-size="10.6" fill="#475569" font-weight="400" text-anchor="start" >place this gene's</text>
+<text x="200" y="158" font-size="10.6" fill="#475569" font-weight="400" text-anchor="start" >splice sites?</text>
+<rect x="352" y="58" width="156" height="118" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+<rect x="352" y="58" width="156" height="30" rx="8" fill="#1e3a5f" />
+<rect x="352" y="78" width="156" height="10" rx="0" fill="#1e3a5f" />
+<text x="364" y="78" font-size="12" fill="#ffffff" font-weight="700" text-anchor="start" >Novel Sites</text>
+<text x="364" y="106" font-size="9.6" fill="#2a5a85" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/novel/{gene}</text>
+<text x="364" y="128" font-size="10.6" fill="#475569" font-weight="400" text-anchor="start" >Which unannotated</text>
+<text x="364" y="143" font-size="10.6" fill="#475569" font-weight="400" text-anchor="start" >positions look</text>
+<text x="364" y="158" font-size="10.6" fill="#475569" font-weight="400" text-anchor="start" >like splice sites?</text>
+<rect x="516" y="58" width="156" height="118" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+<rect x="516" y="58" width="156" height="30" rx="8" fill="#1e3a5f" />
+<rect x="516" y="78" width="156" height="10" rx="0" fill="#1e3a5f" />
+<text x="528" y="78" font-size="12" fill="#ffffff" font-weight="700" text-anchor="start" >Variant Effect</text>
+<text x="528" y="106" font-size="9.6" fill="#2a5a85" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/variant</text>
+<text x="528" y="128" font-size="10.6" fill="#475569" font-weight="400" text-anchor="start" >What does one</text>
+<text x="528" y="143" font-size="10.6" fill="#475569" font-weight="400" text-anchor="start" >changed letter do</text>
+<text x="528" y="158" font-size="10.6" fill="#475569" font-weight="400" text-anchor="start" >to splicing nearby?</text>
+<rect x="680" y="58" width="156" height="118" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+<rect x="680" y="58" width="156" height="30" rx="8" fill="#1e3a5f" />
+<rect x="680" y="78" width="156" height="10" rx="0" fill="#1e3a5f" />
+<text x="692" y="78" font-size="12" fill="#ffffff" font-weight="700" text-anchor="start" >Metrics</text>
+<text x="692" y="106" font-size="9.6" fill="#2a5a85" font-weight="400" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">/metrics</text>
+<text x="692" y="128" font-size="10.6" fill="#475569" font-weight="400" text-anchor="start" >How do the models</text>
+<text x="692" y="143" font-size="10.6" fill="#475569" font-weight="400" text-anchor="start" >compare over all</text>
+<text x="692" y="158" font-size="10.6" fill="#475569" font-weight="400" text-anchor="start" >held-out genes?</text>
+<text x="24" y="200" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >one gene at a time</text>
+<line x1="24" y1="188" x2="672" y2="188" stroke="#cbd5e1" stroke-width="1.2" />
+<line x1="24" y1="184" x2="24" y2="192" stroke="#cbd5e1" stroke-width="1.2" />
+<line x1="672" y1="184" x2="672" y2="192" stroke="#cbd5e1" stroke-width="1.2" />
+<text x="680" y="200" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >all held-out genes</text>
+<line x1="680" y1="188" x2="836" y2="188" stroke="#cbd5e1" stroke-width="1.2" />
+<line x1="680" y1="184" x2="680" y2="192" stroke="#cbd5e1" stroke-width="1.2" />
+<line x1="836" y1="184" x2="836" y2="192" stroke="#cbd5e1" stroke-width="1.2" />
+</g>
+</svg>

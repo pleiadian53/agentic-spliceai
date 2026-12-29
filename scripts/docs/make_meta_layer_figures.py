@@ -1143,3 +1143,53 @@ svg("first-donor-context.svg", 232,
     "In the second row the model is given the gene span, so real letters from the genome precede the transcript, "
     "and the score averages 0.70.",
     "THE SAME FIRST DONOR, WITH AND WITHOUT LETTERS BEFORE THE TRANSCRIPT", b)
+
+# ───────────────────────── 30. the pages of the Lab ─────────────────────────
+b = []
+for k, (name, path, q1, q2, q3) in enumerate([
+        ("Genes", "/", "Which gene, and", "in which", "annotation?"),
+        ("Genome", "/genome/{gene}", "Where does a model", "place this gene's", "splice sites?"),
+        ("Novel Sites", "/novel/{gene}", "Which unannotated", "positions look", "like splice sites?"),
+        ("Variant Effect", "/variant", "What does one", "changed letter do", "to splicing nearby?"),
+        ("Metrics", "/metrics", "How do the models", "compare over all", "held-out genes?")]):
+    x = 24 + k * 164
+    b += [rect(x, 58, 156, 118, "#ffffff", "#cbd5e1", 1.2, 8), rect(x, 58, 156, 30, "#1e3a5f", None, 0, 8), rect(x, 78, 156, 10, "#1e3a5f", None, 0, 0),
+          t(x + 12, 78, name, 12, "#ffffff", 700), t(x + 12, 106, path, 9.6, BLUE_D, 400, "start", MONO)]
+    b += [t(x + 12, 128 + 15 * i, s, 10.6, MID) for i, s in enumerate((q1, q2, q3))]
+b += [t(24, 200, "one gene at a time", 10, MUTE), line(24, 188, 672, 188, "#cbd5e1", 1.2), line(24, 184, 24, 192, "#cbd5e1", 1.2), line(672, 184, 672, 192, "#cbd5e1", 1.2),
+      t(680, 200, "all held-out genes", 10, MUTE), line(680, 188, 836, 188, "#cbd5e1", 1.2), line(680, 184, 680, 192, "#cbd5e1", 1.2), line(836, 184, 836, 192, "#cbd5e1", 1.2)]
+svg("lab-pages.svg", 214,
+    "The five pages of the Lab and the question each one answers",
+    "Five pages: Genes asks which gene and annotation; Genome asks where a model places a gene's splice sites; Novel "
+    "Sites asks which unannotated positions look like splice sites; Variant Effect asks what one changed letter does to "
+    "splicing nearby; Metrics asks how the models compare over all held-out genes. The first four look at one gene at a time.",
+    "FIVE PAGES, FIVE QUESTIONS", b)
+
+# ───────────────────────── 31. the same calls against two answer keys ─────────────────────────
+# TARDBP, OpenSpliceAI with M2-S overlaid, threshold 0.9: (found, missed, false calls)
+KEYS = [("Scored against MANE", "10 sites: one transcript", {"Base": (9, 1, 0), "Meta": (10, 0, 19)}),
+        ("Scored against Ensembl", "32 sites: all transcripts", {"Base": (9, 23, 0), "Meta": (29, 3, 0)})]
+GREEN, AMBER, UNIT = "#27ae60", "#f39c12", 8.5
+b = []
+for p, (title, sub_, rows) in enumerate(KEYS):
+    x0 = 24 + p * 418
+    b += [t(x0, 64, title, 12.5, INK, 700), t(x0, 80, sub_, 10, MUTE)]
+    for r, (who, (tp, fn, fp)) in enumerate(rows.items()):
+        y = 98 + r * 44
+        b += [t(x0, y + 17, who, 11.5, INK, 700)]
+        x = x0 + 46
+        for val, col in ((tp, GREEN), (fn, AMBER), (fp, RED)):
+            if val:
+                w_ = val * UNIT
+                b += [rect(x, y, w_, 24, col, None, 0, 2), t(x + w_ / 2, y + 16, str(val), 10.5, "#ffffff", 700, "middle")]
+                x += w_ + 2
+        b.append(t(x0 + 46, y + 37, f"{tp} found · {fn} missed · {fp} false", 9.6, MUTE))
+b.append(line(430, 56, 430, 196, RULE, 1.2))
+for k, (lab, col) in enumerate([("found", GREEN), ("missed", AMBER), ("counted as false", RED)]):
+    b += [rect(24 + k * 110, 206, 12, 12, col, None, 0, 2), t(42 + k * 110, 216, lab, 10, MID)]
+svg("lab-two-answer-keys.svg", 232,
+    "The same calls scored against two answer keys",
+    "For the gene TARDBP at threshold 0.9. Scored against MANE, the base model finds 9 of 10 sites and the meta model "
+    "finds 10 but has 19 calls counted as false. Scored against Ensembl, the base model finds 9 of 32 and misses 23, "
+    "while the meta model finds 29, misses 3 and has no false calls.",
+    "THE SAME CALLS FOR ONE GENE, SCORED AGAINST TWO ANSWER KEYS", b)
