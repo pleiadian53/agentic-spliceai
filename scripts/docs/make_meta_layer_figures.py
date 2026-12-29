@@ -1193,3 +1193,54 @@ svg("lab-two-answer-keys.svg", 232,
     "finds 10 but has 19 calls counted as false. Scored against Ensembl, the base model finds 9 of 32 and misses 23, "
     "while the meta model finds 29, misses 3 and has no false calls.",
     "THE SAME CALLS FOR ONE GENE, SCORED AGAINST TWO ANSWER KEYS", b)
+
+# ───────────────────────── 32. modalities add columns to one table ─────────────────────────
+VIOLET, AMBER_D = "#8e5bbf", "#d4a514"
+MODS = [("base_scores", 43, BLUE, "the base model's scores, and their local shape"), ("annotation", 3, "#64748b", "the label: is this an annotated site?"),
+        ("sequence", 3, "#64748b", "the letters around the position"), ("genomic", 4, "#64748b", "where in the gene, and GC content"),
+        ("conservation", 9, "#27ae60", "how constrained in evolution"), ("epigenetic", 12, VIOLET, "histone marks"),
+        ("junction", 12, BLUE, "RNA-seq reads spliced here"), ("rbp_eclip", 8, RED, "RNA-binding proteins bound"),
+        ("chrom_access", 12, AMBER_D, "open chromatin")]
+b = [rect(24, 62, 112, 300, "#f8fafc", "#cbd5e1", 1.2, 6), t(80, 82, "Each row", 11, INK, 700, "middle"), t(80, 97, "one position", 10, MUTE, 400, "middle")]
+for k, s_ in enumerate(["chrom", "position", "strand", "gene_id", "donor_prob", "acceptor_prob", "neither_prob"]):
+    b.append(t(80, 124 + k * 17, s_, 9.6, MID, 400, "middle", MONO))
+b += [t(80, 262, "the base model's", 9.6, MUTE, 400, "middle"), t(80, 275, "output table", 9.6, MUTE, 400, "middle"), arrow([(136, 212), (166, 212)])]
+x = 170
+for k, (name, n, col, what) in enumerate(MODS):
+    y = 62 + k * 33
+    w_ = 22 + n * 5.2
+    b += [rect(170, y, w_, 26, col, None, 0, 4), t(178, y + 17, f"+{n}", 10.5, "#ffffff", 700),
+          t(170 + w_ + 10, y + 12, name, 10.5, INK, 700, "start", MONO), t(170 + w_ + 10, y + 25, what, 9.6, MUTE)]
+b += [line(690, 62, 690, 356, RULE, 1.2), t(706, 100, "106", 30, INK, 700), t(706, 120, "feature columns", 10.5, MID),
+      t(706, 160, "116", 22, MID, 700), t(706, 178, "columns on disk,", 10, MUTE), t(706, 192, "with keys and the", 10, MUTE), t(706, 206, "three raw scores", 10, MUTE),
+      t(706, 250, "+8", 22, MID, 700), t(706, 268, "optional columns", 10, MUTE), t(706, 282, "from a foundation", 10, MUTE), t(706, 296, "model's embeddings", 10, MUTE)]
+svg("feature-modalities-add-columns.svg", 376,
+    "Each modality adds columns to one table",
+    "The base model's output table has one row per position. Nine modalities each add columns to it: base scores 43, "
+    "annotation 3, sequence 3, genomic 4, conservation 9, epigenetic 12, junction 12, RNA-binding proteins 8 and "
+    "chromatin accessibility 12, for 106 feature columns. On disk the table has 116 columns. A tenth, optional modality "
+    "adds 8 columns from a foundation model's embeddings.",
+    "ONE TABLE, NINE GROUPS OF COLUMNS", b)
+
+# ───────────────────────── 33. the same evidence in two forms ─────────────────────────
+b = [rect(24, 58, 392, 214, "#ffffff", "#cbd5e1", 1.2, 8), t(40, 82, "A feature table", 12.5, INK, 700), t(40, 98, "chosen positions × about a hundred summaries", 10, MUTE),
+     rect(444, 58, 392, 214, "#ffffff", "#cbd5e1", 1.2, 8), t(460, 82, "Dense channels", 12.5, INK, 700), t(460, 98, "every position of a gene × nine readings", 10, MUTE)]
+for r in range(5):
+    for c in range(9):
+        hot = (r in (0, 3))
+        b.append(rect(40 + c * 40, 112 + r * 20, 36, 16, "#eaf1f8" if hot else "#f1f5f9", None, 0, 2))
+    b.append(t(40 + 9 * 40 + 2, 124 + r * 20, "…", 10, MUTE))
+b += [t(40, 228, "A row is one position: every splice site, plus a sample", 10, MID), t(40, 242, "of the background. Columns summarise a neighbourhood", 10, MID),
+      t(40, 256, "(mean, maximum, number of tissues).", 10, MID)]
+for c, col in enumerate([GREEN, GREEN, VIOLET, VIOLET, AMBER_D, AMBER_D, BLUE, BLUE, RED]):
+    for r in range(22):
+        b.append(rect(460 + r * 16.4, 112 + c * 11.2, 14.6, 9.2, col, None, 0, 1.5, f'fill-opacity="{0.18 + 0.6 * ((r * 7 + c * 5) % 9) / 9:.2f}"'))
+b += [t(460, 228, "One number per channel at every nucleotide, aligned with", 10, MID), t(460, 242, "the sequence. Nothing is sampled and nothing is", 10, MID),
+      t(460, 256, "summarised over a neighbourhood: the network does that.", 10, MID),
+      t(220, 292, "read by tabular models and by analysis", 10.5, BLUE_D, 700, "middle"), t(640, 292, "read by the sequence models (M1-S to M4)", 10.5, BLUE_D, 700, "middle")]
+svg("feature-two-forms.svg", 308,
+    "The same evidence in two forms",
+    "Left: a feature table with one row per chosen position and about a hundred summary columns, read by tabular models "
+    "and by analysis. Right: dense channels with one number per channel at every nucleotide of a gene, nine channels, "
+    "read by the sequence models.",
+    "THE SAME EVIDENCE, STORED IN TWO FORMS", b)

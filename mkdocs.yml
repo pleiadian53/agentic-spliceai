@@ -153,6 +153,11 @@ nav:
       - 5. When Recall Is Low: base_layer/05_when_recall_is_low.md
       - 6. Data Preparation CLI: base_layer/06_data_preparation_cli.md
   - Multimodal Features:
+      - Overview: multimodal_feature_engineering/README.md
+      - 1. Evidence Around One Gene: multimodal_feature_engineering/01_evidence_around_one_gene.md
+      - 2. The Nine Modalities: multimodal_feature_engineering/02_the_nine_modalities.md
+      - 3. Building Feature Tables: multimodal_feature_engineering/03_building_feature_tables.md
+      - 4. Evidence for the Sequence Models: multimodal_feature_engineering/04_evidence_for_sequence_models.md
       - Feature Catalog: multimodal_feature_engineering/feature_catalog.md
   - Meta Layer:
       - Overview: meta_layer/README.md

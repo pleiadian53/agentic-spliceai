@@ -1,8 +1,6 @@
-# Multimodal Feature Catalog
+# Feature catalog
 
-Complete reference for all 10 feature modalities in the agentic-spliceai meta-layer
-feature engineering pipeline. Each modality is a registered `Modality` subclass in
-`src/agentic_spliceai/splice_engine/features/modalities/`.
+A reference for every column the feature pipeline can add to a table, grouped by modality. For what the modalities mean and why they are used, start with [the nine modalities](02_the_nine_modalities.md). Each modality is a class in `src/agentic_spliceai/splice_engine/features/modalities/`.
 
 ## Summary
 
@@ -15,31 +13,20 @@ feature engineering pipeline. Each modality is a registered `Modality` subclass 
 | `conservation` | 9 | External data | UCSC PhyloP/PhastCons bigWig tracks | Evolutionary constraint from multi-species alignment |
 | `epigenetic` | 12 | External data | ENCODE ChIP-seq bigWig tracks | Histone modification signals across cell types |
 | `junction` | 12 | External data | STAR SJ.out.tab / GTEx / recount3 | RNA-seq splice junction read evidence |
-| `rbp_eclip` | 8 | External data | ENCODE eCLIP (K562, HepG2); the M\*-S dense channel adds neuronal CLIP (SH-SY5Y/H9 — TARDBP/TDP-43) | RNA-binding protein occupancy at splice sites |
+| `rbp_eclip` | 8 | External data | ENCODE eCLIP (K562, HepG2); the M\*-S dense channel adds neuronal CLIP (SH-SY5Y and H9, for TARDBP/TDP-43) | RNA-binding protein occupancy at splice sites |
 | `chrom_access` | 12 | External data | ENCODE ATAC-seq (5 cell lines) + DNase-seq (5 primary tissues) | Chromatin accessibility (open vs closed chromatin) |
 | `fm_embeddings` | 8 | Foundation model | Pre-extracted embeddings (Evo2, SpliceBERT, etc.) | Label-agnostic scalar features from foundation model representations |
 
-**Total**: 114 feature columns (full-stack with fm_embeddings enabled).
-**Default full-stack**: 106 columns (fm_embeddings is commented out by default, since it requires GPU-extracted embeddings).
+**Total**: 114 feature columns (full-stack with fm_embeddings enabled). **Default full-stack**: 106 columns (fm_embeddings is commented out by default, since it requires GPU-extracted embeddings).
 
 !!! note "Three numbers, three meanings: 106 vs 100 vs 116"
-    You will see 106, 100, and 116 all quoted for "the features." They are not typos; they count
-    three different things.
+    You will see 106, 100, and 116 all quoted for "the features." They are not typos; they count three different things.
 
-    - **106 feature columns (114 with `fm_embeddings`)** is this catalog: the ten modalities in the
-      table above, i.e. a mental model of the evidence the pipeline assembles.
-    - **100 columns (108 with `fm_embeddings`)** is what the position-level models actually read in
-      code, namely `MODALITY_COLUMNS` in `meta_layer/training/data_utils.py`. The six-column
-      difference is the `annotation` (3) and `sequence` (3) modalities, which are carried as
-      metadata and context rather than fed as numeric features, so they sit outside
-      `MODALITY_COLUMNS`.
-    - **116 columns** is the width of an on-disk `analysis_sequences_*.parquet`: the feature columns
-      plus key and metadata fields (`chrom`, `position`, `strand`, gene and window coordinates, the
-      `sequence` string) and the three raw base-model probabilities (`donor_prob`, `acceptor_prob`,
-      `neither_prob`).
+    - **106 feature columns (114 with `fm_embeddings`)** is this catalog: the ten modalities in the table above, i.e. a mental model of the evidence the pipeline assembles.
+    - **100 columns (108 with `fm_embeddings`)** is what the position-level models actually read in code, namely `MODALITY_COLUMNS` in `meta_layer/training/data_utils.py`. The six-column difference is the `annotation` (3) and `sequence` (3) modalities, which are carried as metadata and context rather than fed as numeric features, so they sit outside `MODALITY_COLUMNS`.
+    - **116 columns** is the width of an on-disk `analysis_sequences_*.parquet`: the feature columns plus key and metadata fields (`chrom`, `position`, `strand`, gene and window coordinates, the `sequence` string) and the three raw base-model probabilities (`donor_prob`, `acceptor_prob`, `neither_prob`).
 
-    Rule of thumb: use **106 / 114** for "the feature catalog," **100 / 108** for "what the model
-    consumes," and **116** only for "how wide the parquet is on disk."
+    Rule of thumb: use **106 / 114** for "the feature catalog," **100 / 108** for "what the model consumes," and **116** only for "how wide the parquet is on disk."
 
 ---
 
@@ -49,10 +36,7 @@ feature engineering pipeline. Each modality is a registered `Modality` subclass 
 
 #### base_scores (43 columns)
 
-Derives ~43 engineered features from the three raw per-nucleotide probabilities
-(`donor_prob`, `acceptor_prob`, `neither_prob`) output by the base model. All features
-are **derived** via vectorized Polars expressions. Context-aware features use
-`.over('gene_id')` to prevent cross-gene leakage.
+Derives ~43 engineered features from the three raw per-nucleotide probabilities (`donor_prob`, `acceptor_prob`, `neither_prob`) output by the base model. All features are **derived** via vectorized Polars expressions. Context-aware features use `.over('gene_id')` to prevent cross-gene leakage.
 
 Source file: `modalities/base_scores.py`
 
@@ -144,8 +128,7 @@ Same structure as donor gradient features, computed from `acceptor_prob`:
 
 #### annotation (3 columns)
 
-Joins known donor/acceptor positions from pre-extracted GTF splice site annotations
-onto the prediction DataFrame. Matches by `(chrom, position, strand)`.
+Joins known donor/acceptor positions from pre-extracted GTF splice site annotations onto the prediction DataFrame. Matches by `(chrom, position, strand)`.
 
 Source file: `modalities/annotation.py`
 
@@ -164,9 +147,7 @@ Source file: `modalities/annotation.py`
 
 #### genomic (4 columns)
 
-Lightweight positional and compositional features derived from gene boundary
-coordinates and optionally from the DNA sequence column (requires the `sequence`
-modality to run first).
+Lightweight positional and compositional features derived from gene boundary coordinates and optionally from the DNA sequence column (requires the `sequence` modality to run first).
 
 Source file: `modalities/genomic.py`
 
@@ -185,9 +166,7 @@ Optional (when `include_dinucleotides=True`): `cpg_density` (CpG dinucleotide fr
 
 #### sequence (3 columns)
 
-Extracts fixed-length DNA windows from the reference FASTA using pyfaidx for efficient
-random access. The `sequence` column is consumed by downstream modalities (genomic
-context for GC content) and by the meta-layer model as a raw input.
+Extracts fixed-length DNA windows from the reference FASTA using pyfaidx for efficient random access. The `sequence` column is consumed by downstream modalities (genomic context for GC content) and by the meta-layer model as a raw input.
 
 Source file: `modalities/sequence.py`
 
@@ -197,15 +176,11 @@ Source file: `modalities/sequence.py`
 | `window_start` | Derived | Genomic start coordinate of the extracted window |
 | `window_end` | Derived | Genomic end coordinate of the extracted window |
 
-Note: `window_start` and `window_end` are metadata columns, not training features.
-The `sequence` column itself is a raw string consumed by the meta-layer's sequence
-encoder, not a numeric feature.
+Note: `window_start` and `window_end` are metadata columns, not training features. The `sequence` column itself is a raw string consumed by the meta-layer's sequence encoder, not a numeric feature.
 
 #### conservation (9 columns)
 
-Evolutionary constraint scores from UCSC multi-species alignment bigWig tracks.
-Build-matched: GRCh38 uses 100-way vertebrate alignment, GRCh37 uses 46-way.
-Requires `pyBigWig`. Supports local files and remote UCSC HTTP streaming.
+Evolutionary constraint scores from UCSC multi-species alignment bigWig tracks. Build-matched: GRCh38 uses 100-way vertebrate alignment, GRCh37 uses 46-way. Requires `pyBigWig`. Supports local files and remote UCSC HTTP streaming.
 
 Source file: `modalities/conservation.py`
 
@@ -223,12 +198,9 @@ Source file: `modalities/conservation.py`
 
 #### epigenetic (12 columns)
 
-Histone modification signals from ENCODE ChIP-seq fold-change-over-control bigWig
-tracks. Default mode is **summarized** (Strategy B): cross-tissue summary statistics
-from 8 ENCODE cell lines (K562, GM12878, H1, HepG2, A549, keratinocyte, MCF-7, SK-N-SH).
+Histone modification signals from ENCODE ChIP-seq fold-change-over-control bigWig tracks. Default mode is **summarized** (Strategy B): cross-tissue summary statistics from 8 ENCODE cell lines (K562, GM12878, H1, HepG2, A549, keratinocyte, MCF-7, SK-N-SH).
 
-GRCh38 only. For GRCh37 builds, all columns are filled with NaN (graceful degradation).
-Requires `pyBigWig`.
+GRCh38 only. For GRCh37 builds, all columns are filled with NaN (graceful degradation). Requires `pyBigWig`.
 
 Source file: `modalities/epigenetic.py`
 
@@ -256,15 +228,9 @@ Source file: `modalities/epigenetic.py`
 
 #### junction (12 columns)
 
-RNA-seq splice junction read evidence. Features are **sparse** -- they are attributed
-to splice site boundary positions (donor and acceptor) via a left-join. Most genomic
-positions receive zero values. Supports STAR SJ.out.tab (single sample) and
-pre-aggregated multi-tissue tables (GTEx/recount3).
+RNA-seq splice junction read evidence. Features are **sparse** -- they are attributed to splice site boundary positions (donor and acceptor) via a left-join. Most genomic positions receive zero values. Supports STAR SJ.out.tab (single sample) and pre-aggregated multi-tissue tables (GTEx/recount3).
 
-This modality is **label-agnostic**: it produces the same columns regardless of
-downstream usage. The meta-layer config determines whether junction columns are
-used as features (M2: alternative site detector) or as held-out targets
-(M3: novel junction predictor).
+This modality is **label-agnostic**: it produces the same columns regardless of downstream usage. The meta-layer config determines whether junction columns are used as features (M2: alternative site detector) or as held-out targets (M3: novel junction predictor).
 
 Source file: `modalities/junction.py`
 
@@ -285,29 +251,15 @@ Source file: `modalities/junction.py`
 
 #### rbp_eclip (8 columns)
 
-RNA-binding protein (RBP) occupancy from eCLIP/CLIP experiments. Features are
-**sparse** — most positions have zero values (no overlapping peaks). Uses a pre-aggregated
-peaks parquet: `scripts/data/aggregate_eclip_peaks.py` queries the ENCODE REST API for
-IDR-filtered replicate-merged narrowPeak files (`eclip_peaks.parquet`).
+RNA-binding protein (RBP) occupancy from eCLIP/CLIP experiments. Features are **sparse**: most positions have zero values (no overlapping peaks). Uses a pre-aggregated peaks parquet: `scripts/data/aggregate_eclip_peaks.py` queries the ENCODE REST API for IDR-filtered replicate-merged narrowPeak files (`eclip_peaks.parquet`).
 
-**Neuronal RBP evidence (added 2026-05).** A neuronal-augmented union
-`eclip_peaks_neuronal.parquet` (1,006,734 peaks, 4 cell lines) extends ENCODE
-K562/HepG2 with **neuronal CLIP** from SH-SY5Y and H9 — most importantly **TARDBP
-(TDP-43)**, the single largest RBP at 100,691 peaks and the splicing repressor behind
-the project's ALS/FTD cryptic-exon use cases (UNC13A, STMN2). Two consumers resolve it
-differently:
-- **Position-level modality** (these 8 columns land in the 116-column `analysis_sequences`
-  parquet consumed by the XGBoost baseline): defaults to `cell_lines=("K562", "HepG2")` and
-  *filters to them*.
-- **M\*-S sequence-model dense channel** (`DenseFeatureExtractor._get_eclip_peaks`):
-  harnesses the **full union — all evidence incl. neuronal — by default**, resolved
-  internally as ONE pre-deduplicated file, no per-script flag (the "one RBP channel,
-  all evidence" design; see `feedback_rbp_single_channel`).
+**Neuronal RBP evidence (added 2026-05).** A neuronal-augmented union `eclip_peaks_neuronal.parquet` (1,006,734 peaks, 4 cell lines) extends ENCODE K562/HepG2 with **neuronal CLIP** from SH-SY5Y and H9 — most importantly **TARDBP (TDP-43)**, the single largest RBP at 100,691 peaks and the splicing repressor behind the project's ALS/FTD cryptic-exon use cases (UNC13A, STMN2). Two consumers resolve it differently:
+- **Position-level modality** (these 8 columns land in the 116-column `analysis_sequences` parquet consumed by the XGBoost baseline): defaults to `cell_lines=("K562", "HepG2")` and *filters to them*.
+- **M\*-S sequence-model dense channel** (`DenseFeatureExtractor._get_eclip_peaks`): harnesses the **full union (all evidence, including neuronal) by default**, resolved internally as ONE pre-deduplicated file, no per-script flag (the "one RBP channel, all evidence" design; see `feedback_rbp_single_channel`).
 
 GRCh38 only; GRCh37 returns zero-filled columns.
 
-Source files: `modalities/rbp_eclip.py` (position-level),
-`features/dense_feature_extractor.py` (M\*-S dense channel).
+Source files: `modalities/rbp_eclip.py` (position-level), `features/dense_feature_extractor.py` (M\*-S dense channel).
 
 **See**: [rbp-eclip-tutorial.md](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/rbp_eclip/rbp-eclip-tutorial.md) for biology background and interpretation guide.
 
@@ -319,7 +271,7 @@ Source files: `modalities/rbp_eclip.py` (position-level),
 | `rbp_has_splice_regulator` | Derived | Binary: 1.0 if any known splice regulator (SR protein, hnRNP, or core factor) is bound |
 | `rbp_n_sr_proteins` | Derived | Count of SR proteins (SRSF1, SRSF3, etc.) with peaks at this position |
 | `rbp_n_hnrnps` | Derived | Count of hnRNP proteins (HNRNPA1, HNRNPC, etc.) with peaks |
-| `rbp_cell_line_breadth` | Derived | Number of cell lines with binding evidence (0–2 for the K562/HepG2 modality default; up to 4 — +SH-SY5Y, H9 — with the neuronal union) |
+| `rbp_cell_line_breadth` | Derived | Number of cell lines with binding evidence (0–2 for the K562/HepG2 modality default; up to 4, adding SH-SY5Y and H9, with the neuronal union) |
 | `rbp_mean_signal` | Derived | Mean fold-enrichment across all overlapping peaks |
 
 #### chrom_access (12 columns)
@@ -328,18 +280,15 @@ Chromatin accessibility from two complementary ENCODE data sources:
 - **ATAC-seq** (fold-change-over-control): 5 cancer cell lines (K562, GM12878, HepG2, A549, IMR-90)
 - **DNase-seq** (read-depth normalized): 5 primary tissues (brain cortex, heart, lung, muscle, liver)
 
-Both assays measure nucleosome-free DNA but use different signal normalization
-(different scales), so they are kept as separate column groups (`atac_*` and `dnase_*`).
-The meta-layer model learns their individual contributions.
+Both assays measure nucleosome-free DNA but use different signal normalization (different scales), so they are kept as separate column groups (`atac_*` and `dnase_*`). The meta-layer model learns their individual contributions.
 
-GRCh38 only. For GRCh37 builds, all columns are filled with NaN (graceful degradation).
-Requires `pyBigWig`.
+GRCh38 only. For GRCh37 builds, all columns are filled with NaN (graceful degradation). Requires `pyBigWig`.
 
 Source file: `modalities/chrom_access.py`
 
 **See**: [chromatin-accessibility-tutorial.md](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/chromatin_accessibility/chromatin-accessibility-tutorial.md) for biology background, ENCODE data sources, and why ATAC/DNase use separate registries.
 
-**ATAC-seq (fold-change, cancer cell lines) — 6 columns**
+**ATAC-seq (fold-change, cancer cell lines): 6 columns**
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -350,7 +299,7 @@ Source file: `modalities/chrom_access.py`
 | `atac_context_mean` | Derived | Mean signal in a 150bp window around position (averaged across cell lines) |
 | `atac_has_peak` | Derived | Binary: 1.0 if maximum signal > peak threshold (default > 3.0 fold-change), 0.0 otherwise |
 
-**DNase-seq (read-depth normalized, primary tissues) — 6 columns**
+**DNase-seq (read-depth normalized, primary tissues): 6 columns**
 
 | Column | Type | Description |
 |--------|------|-------------|
@@ -363,17 +312,9 @@ Source file: `modalities/chrom_access.py`
 
 #### fm_embeddings (10 columns)
 
-Label-agnostic scalar features derived from pre-computed foundation model
-per-position embeddings. All features are computed without using splice site
-annotations, avoiding any risk of label leakage. This modality is a **reader** —
-embeddings must be pre-extracted on a GPU pod using the `foundation_models`
-sub-project, then PCA-projected into scalar features. Foundation-model-agnostic:
-all columns use the `fm_` prefix regardless of the underlying model (Evo2,
-SpliceBERT, etc.).
+Label-agnostic scalar features derived from pre-computed foundation model per-position embeddings. All features are computed without using splice site annotations, avoiding any risk of label leakage. This modality is a **reader** — embeddings must be pre-extracted on a GPU pod using the `foundation_models` sub-project, then PCA-projected into scalar features. Foundation-model-agnostic: all columns use the `fm_` prefix regardless of the underlying model (Evo2, SpliceBERT, etc.).
 
-Requires pre-extracted per-chromosome embedding parquets and PCA artifacts
-(`.npz` file fit on training chromosomes only). If unavailable, all columns
-are filled with NaN (graceful degradation).
+Requires pre-extracted per-chromosome embedding parquets and PCA artifacts (`.npz` file fit on training chromosomes only). If unavailable, all columns are filled with NaN (graceful degradation).
 
 Source file: `modalities/fm_embeddings.py`
 
@@ -408,8 +349,7 @@ Source file: `modalities/fm_embeddings.py`
 
 ## Data Leakage Reference
 
-The `FeatureSchema` (in `meta_layer/core/feature_schema.py`) explicitly tracks columns
-that must never be used as training features:
+The `FeatureSchema` (in `meta_layer/core/feature_schema.py`) explicitly tracks columns that must never be used as training features:
 
 **Leakage columns** (`LEAKAGE_COLS`) -- directly encode or correlate with the label:
 
@@ -426,8 +366,7 @@ that must never be used as training features:
 - `chrom`, `strand`, `position`, `absolute_position`
 - `window_start`, `window_end`, `transcript_count`
 
-Use `FeatureSchema.is_leaky_column(col)` and `FeatureSchema.get_excluded_cols()`
-to programmatically enforce these exclusions.
+Use `FeatureSchema.is_leaky_column(col)` and `FeatureSchema.get_excluded_cols()` to programmatically enforce these exclusions.
 
 ---
 
@@ -442,15 +381,11 @@ to programmatically enforce these exclusions.
 
 ---
 
-## Per-Modality Tutorials
+## Longer notes on each data source
 
-For detailed biology background, data source descriptions, and interpretation guidance:
-
-- `Epigenetic Marks Tutorial` — H3K36me3/H3K4me3 ChIP-seq
-- `RBP eCLIP Tutorial` — ENCODE RBP binding
-- `Chromatin Accessibility Tutorial` — ENCODE ATAC-seq
-- `Foundation Model Embeddings Tutorial` — Evo2/SpliceBERT scalar features
-
----
-
-*Last Updated: March 27, 2026*
+- [Conservation scores](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/conservation_scores/conservation-scores-tutorial.md)
+- [Histone marks](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/epigenetic_marks/epigenetic-marks-tutorial.md)
+- [Junction reads](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/junction_reads/junction-reads-tutorial.md)
+- [RNA-binding proteins](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/rbp_eclip/rbp-eclip-tutorial.md)
+- [Chromatin accessibility](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/chromatin_accessibility/chromatin-accessibility-tutorial.md)
+- [Foundation-model embeddings](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/fm_embeddings/fm-embeddings-tutorial.md)
