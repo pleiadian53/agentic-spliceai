@@ -1,255 +1,101 @@
-# Meta-Layer Architecture
+# Meta-layer system architecture
 
-!!! warning "Historical: the predecessor's design"
-    This page describes the design inherited from Meta-SpliceAI (December 2025). The current M1–M4 models are different; see [Meta Layer Architecture](../system_design/meta_layer_architecture.md).
+This page shows the meta layer as a system: what goes in, what is computed once and reused, how one network serves several questions, how results are judged, and where the models are used.
 
-**Last Updated**: December 2025  
-**Status**: Design Document
+It is the map. For the network itself, with its two encoders and the blend, read [how the meta layer works](../system_design/meta_layer_architecture.md). For what each model asks, read [the four models](methods/00_model_variants_m1_m4.md).
 
----
-
-## Overview
-
-The Meta-Layer is a **multimodal deep learning system** that recalibrates base model splice site predictions by combining:
-
-1. **Sequence embeddings** from DNA language models (HyenaDNA) or CNN encoders
-2. **Score embeddings** from base model features
-3. **Cross-modal fusion** to leverage both modalities
+![Five layers read top to bottom: what goes in; two readings of every nucleotide computed once, from a pluggable base model and an evidence extractor; one network asked four questions, M1 to M4; how it is judged; and where it is used](../images/meta-layer-system-architecture.svg)
 
 ---
 
-## System Architecture
+## 1. What goes in
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                           META-LAYER SYSTEM                                  │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│  ┌────────────────────────────────────────────────────────────────────────┐ │
-│  │                        DATA LAYER                                      │ │
-│  ├────────────────────────────────────────────────────────────────────────┤ │
-│  │                                                                        │ │
-│  │  Base Layer Artifacts          SpliceVarDB                             │ │
-│  │  ─────────────────────         ───────────                             │ │
-│  │  • analysis_sequences_*.tsv    • 50K validated variants                │ │
-│  │  • 501nt context windows       • Splice-altering classifications      │ │
-│  │  • 50+ derived features        • hg19/hg38 coordinates                 │ │
-│  │  • GTF-based labels            • Sample weights                        │ │
-│  │                                                                        │ │
-│  │                    ↓                           ↓                       │ │
-│  │                    └───────────┬───────────────┘                       │ │
-│  │                                ↓                                       │ │
-│  │                    ┌───────────────────────┐                           │ │
-│  │                    │  ArtifactLoader       │                           │ │
-│  │                    │  (base-model-agnostic)│                           │ │
-│  │                    └───────────────────────┘                           │ │
-│  │                                ↓                                       │ │
-│  │                    ┌───────────────────────┐                           │ │
-│  │                    │  MetaLayerDataset     │                           │ │
-│  │                    │  (PyTorch Dataset)    │                           │ │
-│  │                    └───────────────────────┘                           │ │
-│  │                                                                        │ │
-│  └────────────────────────────────────────────────────────────────────────┘ │
-│                                   ↓                                         │
-│  ┌────────────────────────────────────────────────────────────────────────┐ │
-│  │                        MODEL LAYER                                     │ │
-│  ├────────────────────────────────────────────────────────────────────────┤ │
-│  │                                                                        │ │
-│  │  ┌─────────────────────┐     ┌─────────────────────┐                  │ │
-│  │  │  Sequence Encoder   │     │  Score Encoder      │                  │ │
-│  │  ├─────────────────────┤     ├─────────────────────┤                  │ │
-│  │  │  Options:           │     │  MLP Network:       │                  │ │
-│  │  │  • HyenaDNA (SSM)   │     │  [50+ feat] → [D]   │                  │ │
-│  │  │  • Gated CNN        │     │  LayerNorm + GELU   │                  │ │
-│  │  │  • Lightweight CNN  │     │                     │                  │ │
-│  │  │                     │     │                     │                  │ │
-│  │  │  Output: [B, D]     │     │  Output: [B, D]     │                  │ │
-│  │  └─────────────────────┘     └─────────────────────┘                  │ │
-│  │           ↓                           ↓                               │ │
-│  │           └───────────┬───────────────┘                               │ │
-│  │                       ↓                                               │ │
-│  │           ┌───────────────────────┐                                   │ │
-│  │           │    Fusion Layer       │                                   │ │
-│  │           ├───────────────────────┤                                   │ │
-│  │           │  Options:             │                                   │ │
-│  │           │  • Cross-attention    │                                   │ │
-│  │           │  • Concatenation      │                                   │ │
-│  │           │  • Gated fusion       │                                   │ │
-│  │           │                       │                                   │ │
-│  │           │  Output: [B, D*2]     │                                   │ │
-│  │           └───────────────────────┘                                   │ │
-│  │                       ↓                                               │ │
-│  │           ┌───────────────────────┐                                   │ │
-│  │           │   Output Head         │                                   │ │
-│  │           ├───────────────────────┤                                   │ │
-│  │           │  Classification:      │                                   │ │
-│  │           │    P(donor), P(acc),  │                                   │ │
-│  │           │    P(neither)         │                                   │ │
-│  │           │                       │                                   │ │
-│  │           │  OR Delta Prediction: │                                   │ │
-│  │           │    Δ_donor, Δ_acc,    │                                   │ │
-│  │           │    Δ_neither          │                                   │ │
-│  │           └───────────────────────┘                                   │ │
-│  │                                                                        │ │
-│  └────────────────────────────────────────────────────────────────────────┘ │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+| Input | Role |
+|---|---|
+| **Genome sequence** | windows of DNA, the one thing every component reads |
+| **Annotations** | catalogues of known splice sites (MANE, Ensembl, GENCODE). They supply training labels, and [which one is used is a modelling decision](methods/02_annotation_driven_splice_prediction.md) |
+| **Measured evidence** | conservation across species, chromatin state, RNA-seq junction reads, protein binding |
+| **Perturbation experiments** | RNA sequencing of treated and control cells, from which the labels for M4 are built |
 
----
+## 2. Two readings of every nucleotide, computed once
 
-## Key Design Principles
+Before any meta model is trained, two things are computed for every position and stored.
 
-### 1. Base-Model-Agnostic
+**The base model's scores.** A sequence model gives each nucleotide three probabilities: donor, acceptor, neither. The base model is a slot: any model that returns those three numbers can fill it.
 
-The meta-layer works with **any base model** through automatic artifact routing:
+![Four base models feeding one output contract of three probabilities per nucleotide, consumed by the meta layer, evaluation, variant scoring and the Lab UI](../images/base-model-slot.svg)
 
-```python
-from agentic_spliceai.splice_engine.meta_layer import MetaLayerConfig
+**The evidence channels.** An extractor aligns each measured track to the sequence, giving nine values per nucleotide.
 
-# Works with any base model - just change the parameter
-config = MetaLayerConfig(base_model='openspliceai')  # or 'spliceai', 'newmodel'
+Both are written, with the sequence and the labels, to a **gene cache**: one file per gene, packed into larger shards for training. The base model is frozen, so its scores never need recomputing while meta models are trained and compared.
 
-# Automatic path resolution
-config.artifacts_dir  # → data/mane/GRCh38/openspliceai_eval/meta_models
-config.genome_build   # → GRCh38
-```
+| Component | Code |
+|---|---|
+| Base-model contract and registry | `src/agentic_spliceai/applications/base_layer/` |
+| Evidence extractor | `src/agentic_spliceai/splice_engine/features/dense_feature_extractor.py` |
+| Gene cache and shards | `src/agentic_spliceai/splice_engine/meta_layer/data/` |
 
-### 2. Multimodal Fusion
+## 3. One network, four questions
 
-Combines two complementary modalities:
+A single small network reads the sequence, the base scores and the evidence channels, and returns refined scores in the base model's own format. It is trained separately for each question.
 
-| Modality | Information | Encoder |
-|----------|-------------|---------|
-| **Sequence** | Long-range dependencies, motifs | HyenaDNA (SSM) or Gated CNN |
-| **Scores** | Base model knowledge, local patterns | MLP |
+| Model | Question | Labels |
+|---|---|---|
+| **M1** | is this a site every reference lists? | MANE |
+| **M2** | is this a site outside the reference transcript? | Ensembl |
+| **M3** | is this a site in no annotation? | RNA-seq junction reads |
+| **M4** | how does splicing change under a perturbation, and which sites does it induce? | paired experiments |
 
-### 3. Multiple Output Modes
+M1 to M3 share the three-score output. M4 predicts a change in usage instead and takes the cause of the change as an extra input, which is why it is drawn apart.
 
-| Mode | Output | Use Case |
-|------|--------|----------|
-| Classification | P(donor), P(acceptor), P(neither) | Canonical site recalibration |
-| Delta Prediction | Δ_donor, Δ_acceptor, Δ_neither | Variant effect prediction |
-| Binary | P(splice-altering) | Variant screening |
+| Component | Code |
+|---|---|
+| The network | `src/agentic_spliceai/splice_engine/meta_layer/models/meta_splice_model_v3.py` |
+| Loading a trained model | `src/agentic_spliceai/splice_engine/meta_layer/models/loader.py` |
+| Training | `examples/meta_layer/shared/01_train_sequence_model.py` |
 
-### 4. Scalable Compute
+→ [How the network works](../system_design/meta_layer_architecture.md) · [what each model asks](methods/00_model_variants_m1_m4.md) · [M4K-S](methods/07_m4_perturbation_response.md)
 
-Supports both local development (M1 Mac) and cloud training (RunPods):
+## 4. How it is judged
 
-| Environment | Encoder | Batch Size | Training Time |
-|-------------|---------|------------|---------------|
-| M1 Mac (16GB) | Gated CNN | 32 | ~2 hours (subset) |
-| RunPods GPU | HyenaDNA | 128 | ~6 hours (full) |
+Four rules apply to every reported number.
 
----
+- **Every position counts.** Scores are computed over all nucleotides of the test genes, with no sampling of the background.
+- **Each model at its own operating point.** A base model and a meta model are compared at their own best thresholds, never at a shared fixed cutoff.
+- **Held-out genes.** Test genes sit on chromosomes never used in training, and genes with close sequence relatives in the training set are removed.
+- **Independent truth for discovery.** A model that looks for unannotated sites is scored against evidence it never trained on.
 
-## Model Components
+| Component | Code |
+|---|---|
+| Streaming evaluation | `src/agentic_spliceai/splice_engine/eval/streaming_metrics.py` |
+| Operating points | `src/agentic_spliceai/splice_engine/eval/operating_points.py` |
+| Novel-site ranking | `src/agentic_spliceai/splice_engine/eval/novel_site_ranking.py` |
 
-### Sequence Encoders
+→ [How the numbers are computed](../workflows/meta_layer/06_evaluation.md) · [results](results/README.md)
 
-```python
-from agentic_spliceai.splice_engine.meta_layer.models import (
-    SequenceEncoderFactory,
-    CNNEncoder,
-    HyenaDNAEncoder,
-    GatedCNNEncoder
-)
+## 5. Where it is used
 
-# Factory pattern for encoder selection
-encoder = SequenceEncoderFactory.create('cnn', output_dim=256)
-```
+| Consumer | What it does with the scores |
+|---|---|
+| **Lab UI** | shows base and meta scores along a gene, ranks candidate novel sites per gene, and reports metrics |
+| **Variant scoring** | scores a reference sequence against an altered one |
+| **Agentic layer** | takes candidate sites and gathers outside evidence about them |
 
-| Encoder | Description | Best For |
-|---------|-------------|----------|
-| `HyenaDNAEncoder` | State-space model | GPU training, best quality |
-| `GatedCNNEncoder` | Dilated convolutions + gating | CPU/GPU, good balance |
-| `CNNEncoder` | Simple multi-scale CNN | CPU, lightweight |
+Because layers 3 to 5 all read the same three-score format, none of them needs to know which base model produced the scores underneath.
 
-### Score Encoder
+## Three decisions that shape the whole system
 
-```python
-from agentic_spliceai.splice_engine.meta_layer.models import ScoreEncoder
+| Decision | Consequence |
+|---|---|
+| **Freeze the base model** | its scores are computed once; any base model can be swapped in; the meta layer stays small |
+| **Keep the base model's output format** | evaluation, variant scoring and the interface work on base and meta scores alike |
+| **One network, trained per question** | the role of a piece of evidence can differ between questions, as junction reads do between M2 and M3 |
 
-encoder = ScoreEncoder(num_features=50, hidden_dim=256)
-# MLP: [50 features] → LayerNorm → GELU → [256 dim]
-```
+## Where to go next
 
-### Delta Predictors
-
-| Model | Architecture | Best Result | Notes |
-|-------|--------------|-------------|-------|
-| `DeltaPredictor` | Siamese (paired) | r=0.38 | Needs both ref + alt |
-| `SimpleCNNDeltaPredictor` | Gated CNN | r=0.38 | With quantile loss |
-| `ValidatedDeltaPredictor` | Single-pass | **r=0.41** | BEST SO FAR |
-
----
-
-## Training Pipeline
-
-```
-1. Data Loading
-   └── ArtifactLoader.load_analysis_sequences()
-       └── Returns: sequences, features, labels
-
-2. Batch Creation
-   └── MetaLayerDataset + DataLoader
-       └── Tokenizes sequences
-       └── Normalizes features
-       └── Applies sample weights
-
-3. Forward Pass
-   └── sequence → SequenceEncoder → seq_emb
-   └── features → ScoreEncoder → score_emb
-   └── (seq_emb, score_emb) → Fusion → combined_emb
-   └── combined_emb → OutputHead → logits/deltas
-
-4. Loss Computation
-   └── Classification: CrossEntropyLoss(logits, labels, weight=sample_weights)
-   └── Delta: QuantileLoss(deltas, targets, tau=0.9)
-
-5. Optimization
-   └── AdamW with learning rate scheduling
-   └── Gradient accumulation for large batches
-```
-
----
-
-## Evaluation Metrics
-
-### Classification Tasks
-
-| Metric | Description | Target |
-|--------|-------------|--------|
-| **PR-AUC** | Area under Precision-Recall curve | > 0.95 |
-| **Top-k Accuracy** | % of top-k predictions correct | > 0.90 (k=100) |
-
-### Delta Prediction Tasks
-
-| Metric | Description | Target |
-|--------|-------------|--------|
-| **Pearson r** | Correlation with true deltas | > 0.5 |
-| **Detection Rate** | % of splice-altering detected | > 50% |
-
----
-
-## Related Documentation
-
-- `LABELING_STRATEGY.md` - Label creation
-- `methods/ROADMAP.md` - Methodology development
-- `TRAINING_GUIDE.md` - Training instructions
-
----
-
-*Ported from meta_spliceai with updated import paths.*
-
-
-
-
-
-
-
-
-
-
-
-
+| To | Read |
+|---|---|
+| understand the network and the blend | [how the meta layer works](../system_design/meta_layer_architecture.md) |
+| see what was measured | [results](results/README.md) |
+| train or evaluate a model | [workflow series](../workflows/meta_layer/README.md) |
+| follow the reasoning behind the design | [design discussions](discussion/README.md) |

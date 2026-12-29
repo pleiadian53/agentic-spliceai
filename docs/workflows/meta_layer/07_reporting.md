@@ -126,6 +126,6 @@ Bio Lab UI discover a meta model by name.
 ## Where to go next
 
 - Run the whole thing at genome scale on a GPU: **[Stage 8 — GPU Pods](08_gpu_pods.md)**.
-- Understand the model internals: [Meta-Layer Architecture](../../meta_layer/ARCHITECTURE.md).
+- Understand the model internals: [how the meta layer works](../../system_design/meta_layer_architecture.md), and the [system on one page](../../meta_layer/ARCHITECTURE.md).
 - The novel-site (M3) and perturbation (M4) variants reuse Stages 1–3 and swap the training/eval
   scripts — see the M3/M4 design notes under `examples/meta_layer/docs/`.

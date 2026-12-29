@@ -8,7 +8,7 @@ To follow it you need to know what a convolutional network is and what a probabi
 
 **Status:** M1-S and M2-S are promoted; M3-S is the research deliverable for novel sites. M4, which asks about change under perturbation, needs a different output and is covered in section 7.
 
-*Related: [what each model asks](../meta_layer/methods/00_model_variants_m1_m4.md) · [measured results](../meta_layer/results/README.md) · [naming convention](../meta_layer/methods/naming_convention.md)*
+*Related: [the system on one page](../meta_layer/ARCHITECTURE.md) · [what each model asks](../meta_layer/methods/00_model_variants_m1_m4.md) · [measured results](../meta_layer/results/README.md) · [naming convention](../meta_layer/methods/naming_convention.md)*
 
 ---
 

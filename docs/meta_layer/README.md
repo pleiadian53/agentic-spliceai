@@ -13,6 +13,7 @@ Four models share this design and ask four different questions of a position: is
 | If you want | Read |
 |---|---|
 | What each model asks, in ten minutes | [the four models](methods/00_model_variants_m1_m4.md) |
+| The whole system on one page | [system architecture](ARCHITECTURE.md) |
 | How the network works | [how the meta layer works](../system_design/meta_layer_architecture.md) |
 | What was measured | [results](results/README.md) |
 | How to train and evaluate one | [workflow series](../workflows/meta_layer/README.md) |
@@ -53,7 +54,7 @@ M4 is in active research. Its method is summarised in [M4K-S](methods/07_m4_pert
 
 ### History
 
-The predecessor project, Meta-SpliceAI, is kept for reference. [ARCHITECTURE.md](ARCHITECTURE.md) describes the design it handed on; the current models are different. The [Meta-SpliceAI archive](meta-spliceai-archive/experiments/README.md) holds its four experiments on variant effects and their [method notes](meta-spliceai-archive/methods/README.md), which the first design discussion summarises.
+The predecessor project, Meta-SpliceAI, is kept for reference. The [Meta-SpliceAI archive](meta-spliceai-archive/experiments/README.md) holds its four experiments on variant effects and their [method notes](meta-spliceai-archive/methods/README.md), which the first design discussion summarises.
 
 ## Code
 

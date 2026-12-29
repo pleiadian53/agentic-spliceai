@@ -633,3 +633,92 @@ svg("conditional-same-machine.svg", 402,
     "conditional M2 written the same way: the condition is which tissue, the starting point is usage pooled over "
     "tissues, and the output is usage in that tissue. The trunk, the adjustment and the addition are the same.",
     "THE SAME MACHINE, TWO KINDS OF CONDITION", b)
+
+# ───────────────────────── 16. system architecture (layered, decorative) ─────────────────────────
+def system_architecture():
+    W, H = 860, 668
+    bands = [
+        (60, 86, "WHAT GOES IN", ("#f8fafc", "#e9eef4", "#64748b"), None, [
+            ("Genome sequence", ["windows of DNA"]),
+            ("Annotations", ["MANE &#183; Ensembl &#183; GENCODE", "the training labels"]),
+            ("Measured evidence", ["conservation &#183; chromatin", "RNA-seq reads &#183; protein binding"]),
+            ("Perturbation experiments", ["treated and control RNA-seq", "the labels for M4"])]),
+        (172, 86, "TWO READINGS OF EVERY NUCLEOTIDE, COMPUTED ONCE", ("#fffdf3", "#fdf1c9", "#d4a514"), None, [
+            ("Base model (a slot)", ["SpliceAI &#183; OpenSpliceAI &#183; SpliceBERT-derived", "3 scores per nucleotide"]),
+            ("Evidence extractor", ["aligns every track to the sequence", "9 channels per nucleotide"]),
+            ("Gene cache", ["sequence, scores, channels and labels", "one file per gene, packed into shards"])]),
+        (284, 100, "ONE NETWORK, FOUR QUESTIONS", ("#f3f8fd", "#d9e7f4", "#3572a5"),
+         "two encoders &#183; fusion &#183; blend with the base scores", [
+            ("M1 &#183; canonical", ["sites every reference lists", "labels: MANE"]),
+            ("M2 &#183; alternative", ["sites outside the reference", "labels: Ensembl"]),
+            ("M3 &#183; novel", ["sites in no annotation", "labels: junction reads"]),
+            ("M4 &#183; change", ["sites a perturbation induces", "labels: paired experiments"])]),
+        (410, 88, "HOW IT IS JUDGED", ("#f3faf6", "#d8eee1", "#27ae60"), None, [
+            ("Every position counts", ["PR-AUC over all nucleotides"]),
+            ("Own operating point", ["each model at its best-F1 threshold"]),
+            ("Held-out genes", ["unseen chromosomes,", "close relatives removed"]),
+            ("Independent truth", ["discovery scored on evidence", "the model never trained on"])]),
+        (524, 88, "WHERE IT IS USED", ("#f8f4fc", "#e6dbf3", "#8e5bbf"), None, [
+            ("Lab UI", ["genome view &#183; novel-site explorer", "metrics dashboard"]),
+            ("Variant scoring", ["reference against altered sequence"]),
+            ("Agentic layer", ["gathers outside evidence", "on candidate sites"])]),
+    ]
+    flows = [(146, None), (258, "sequence + 3 scores + 9 channels, per nucleotide"),
+             (384, "refined scores, in the base model's format"), (498, "promoted models")]
+    o = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-labelledby="t d">',
+         '<title id="t">The meta-layer system, from inputs to use</title>',
+         '<desc id="d">Five layers read top to bottom. What goes in: genome sequence, annotations that supply training labels, '
+         'measured evidence, and perturbation experiments. Two readings of every nucleotide computed once: a pluggable base '
+         'model giving three scores, an evidence extractor giving nine channels, and a per-gene cache. One network asked four '
+         'questions: M1 canonical, M2 alternative, M3 novel and M4 change, whose output is a change in usage. How it is judged: every position '
+         'counts, each model at its own threshold, held-out genes, and independent truth for discovery. Where it is used: the '
+         'Lab UI, variant scoring and the agentic layer.</desc>',
+         '<defs>']
+    for i, (_, _, _, (c1, c2, _), _, _) in enumerate(bands):
+        o.append(f'<linearGradient id="g{i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{c1}"/><stop offset="1" stop-color="{c2}"/></linearGradient>')
+    o += ['<linearGradient id="helix" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64748b"/><stop offset="0.5" stop-color="#3572a5"/><stop offset="1" stop-color="#8e5bbf"/></linearGradient>',
+          '<filter id="sh" x="-5%" y="-10%" width="110%" height="130%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.6" flood-color="#0f172a" flood-opacity="0.13"/></filter>',
+          f'<marker id="dn" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="{LINE}"/></marker>',
+          '</defs>', f'<rect width="{W}" height="{H}" fill="#ffffff"/>', f'<g font-family="{FONT}">',
+          t(24, 30, "THE META-LAYER SYSTEM, FROM INPUTS TO USE", 11.5, MID, 700, extra='letter-spacing="1.1"'),
+          line(24, 40, 836, 40, RULE)]
+    # decorative double helix down the left margin
+    ys = np.linspace(60, 612, 200)
+    amp, cx, period = 13, 42, 66
+    s1 = cx + amp * np.sin(2 * np.pi * (ys - 60) / period)
+    s2 = cx - amp * np.sin(2 * np.pi * (ys - 60) / period)
+    for k in range(0, len(ys), 5):
+        o.append(f'<line x1="{s1[k]:.1f}" y1="{ys[k]:.1f}" x2="{s2[k]:.1f}" y2="{ys[k]:.1f}" stroke="#cbd5e1" stroke-width="1.1"/>')
+    for sarr in (s1, s2):
+        o.append(f'<polyline points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in zip(sarr, ys))}" fill="none" stroke="url(#helix)" stroke-width="2.2" stroke-opacity="0.75"/>')
+    for i, (y, h, label, (_, _, acc), pill_text, cards) in enumerate(bands):
+        o += [f'<rect x="78" y="{y}" width="758" height="{h}" rx="10" fill="url(#g{i})" stroke="{acc}" stroke-opacity="0.35" stroke-width="1"/>',
+              f'<circle cx="78" cy="{y + h / 2}" r="13" fill="{acc}"/>', t(78, y + h / 2 + 4.5, str(i + 1), 12.5, "#ffffff", 700, "middle"),
+              t(104, y + 19, label, 9.8, acc if i else MUTE, 700, extra='letter-spacing="1"')]
+        if pill_text:
+            o += [rect(540, y + 7, 284, 18, "#ffffff", acc, 1, 9, 'stroke-opacity="0.5"'), t(682, y + 20, pill_text, 9.6, acc, 600, "middle")]
+        n = len(cards)
+        cw = (720 - 12 * (n - 1)) / n
+        for j, (title, subs) in enumerate(cards):
+            x = 104 + j * (cw + 12)
+            ch = h - 38
+            dashed = title.startswith("M4")
+            o.append(f'<rect x="{x:.1f}" y="{y + 28}" width="{cw:.1f}" height="{ch}" rx="7" fill="#ffffff" filter="url(#sh)"'
+                     + (f' stroke="{acc}" stroke-width="1.2" stroke-dasharray="5 4"' if dashed else "") + '/>')
+            ty = y + 28 + (ch - (15 + 12.5 * len(subs))) / 2 + 13
+            o.append(t(x + cw / 2, ty, title, 11.5, INK, 700, "middle"))
+            for k, sline in enumerate(subs):
+                o.append(t(x + cw / 2, ty + 15 + k * 12.5, sline, 9.6, MUTE, 400, "middle"))
+    for y, lab in flows:
+        o.append(f'<line x1="457" y1="{y + 3}" x2="457" y2="{y + 23}" stroke="{LINE}" stroke-width="1.6" marker-end="url(#dn)"/>')
+        if lab:
+            wpx = len(lab.replace("&#183;", ".")) * 5.1 + 18
+            o += [rect(470, y + 5, round(wpx), 16, "#ffffff", "#e2e8f0", 1, 8), t(470 + wpx / 2, y + 16.5, lab, 9.4, MUTE, 400, "middle")]
+    o += [t(78, 638, "The base model is frozen and its scores are computed once. Everything in layers 3 to 5 reads the same three-score format,", 10.5, MID),
+          t(78, 654, "so a base model can be swapped without changing their code. M4 is the one model whose output is a change, not a score.", 10.5, MUTE),
+          '</g>', '</svg>']
+    (OUT / "meta-layer-system-architecture.svg").write_text("\n".join(o) + "\n")
+    print("wrote meta-layer-system-architecture.svg")
+
+
+system_architecture()
