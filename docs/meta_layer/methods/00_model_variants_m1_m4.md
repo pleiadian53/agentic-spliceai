@@ -132,7 +132,10 @@ M4 is a family. The members share one design, in which the cause of the change i
 
 More variants are expected as data for other kinds of cause become usable. The suffix says how a variant reads its input: `-S` for sequence, position by position.
 
-M4 is also the one model whose output does not fit the `[L, 3]` contract, because it predicts a change relative to a reference condition rather than a probability. For M4K-S, labels are built for all 516 knockdown and control samples; the model is designed and not yet trained.
+M4 is also the one model whose output does not fit the `[L, 3]` contract, because it predicts a change relative to a reference condition rather than a probability.
+
+!!! info "Current status"
+    For M4K-S, the labels are built for a first knockdown dataset, and the model is designed and not yet trained. The dataset is expected to grow, and a model will follow, so the counts and the state of the work are kept in one place and not repeated here: the status box at the top of [M4K-S: the method](07_m4_perturbation_response.md).
 
 An earlier study at the event level, scoring changes for pre-defined splicing events, is kept as a parked baseline. Its figures describe that study and are not M4's results.
 

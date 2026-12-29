@@ -37,7 +37,7 @@ Ordered by how much work each takes to turn into labels.
 
 | Source | What it records | Used here? |
 |---|---|---|
-| **ENCODE knockdown RNA-seq** | RNA sequencing after a splicing regulator is knocked down, with matched controls | **yes**: the basis of M4. Junctions are counted from 516 samples covering 232 knockdowns in one cell line |
+| **ENCODE knockdown RNA-seq** | RNA sequencing after a splicing regulator is knocked down, with matched controls | **yes**: the basis of M4, starting with one collection of knockdowns in one cell line ([current counts](../methods/07_m4_perturbation_response.md)) |
 | **TCGA tumour RNA-seq** | tumour mutations alongside junction usage in the same tumour | not directly |
 
 ### Heavy to assemble

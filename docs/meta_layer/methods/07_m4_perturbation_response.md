@@ -10,6 +10,16 @@ The research notes this is drawn from live with the code and go into more depth,
 
 *Related: [what each model asks](00_model_variants_m1_m4.md) · [how the meta layer works](../../system_design/meta_layer_architecture.md) · [design discussions](../discussion/README.md)*
 
+!!! info "Current status, as of December 2026"
+    | | |
+    |---|---|
+    | Data | one public knockdown collection, in one cell line: 232 knockdowns and 26 control experiments, two replicates each, **516 samples** |
+    | Labels | built for every one of those samples, with the builder's checks passing |
+    | Model | designed, not trained |
+    | Results | none |
+
+    This box is the one place in the documentation that carries these counts. The dataset is expected to grow, with more cell lines and further knockdown studies, and the box will be updated when it does or when a model is trained.
+
 ---
 
 ## 1. How M4 differs from the other three
@@ -54,7 +64,7 @@ The rule that works is to take one site and ask what each molecule did *there*:
 
 Usage is votes for, divided by votes cast. The label keeps both counts, not just the ratio, so that a site seen in 500 molecules can be trusted more than one seen in 5.
 
-**Where the data come from.** Public experiments in which one splicing regulator at a time was knocked down, each sequenced alongside matched control cells: 232 knockdowns, 516 samples in all, in one cell line. Labels are built for every sample, with the builder's checks passing.
+**Where the data come from.** Public experiments in which one splicing regulator at a time was knocked down, each sequenced alongside matched control cells. The first dataset is one such collection in one cell line; its size is in the status box at the top of this page.
 
 ## 3. What the model predicts: a shift, not a change
 
