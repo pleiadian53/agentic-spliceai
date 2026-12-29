@@ -165,6 +165,7 @@ nav:
           - "The four models: what each asks": meta_layer/methods/00_model_variants_m1_m4.md
           - Annotation-Driven Prediction: meta_layer/methods/02_annotation_driven_splice_prediction.md
           - "M2: six ways to pose it": meta_layer/methods/05_m2_variant_formulations.md
+          - "M2 supplement: a tissue-conditional M2": meta_layer/methods/05a_conditional_m2.md
           - M3 Novel-Site Formulation: meta_layer/methods/06_m3_novel_site_formulation.md
           - "M4K-S: change under a knockdown": meta_layer/methods/07_m4_perturbation_response.md
           - Naming Convention: meta_layer/methods/naming_convention.md

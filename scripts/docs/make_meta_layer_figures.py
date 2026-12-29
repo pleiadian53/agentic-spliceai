@@ -544,3 +544,92 @@ svg("base-model-slot.svg", 346,
     "the meta layer, evaluation, variant scoring and the Lab UI. Adding a base model does not change anything "
     "downstream, though a meta model has to be retrained for a different base model.",
     "THE BASE MODEL IS A SLOT", b)
+
+# ───────────────────────── 13. one position, three tissues ─────────────────────────
+b = [t(24, 66, "M2-S today: one answer", 13, INK, 700), t(24, 83, "is this position a splice site, somewhere?", 11, MUTE),
+     line(40, 132, 380, 132, LINE, 1.5), rect(40, 122, 90, 20, RULE, LINE, 1.3, 3), rect(210, 122, 60, 20, RULE, LINE, 1.3, 3),
+     rect(320, 122, 60, 20, RULE, LINE, 1.3, 3), f'<circle cx="210" cy="132" r="6" fill="{RED}"/>',
+     t(210, 112, "the position", 10, RED_D, 700, "middle"),
+     rect(40, 176, 340, 54, "#eef4fa", BLUE, 1.3, 5), t(56, 199, "\"Yes, a splice site\"", 12.5, BLUE_D, 700),
+     t(56, 217, "score 0.97, the same whichever tissue you had in mind", 10.5, MID),
+     t(40, 258, "Correct, because the site is used in some tissue.", 10.5, MID),
+     t(40, 274, "Silent on which, and on how much.", 10.5, MID),
+     line(430, 56, 430, 300, RULE, 1.4),
+     t(456, 66, "Conditional M2: one answer per tissue", 13, INK, 700), t(456, 83, "how much is it used, in this tissue?", 11, MUTE)]
+for i, (tis, u) in enumerate([("liver", 0.80), ("muscle", 0.40), ("brain", 0.05)]):
+    y = 116 + i * 52
+    b += [t(456, y + 15, tis, 12, INK, 700), rect(540, y, 240, 22, PALE, rx=4), rect(540, y, max(3, round(240 * u, 1)), 22, BLUE, rx=4),
+          t(792, y + 16, f"{u:.2f}", 12, BLUE_D, 700), t(540, y + 38, "share of molecules that splice here", 9.5, LINE)]
+b.append(t(24, 322, "Values are illustrative. The pooled answer is right, and it hides the difference a tissue-specific question is about.", 10.5, MUTE))
+svg("conditional-m2-one-position.svg", 340,
+    "One position asked about in three tissues: a single pooled answer against one answer per tissue",
+    "On the left, M2-S as built gives one answer for a position: yes, a splice site, with a score of 0.97 whichever "
+    "tissue is meant. On the right, a tissue-conditional M2 gives the share of molecules that splice at the position "
+    "in each tissue: 0.80 in liver, 0.40 in muscle and 0.05 in brain. The pooled answer is correct and hides the "
+    "difference between tissues. Values are illustrative.",
+    "ONE POSITION, ASKED ABOUT IN THREE TISSUES", b)
+
+# ───────────────────────── 14. baseline and shift: who learns what ─────────────────────────
+def cell(x, y, w, text1, text2, kind):
+    style = {"learned": ("#eef4fa", BLUE, BLUE_D, ""), "measured": ("#fffbeb", YEL, "#8a6d1f", ""),
+             "none": ("#ffffff", "#cbd5e1", LINE, 'stroke-dasharray="5 4"')}[kind]
+    out = [rect(x, y, w, 44, style[0], style[1], 1.3, 5, style[3]), t(x + 12, y + (19 if text2 else 27), text1, 11, style[2], 700)]
+    if text2:
+        out.append(t(x + 12, y + 35, text2, 10, MUTE))
+    return out
+
+b = [t(210, 64, "The starting point", 12.5, INK, 700), t(210, 80, "how a position is used before anything is done", 10.5, MUTE),
+     t(530, 64, "The shift", 12.5, INK, 700), t(530, 80, "how that changes under an intervention", 10.5, MUTE)]
+rows = [("M2-S", "as built", ("learned, pooled over tissues", "a yes-or-no call", "learned"), ("not modelled", None, "none")),
+        ("Conditional M2", "proposed", ("learned, for a stated tissue", "from a description of the tissue", "learned"), ("not modelled", None, "none")),
+        ("M4K-S", "designed", ("measured in control cells", "supplied as an input", "measured"), ("learned, for a stated regulator", "from a description of the regulator", "learned")),
+        ("The two together", "an idea", ("learned", "no control measurement needed", "learned"), ("learned", "any cell type, under an intervention", "learned"))]
+for i, (name, state, c1, c2) in enumerate(rows):
+    y = 96 + i * 56
+    b += [t(24, y + 20, name, 12, INK, 700), t(24, y + 36, state, 10, MUTE)]
+    b += cell(210, y, 296, *c1) + cell(530, y, 306, *c2)
+b += [rect(24, 330, 812, 34, "#f8fafc", rx=5),
+      t(40, 352, "usage under an intervention  =  &#963;( logit(starting point)  +  shift )", 12, INK, 700, extra=MONO),
+      rect(24, 378, 14, 12, "#eef4fa", BLUE, 1.1, 2), t(46, 388, "learned by the model", 10.5, MID),
+      rect(210, 378, 14, 12, "#fffbeb", YEL, 1.1, 2), t(232, 388, "measured and supplied", 10.5, MID),
+      rect(400, 378, 14, 12, "#ffffff", "#cbd5e1", 1.1, 2, 'stroke-dasharray="3 2"'), t(422, 388, "outside the model's question", 10.5, MID)]
+svg("conditional-baseline-and-shift.svg", 406,
+    "Which model learns the starting point and which learns the shift",
+    "A grid with four models as rows and two columns: the starting point, meaning how a position is used before "
+    "anything is done, and the shift, meaning how that changes under an intervention. M2-S learns a starting point "
+    "pooled over tissues and models no shift. A conditional M2 would learn the starting point for a stated tissue and "
+    "models no shift. M4K-S takes the starting point as a measurement from control cells and learns the shift for a "
+    "stated regulator. The two together would learn both, covering any cell type under an intervention. Usage under "
+    "an intervention is the sigmoid of the log-odds of the starting point plus the shift.",
+    "TWO PIECES OF ONE PREDICTION", b)
+
+# ───────────────────────── 15. the same machine, two conditions ─────────────────────────
+def machine(y0, title, sub_, cond1, cond2, start1, start2, out1, out2):
+    out = [t(24, y0 + 4, title, 12.5, INK, 700), t(24, y0 + 20, sub_, 10.5, MUTE)]
+    out += box(24, y0 + 34, 190, 42, "The condition", cond1, fill="#eef4fa", stroke=BLUE, ink=BLUE_D)
+    out += box(24, y0 + 86, 190, 42, "The starting point", start1, fill="#fffbeb", stroke=YEL, ink="#8a6d1f")
+    out += box(262, y0 + 34, 218, 42, "M2-S trunk, adjusted", cond2)
+    out += box(528, y0 + 60, 126, 42, "Add in log-odds", "starting point + shift")
+    out += box(700, y0 + 60, 136, 42, out1, out2, fill="#eef4fa", stroke=BLUE, ink=BLUE_D)
+    out += [arrow([(214, y0 + 55), (262, y0 + 55)]), arrow([(480, y0 + 55), (528, y0 + 72)]),
+            t(504, y0 + 50, "shift", 10, MUTE, 400, "middle"),
+            arrow([(214, y0 + 107), (490, y0 + 107), (528, y0 + 92)]), arrow([(654, y0 + 81), (700, y0 + 81)], BLUE, 1.5, "b"),
+            t(352, y0 + 122, start2, 10, MUTE, 400, "middle")]
+    return out
+
+b = machine(62, "M4K-S, as designed", "the condition is a change: one regulator removed",
+            "which regulator was removed", "scale and shift per channel",
+            "usage in control cells", "measured", "Usage after", "the knockdown")
+b += [line(24, 208, 836, 208, RULE, 1.3)]
+b += machine(228, "Conditional M2, written the same way", "the condition is a state: which tissue",
+             "which tissue", "scale and shift per channel",
+             "usage pooled over other tissues", "measured from reads", "Usage in", "that tissue")
+b += [t(24, 386, "Same trunk, same adjustment, same way of adding a shift. What changes is what the condition describes and what the starting point is.", 10.5, MID)]
+svg("conditional-same-machine.svg", 402,
+    "M4K-S and a conditional M2 drawn as the same machine with different conditions",
+    "Two rows with identical layout. In the first, M4K-S: the condition is which regulator was removed, it adjusts "
+    "the M2-S trunk with a scale and shift per channel to produce a shift, the starting point is usage measured in "
+    "control cells, and the two are added in log-odds to give usage after the knockdown. In the second, a "
+    "conditional M2 written the same way: the condition is which tissue, the starting point is usage pooled over "
+    "tissues, and the output is usage in that tissue. The trunk, the adjustment and the addition are the same.",
+    "THE SAME MACHINE, TWO KINDS OF CONDITION", b)

@@ -8,7 +8,7 @@ To follow it you need the idea that the same network can be trained on different
 
 **Status:** two evaluation protocols and one trained model exist. Four formulations were proposed and not built.
 
-*Related: [what each model asks](00_model_variants_m1_m4.md) · [M2 results](../results/m2_alternative.md) · [naming convention](naming_convention.md)*
+*Supplement: [a tissue-conditional M2](05a_conditional_m2.md). Related: [what each model asks](00_model_variants_m1_m4.md) · [M2 results](../results/m2_alternative.md) · [naming convention](naming_convention.md)*
 
 ---
 
@@ -102,6 +102,8 @@ Two cautions belong with it.
 
 Tell the model which tissue is being asked about, so the same position can be scored as a site in liver and not in brain.
 
+This is a **conditional** version of M2: the same question, asked given a tissue. It is conditional only if the labels depend on the tissue as well as the input; with pooled labels the tissue input would have nothing to explain. It is also close kin to M4, which makes a condition an input to the same kind of network. The two differ in what the condition is: here a state (which tissue), there a change (which regulator was removed). [The supplement on conditional M2](05a_conditional_m2.md) works this through and shows how the M4K-S design expresses it.
+
 Two ways were considered: a learned code per tissue, or a description of the tissue by how strongly it expresses each splicing factor. The second could in principle handle a tissue the model never trained on.
 
 The labels would have to become tissue-specific as well: a site counts as a positive for a tissue only if reads support it there. That is where the cost lies. It means a label set per tissue, training examples that are gene-and-tissue pairs, and a way to cope with tissues that have little data.
@@ -169,4 +171,4 @@ In order of cost, and of how much each would tell us.
 3. **Tier-weighted training on GENCODE**, if step 1 shows a clear drop on GENCODE-only sites.
 4. **An availability mask with random hiding of evidence groups.** Not one of the original six: it came out of the ablation, which could not separate "evidence missing" from "evidence says no". It would also show how the model behaves where a track does not exist, which is what an annotation from a newer assembly would require.
 5. **An annotation from a newer assembly**, starting with the sites that map back to GRCh38 so that the evidence tracks still apply.
-6. **Tissue as an input**, starting with a few well-sampled tissues. The largest piece of work, and the one that would change what the model can be asked.
+6. **Tissue as an input**, starting with a few well-sampled tissues. The largest piece of work, and the one that would change what the model can be asked. [The supplement](05a_conditional_m2.md) sets out the design and the tests.

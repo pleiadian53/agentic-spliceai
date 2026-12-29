@@ -158,4 +158,4 @@ These pages are written to be read in order by someone new to the topic, each ca
 | [Part 2: the model](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/02_model_architecture.md) | the design, decision by decision |
 | [Supplement 2a: any intervention](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/02a_general_conditioning.md) | what covering drugs or stress would take |
 
-The thinking that led here is in the [design discussions](../discussion/README.md), starting with why a yes-or-no label for variants could not teach where splicing changes.
+The thinking that led here is in the [design discussions](../discussion/README.md), starting with why a yes-or-no label for variants could not teach where splicing changes. For how the same design would answer a question about tissues instead of knockdowns, see [a tissue-conditional M2](05a_conditional_m2.md).

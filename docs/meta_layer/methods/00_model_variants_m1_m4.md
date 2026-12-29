@@ -168,6 +168,7 @@ Discovery needs position-level evidence. That finding, more than any single scor
 | 00 | this page | what each model asks |
 | 02 | [the annotation is a modelling decision](02_annotation_driven_splice_prediction.md) | training labels and evaluation sets as separate choices |
 | 05 | [M2: six ways to pose it](05_m2_variant_formulations.md) | the candidate ways to train and evaluate M2, and which was taken |
+| 05a | [a tissue-conditional M2](05a_conditional_m2.md) | supplement to 05: M2 for a stated tissue, written in M4K-S's form |
 | 06 | [M3 novel-site formulation](06_m3_novel_site_formulation.md) | how the novel-site model is set up and scored |
 | 07 | [M4K-S: change under a knockdown](07_m4_perturbation_response.md) | the label, the design and how it will be judged |
 | — | [naming convention](naming_convention.md) | models vs evaluation protocols |

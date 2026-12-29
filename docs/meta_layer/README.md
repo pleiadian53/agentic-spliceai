@@ -34,6 +34,7 @@ How each model is set up, and why.
 - [The four models: what each asks](methods/00_model_variants_m1_m4.md)
 - [The annotation is a modelling decision](methods/02_annotation_driven_splice_prediction.md)
 - [M2: six ways to pose it, and the one that was taken](methods/05_m2_variant_formulations.md)
+    - supplement: [a tissue-conditional M2, and how the M4 form expresses it](methods/05a_conditional_m2.md)
 - [M3: how the novel-site model is set up](methods/06_m3_novel_site_formulation.md)
 - [M4K-S: predicting how splicing changes when a regulator is lost](methods/07_m4_perturbation_response.md)
 - [Naming convention](methods/naming_convention.md)

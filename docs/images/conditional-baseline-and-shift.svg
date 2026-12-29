@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 406" width="860" height="406" role="img" aria-labelledby="t d">
+<title id="t">Which model learns the starting point and which learns the shift</title>
+<desc id="d">A grid with four models as rows and two columns: the starting point, meaning how a position is used before anything is done, and the shift, meaning how that changes under an intervention. M2-S learns a starting point pooled over tissues and models no shift. A conditional M2 would learn the starting point for a stated tissue and models no shift. M4K-S takes the starting point as a measurement from control cells and learns the shift for a stated regulator. The two together would learn both, covering any cell type under an intervention. Usage under an intervention is the sigmoid of the log-odds of the starting point plus the shift.</desc>
+<rect width="860" height="406" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">TWO PIECES OF ONE PREDICTION</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<text x="210" y="64" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >The starting point</text>
+<text x="210" y="80" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >how a position is used before anything is done</text>
+<text x="530" y="64" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >The shift</text>
+<text x="530" y="80" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >how that changes under an intervention</text>
+<text x="24" y="116" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >M2-S</text>
+<text x="24" y="132" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >as built</text>
+<rect x="210" y="96" width="296" height="44" rx="5" fill="#eef4fa" stroke="#3572a5" stroke-width="1.3" />
+<text x="222" y="115" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="start" >learned, pooled over tissues</text>
+<text x="222" y="131" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >a yes-or-no call</text>
+<rect x="530" y="96" width="306" height="44" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="542" y="123" font-size="11" fill="#94a3b8" font-weight="700" text-anchor="start" >not modelled</text>
+<text x="24" y="172" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >Conditional M2</text>
+<text x="24" y="188" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >proposed</text>
+<rect x="210" y="152" width="296" height="44" rx="5" fill="#eef4fa" stroke="#3572a5" stroke-width="1.3" />
+<text x="222" y="171" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="start" >learned, for a stated tissue</text>
+<text x="222" y="187" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >from a description of the tissue</text>
+<rect x="530" y="152" width="306" height="44" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="542" y="179" font-size="11" fill="#94a3b8" font-weight="700" text-anchor="start" >not modelled</text>
+<text x="24" y="228" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >M4K-S</text>
+<text x="24" y="244" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >designed</text>
+<rect x="210" y="208" width="296" height="44" rx="5" fill="#fffbeb" stroke="#eab308" stroke-width="1.3" />
+<text x="222" y="227" font-size="11" fill="#8a6d1f" font-weight="700" text-anchor="start" >measured in control cells</text>
+<text x="222" y="243" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >supplied as an input</text>
+<rect x="530" y="208" width="306" height="44" rx="5" fill="#eef4fa" stroke="#3572a5" stroke-width="1.3" />
+<text x="542" y="227" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="start" >learned, for a stated regulator</text>
+<text x="542" y="243" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >from a description of the regulator</text>
+<text x="24" y="284" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >The two together</text>
+<text x="24" y="300" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >an idea</text>
+<rect x="210" y="264" width="296" height="44" rx="5" fill="#eef4fa" stroke="#3572a5" stroke-width="1.3" />
+<text x="222" y="283" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="start" >learned</text>
+<text x="222" y="299" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >no control measurement needed</text>
+<rect x="530" y="264" width="306" height="44" rx="5" fill="#eef4fa" stroke="#3572a5" stroke-width="1.3" />
+<text x="542" y="283" font-size="11" fill="#2a5a85" font-weight="700" text-anchor="start" >learned</text>
+<text x="542" y="299" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >any cell type, under an intervention</text>
+<rect x="24" y="330" width="812" height="34" rx="5" fill="#f8fafc" />
+<text x="40" y="352" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">usage under an intervention  =  &#963;( logit(starting point)  +  shift )</text>
+<rect x="24" y="378" width="14" height="12" rx="2" fill="#eef4fa" stroke="#3572a5" stroke-width="1.1" />
+<text x="46" y="388" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >learned by the model</text>
+<rect x="210" y="378" width="14" height="12" rx="2" fill="#fffbeb" stroke="#eab308" stroke-width="1.1" />
+<text x="232" y="388" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >measured and supplied</text>
+<rect x="400" y="378" width="14" height="12" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="3 2"/>
+<text x="422" y="388" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >outside the model's question</text>
+</g>
+</svg>
