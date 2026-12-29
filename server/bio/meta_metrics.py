@@ -83,7 +83,20 @@ def _normalize_scope(
     comparison scope: headline deltas + per-class + confusion counts + top-k."""
     meta = scope_block["meta_model"]
     base = scope_block["base_model"]
-    headline = [
+    headline = []
+    # Where the evaluation measured it, lead with the share of sites each model
+    # finds at its OWN best-F1 threshold. The "Recall" tile after it is argmax
+    # over the three classes, one rule for both models, which flatters the meta
+    # model's recall and hides what that costs in false calls.
+    own = scope_block.get("recall_at_f1_optimal") or {}
+    if own.get("base") and own.get("meta"):
+        headline.append({
+            "label": "Found at own best threshold",
+            "base": own["base"].get("overall"),
+            "meta": own["meta"].get("overall"),
+            "fmt": "pct",
+        })
+    headline += [
         {
             "label": "Recall",
             "base": _overall_recall(base),
@@ -126,6 +139,23 @@ def _normalize_scope(
     }
 
 
+def _declared_results(spec: dict[str, Any]) -> Path | None:
+    """The evaluation file a registry entry names in ``eval_results``, if it exists.
+
+    Returns ``None`` when the key is absent, and also when the file is missing
+    (a fresh checkout, or a machine the outputs were not copied to), so callers
+    fall back to the files stored with the model.
+    """
+    rel = spec.get("eval_results")
+    if not rel:
+        return None
+    path = config.PROJECT_ROOT / rel
+    if not path.exists():
+        logger.warning("meta-metrics: eval_results %s not found; using the model directory", rel)
+        return None
+    return path
+
+
 def _discover() -> list[tuple[str, Path, str, str | None, str, str, str]]:
     """Discover base-vs-meta runs for the PROMOTED meta models (settings.yaml).
 
@@ -152,6 +182,18 @@ def _discover() -> list[tuple[str, Path, str, str | None, str, str, str]]:
         model_dir = config.PROJECT_ROOT / spec["dir"]
         variant = spec.get("variant", "")
         display = spec.get("name", variant or name)
+
+        # A registry entry may name the evaluation to report (`eval_results`).
+        # That wins over the directory convention below, so a re-evaluation can
+        # replace an older one without touching the model directory.
+        declared = _declared_results(spec)
+        if declared is not None:
+            if declared.name in _M2_FILES:
+                run_id = f"{name}__{declared.name.split('_')[0]}"
+                found.append((run_id, declared, "m2", _M2_FILES[declared.name], variant, display, name))
+            else:
+                found.append((name, declared, "m1", None, variant, display, name))
+            continue
 
         alt_dir = model_dir.parent / f"{model_dir.name}_alt_eval"
         alt_hits = [
@@ -208,8 +250,16 @@ def _build_run(
         }
 
     # kind == "m2"
+    # The tissue breakdown is written by a separate step into the model's
+    # `<dir>_alt_eval/`; look there when the reported evaluation has none beside it.
     tissue = None
     tissue_path = path.parent / "tissue_stratified.json"
+    if not tissue_path.exists():
+        try:
+            model_dir = config.PROJECT_ROOT / get_meta_model_config(model_name)["dir"]
+            tissue_path = model_dir.parent / f"{model_dir.name}_alt_eval" / "tissue_stratified.json"
+        except Exception:  # unknown model: no tissue panel
+            pass
     if tissue_path.exists():
         try:
             tissue = json.loads(tissue_path.read_text())
@@ -250,12 +300,10 @@ def _build_run(
 def held_out_operating_points(meta_model_name: str) -> dict[str, Any] | None:
     """Per-model F1-optimal thresholds for one promoted meta model.
 
-    The sweep lives in the model's own ``eval_results.json``, which is *not* the
-    file this dashboard surfaces for an M2-style model: that one comes from the
-    ``<dir>_alt_eval/`` sibling, and the alternative-site eval writes no sweep.
-    So the operating points existed on disk the whole time and never reached a
-    page. This reads the model directory directly rather than the discovered
-    result path.
+    The sweep is read from the evaluation the registry names in ``eval_results``
+    when that file carries one, and otherwise from ``eval_results.json`` in the
+    model directory. For an M2-style model both are sweeps over ALL annotated
+    sites, not over the alternative sites alone.
 
     Returns ``None`` for a model with no sweep on disk.
     """
@@ -264,24 +312,28 @@ def held_out_operating_points(meta_model_name: str) -> dict[str, Any] | None:
     except Exception as e:
         logger.warning("operating points: no config for %s (%s)", meta_model_name, e)
         return None
-    path = config.PROJECT_ROOT / spec["dir"] / "eval_results.json"
-    if not path.exists():
-        return None
+    # Prefer the evaluation the registry names, when it carries a sweep; the
+    # alternative-site evaluation has written one since December 2026.
+    candidates = [p for p in (_declared_results(spec), config.PROJECT_ROOT / spec["dir"] / "eval_results.json")
+                  if p is not None and p.exists()]
     try:
-        raw = json.loads(path.read_text())
-        op = operating_points(raw)
+        raw, op = None, None
+        for path in candidates:
+            raw = json.loads(path.read_text())
+            op = operating_points(raw)
+            if op is not None:
+                break
         if op is not None:
             # Carry the truth set forward. A page that says "F1-optimal" without
             # naming what it was scored against invites the reader to assume it
             # answers the question they care about. For M2-S in particular the
-            # sweep lives in the ALL-sites eval, not the alternative-site eval
-            # (which writes no sweep), so it is not the delta-set number.
-            op["eval_annotation"] = raw.get("annotation_source")
+            # sweep covers ALL annotated sites, so it is not the delta-set number.
+            op["eval_annotation"] = raw.get("annotation_source") or raw.get("eval_annotation")
             op["eval_scope"] = "all annotated sites"
             op["n_genes"] = raw.get("n_genes")
         return op
     except (json.JSONDecodeError, OSError, KeyError) as e:
-        logger.warning("operating points: could not read %s (%s)", path, e)
+        logger.warning("operating points: could not read the evaluation for %s (%s)", meta_model_name, e)
         return None
 
 

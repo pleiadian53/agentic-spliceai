@@ -109,6 +109,10 @@ meta_models:
     train_build: "GRCh38"
     base_scores: "data/mane/GRCh38/openspliceai_eval/precomputed"
     eval_protocol: "canonical"
+    # The evaluation the Lab reports for this model: exact PR-AUC and threshold
+    # sweep over every position. Without this key the Lab falls back to
+    # <dir>/eval_results.json.
+    eval_results: "output/meta_layer/reeval_exact_prauc_2026-12/m1s/eval_results.json"
     notes: "Canonical refiner, minus-strand-clean annotation. Held-out macro PR-AUC 0.991 vs base 0.982, exact over every position (rerun 2026-12). Each model at ITS OWN F1-opt (they differ): M1-S t=0.99 P/R 0.971/0.974, base t=0.44 P/R 0.956/0.949. Never report at 0.5."
   m2s.concat_fusion.cleanannot:
     name: "M2-S (alternative)"
@@ -125,6 +129,10 @@ meta_models:
     train_build: "GRCh38"
     base_scores: "data/ensembl/GRCh38/openspliceai_eval/precomputed"
     eval_protocol: "alt_sites"
+    # The evaluation the Lab reports for this model (alternative sites and all
+    # sites, exact over every position, with the threshold sweep). Without this
+    # key the Lab falls back to <dir>_alt_eval/ and <dir>/eval_results.json.
+    eval_results: "output/meta_layer/reeval_exact_prauc_2026-12/m2s_alt/m2a_eval_results.json"
     notes: "Alternative-site model, clean annotation. Alt-site PR-AUC 0.453 vs base 0.224, scored against all background (exact, rerun 2026-12); alt sites found at own F1-opt 59% vs 25%. All Ensembl sites: PR-AUC 0.845 vs 0.731; at each model's own F1-opt, M2-S t=0.98 P/R 0.835/0.828 (macro F1 0.831), base t=0.23 P/R 0.842/0.658 (0.739). Ensembl\\MANE."
   m3s.concat_fusion.cleanannot:
     name: "M3-S (novel)"
