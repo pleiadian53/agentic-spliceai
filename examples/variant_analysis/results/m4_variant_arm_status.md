@@ -35,7 +35,7 @@ splicing change it causes, and (aspirationally) whether that change is pathogeni
 
 ### 2.1 Archive line (Dec 2025, SpliceVarDB labels — "is this variant splice-altering?")
 
-Four experiments under [`docs/meta_layer/meta-spliceai-archive/experiments/`](../../../docs/meta_layer/meta-spliceai-archive/experiments/).
+Four experiments by the predecessor project, summarised in [why a yes-or-no label cannot teach where splicing changes](../../../docs/meta_layer/discussion/01_variant_effects_and_the_label_gap.md).
 None of these touched pathogenicity — the labels were mechanistic (SpliceVarDB splice-altering vs normal).
 
 | Exp | Approach | Result | Why it stopped |

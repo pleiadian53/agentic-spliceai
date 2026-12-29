@@ -162,15 +162,12 @@ Discovery needs position-level evidence. That finding, more than any single scor
 | | Page | Topic |
 |---|---|---|
 | 00 | this page | what each model asks |
-| 01 | [label hierarchy and weak supervision](01_label_hierarchy_and_weak_supervision.md) | label levels, weak-supervision framing |
-| 02 | [annotation-driven prediction](02_annotation_driven_splice_prediction.md) | annotation as a latent variable |
-| 03 | [virtual transcripts and junction pairing](03_virtual_transcripts_and_junction_pairing.md) | donor-acceptor pairing |
-| 04 | [data sources and landscape](04_data_sources_and_landscape.md) | GTEx, SpliceVault, ENCODE |
-| 05 | [M2 variant formulations](05_m2_variant_formulations.md) | M2 training and evaluation protocols |
-| 06 | [M3 novel-site formulation](06_m3_novel_site_formulation.md) | how the novel-site model is set up |
+| 02 | [the annotation is a modelling decision](02_annotation_driven_splice_prediction.md) | training labels and evaluation sets as separate choices |
+| 05 | [M2 variant formulations](05_m2_variant_formulations.md) | the candidate ways to train and evaluate M2, and which was taken |
+| 06 | [M3 novel-site formulation](06_m3_novel_site_formulation.md) | how the novel-site model is set up and scored |
 | — | [naming convention](naming_convention.md) | models vs evaluation protocols |
 
-Pages 01, 03 and 04 are design analyses from early 2026. They record reasoning that led to decisions, some of which went another way; read them as design history rather than as descriptions of what was built.
+The numbering has gaps because three earlier pages moved. They are now the [design discussions](../discussion/README.md): essays on the label gap for variant effects, on pairing sites into junctions, and on where labels for induced splicing come from.
 
 **In the codebase:**
 
@@ -182,6 +179,6 @@ Pages 01, 03 and 04 are design analyses from early 2026. They record reasoning t
 | Training | `examples/meta_layer/shared/01_train_sequence_model.py` |
 | Evaluation | `examples/meta_layer/shared/02_evaluate_sequence_model.py`, `m2/01_...`, `m3/01_...` |
 
-**Predecessor.** Meta-SpliceAI ran four experiments on variant-level splice prediction, archived under [`meta-spliceai-archive/`](../meta-spliceai-archive/methods/README.md). Its finding was that label quality, not model capacity, was the bottleneck.
+**Predecessor.** Meta-SpliceAI ran four experiments on variant-level splice prediction. Their finding was that label quality, not model capacity, was the bottleneck; the story is told in [why a yes-or-no label cannot teach where splicing changes](../discussion/01_variant_effects_and_the_label_gap.md).
 
 **External.** Jaganathan et al., *Cell* 2019 (SpliceAI). Chao et al., *bioRxiv* 2025 (OpenSpliceAI). GTEx Consortium, *Science* 2020.

@@ -358,7 +358,7 @@ The same loss is applied to columns, and the two are added. Rows and columns are
 
 **Keeping the two outputs consistent.** The junction output implies a usage for each site, and that should match the site output. One caution from part 1 applies. Shares alone are not enough to compute a site's usage: pooling a site's partners needs how many reads each junction carries, and the one-vote rule. So the comparison is made from predicted read intensities per junction, not from shares.
 
-**What the junction output gives, and what it does not.** It gives pairing: which donor joins which acceptor, and how that shifts. It does not give whole transcripts. Two junctions seen in different short reads need not come from the same molecule, so assembling full isoforms and their proportions remains a separate problem, and realistically one that needs long reads ([virtual transcripts and junction pairing](../../../../../docs/meta_layer/methods/03_virtual_transcripts_and_junction_pairing.md)).
+**What the junction output gives, and what it does not.** It gives pairing: which donor joins which acceptor, and how that shifts. It does not give whole transcripts. Two junctions seen in different short reads need not come from the same molecule, so assembling full isoforms and their proportions remains a separate problem, and realistically one that needs long reads ([virtual transcripts and junction pairing](../../../../../docs/meta_layer/discussion/02_from_sites_to_junctions.md)).
 
 ## 2.11 Build order: each step has a test it can fail
 

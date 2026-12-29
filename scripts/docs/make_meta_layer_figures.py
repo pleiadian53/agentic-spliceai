@@ -338,3 +338,76 @@ svg("annotation-tiers.svg", 384,
     "nest, so almost every MANE site is in Ensembl and every Ensembl site is in GENCODE. M2-S trains on tiers 0 and 1 "
     "together with equal weight; weighting by tier was proposed and not built.",
     "NOT EVERY ANNOTATED SITE IS EQUALLY CERTAIN", b)
+
+# ───────────────────────── 8. the label ladder ─────────────────────────
+levels = [
+    ("Level 0", "Which positions are splice sites?", "annotations", "abundant", BLUE, 1.0, None),
+    ("Level 1", "Does this change affect splicing at all?", "variant databases: yes or no", "tens of thousands", BLUE, 0.6, "have"),
+    ("Level 2", "A site gained or lost? Donor or acceptor?", "not recorded; guessed from model scores", "inferred, noisy", LINE, 0.5, None),
+    ("Level 3", "At which position?", "almost never recorded", "nearly absent", LINE, 0.3, "want"),
+    ("Level 3.5", "Which donor pairs with which acceptor?", "reads that span the junction", "needs RNA-seq", LINE, 0.3, "want"),
+    ("Level 4", "By how much does usage change?", "read counts, treated against control", "needs paired RNA-seq", BLUE, 0.6, None),
+]
+b = [t(24, 62, "LEVEL", 10, MUTE, 700, extra='letter-spacing="1"'), t(104, 62, "THE QUESTION", 10, MUTE, 700, extra='letter-spacing="1"'),
+     t(420, 62, "WHERE A LABEL COMES FROM", 10, MUTE, 700, extra='letter-spacing="1"'),
+     t(690, 62, "HOW MUCH EXISTS", 10, MUTE, 700, extra='letter-spacing="1"')]
+for i, (lv, q, src, amt, col, op, mark) in enumerate(levels):
+    y = 74 + i * 44
+    if mark == "have":
+        b.append(rect(16, y, 828, 38, YEL_BG, rx=4))
+    if mark == "want":
+        b.append(rect(16, y, 828, 38, "#eef4fa", rx=4))
+    b += [t(24, y + 24, lv, 11.5, INK, 700), t(104, y + 24, q, 11.5, INK, 400), t(420, y + 24, src, 10.5, MID),
+          rect(690, y + 10, 18, 18, col, rx=3, extra=f'fill-opacity="{op}"'), t(716, y + 24, amt, 10.5, MID)]
+b += [rect(24, 348, 14, 14, YEL_BG, YEL, 1.1, 3), t(46, 359, "the label that was available for variants", 10.5, MID),
+      rect(330, 348, 14, 14, "#eef4fa", BLUE, 1.1, 3), t(352, 359, "what a useful prediction has to say", 10.5, MID),
+      t(24, 386, "The gap between the yellow row and the blue rows is the whole difficulty: a yes-or-no label cannot say where, or which pair.", 10.5, MUTE)]
+svg("label-ladder.svg", 402,
+    "Six levels of question about a splicing change, and where a label for each could come from",
+    "A ladder of six questions. Level 0, which positions are splice sites, is labelled abundantly by annotations. "
+    "Level 1, does a change affect splicing at all, is labelled yes or no by variant databases. Level 2, the type of "
+    "effect, is not recorded and can only be guessed from model scores. Level 3, at which position, is almost never "
+    "recorded. Level 3.5, which donor pairs with which acceptor, needs reads that span the junction. Level 4, how much "
+    "usage changes, needs read counts from treated and control samples. The label available for variants sits at "
+    "level 1, while a useful prediction has to answer levels 3 and 3.5.",
+    "WHAT WE CAN LABEL, AND WHAT WE WANT TO PREDICT", b)
+
+# ───────────────────────── 9. the pairing ambiguity ─────────────────────────
+XS = {150: 200, 200: 280, 3100: 620, 3200: 700}
+
+
+def arc(y, d, a, color, sw=2.0, dash=False):
+    x1, x2 = XS[d], XS[a]
+    ex = ' stroke-dasharray="5 4"' if dash else ""
+    return f'<path d="M {x1} {y} Q {(x1 + x2) / 2} {y - 34} {x2} {y}" stroke="{color}" stroke-width="{sw}" fill="none"{ex}/>'
+
+
+def track(y, label, sub, pairs, color):
+    out = [t(24, y - 6, label, 11.5, INK, 700), t(24, y + 9, sub, 10, MUTE), line(170, y, 800, y, RULE, 1.3)]
+    for pos in XS:
+        out.append(f'<circle cx="{XS[pos]}" cy="{y}" r="3.5" fill="#cbd5e1"/>')
+    for d, a in pairs:
+        out += [arc(y, d, a, color), f'<circle cx="{XS[d]}" cy="{y}" r="5" fill="{color}"/>',
+                f'<circle cx="{XS[a]}" cy="{y}" r="5" fill="{color}"/>']
+    return out
+
+b = track(96, "Before", "one junction: 200 to 3200", [(200, 3200)], LINE)
+for pos, txt, col in [(150, "+0.82", GREEN_D), (200, "&#8722;0.91", RED_D), (3100, "+0.75", GREEN_D), (3200, "&#8722;0.88", RED_D)]:
+    kind = "donor" if pos < 1000 else "acceptor"
+    b += [t(XS[pos], 126, str(pos), 10, MUTE, 400, "middle"), t(XS[pos], 142, txt, 11, col, 700, "middle"),
+          t(XS[pos], 156, kind, 9.5, MUTE, 400, "middle")]
+b += [t(24, 142, "After the variant", 11.5, INK, 700), t(24, 157, "change in each score", 10, MUTE),
+      line(24, 176, 836, 176, RULE, 1.2), t(24, 198, "Three stories the same four numbers fit", 12.5, INK, 700)]
+b += track(246, "Donor moved", "150 to 3200", [(150, 3200)], BLUE)
+b += track(300, "Acceptor moved", "200 to 3100", [(200, 3100)], BLUE)
+b += track(354, "Both moved", "150 to 3100", [(150, 3100)], BLUE)
+b += [t(24, 392, "Each story gives a different transcript and possibly a different reading frame. Per-position scores cannot choose between them.", 10.5, MID),
+      t(24, 408, "A sequencing read that spans the junction can: it shows one molecule joining one donor to one acceptor.", 10.5, MUTE)]
+svg("junction-pairing-ambiguity.svg", 424,
+    "Four score changes that fit three different junctions",
+    "Before a variant, one junction joins a donor at position 200 to an acceptor at 3200. After it, the donor score "
+    "rises by 0.82 at position 150 and falls by 0.91 at 200, and the acceptor score rises by 0.75 at 3100 and falls by "
+    "0.88 at 3200. Three different outcomes fit those four numbers: the donor moved, giving a junction from 150 to "
+    "3200; the acceptor moved, giving 200 to 3100; or both moved, giving 150 to 3100. Per-position scores cannot "
+    "choose between them, while a read spanning the junction can.",
+    "SCORES SAY WHERE, NOT WHICH PAIR", b)

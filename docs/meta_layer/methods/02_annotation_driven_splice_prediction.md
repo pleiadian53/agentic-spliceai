@@ -131,4 +131,4 @@ M3's masking is the closest thing in the project to the positive-unlabelled idea
 - **"Alternative splice site" here means a set difference between two databases**, not a single biological category. What is in that difference depends on which two.
 - **Graded labels remain the main untried idea** for the annotated-site models, and the natural next step if GENCODE is brought in.
 
-For a survey of other tools that condition splicing predictions on context, see [data sources and landscape](04_data_sources_and_landscape.md).
+For a survey of other tools that condition splicing predictions on context, see [where labels for induced splicing can come from](../discussion/03_data_sources_and_related_tools.md).

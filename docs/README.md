@@ -77,13 +77,13 @@ Agentic-SpliceAI finds RNA isoforms that gene annotations do not contain. The sp
 | [Model Variants (M1–M4)](meta_layer/methods/00_model_variants_m1_m4.md) | What each model predicts: M1 canonical, M2 alternative, M3 novel, M4 perturbation-induced sites |
 | [Results & Findings](meta_layer/results/README.md) | Evaluated results for M1–M4: [M1](meta_layer/results/m1_canonical.md), [M2](meta_layer/results/m2_alternative.md), [M2 modality attribution](meta_layer/results/m2_ablation.md), [M3](meta_layer/results/m3_novel.md) |
 | [M4: perturbation response](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/README.md) | M4 research notes (RNA-binding-protein knockdown): the position-level direction, and the parked event-level baseline |
-| [meta_layer/README.md](meta_layer/README.md) | Meta layer overview (April 2026) |
+| [meta_layer/README.md](meta_layer/README.md) | Meta layer overview and reading guide |
 | [MLOps Workflow (M1-S/M2-S)](workflows/meta_layer/README.md) | End-to-end train → eval → report golden path |
 | [Ablation studies](workflows/ablation/README.md) | Measuring what each modality contributes |
 | [Naming convention](meta_layer/methods/naming_convention.md) | How models, artifacts and evaluation protocols are named |
-| Methods notes | [01 labels](meta_layer/methods/01_label_hierarchy_and_weak_supervision.md), [02 annotation-driven prediction](meta_layer/methods/02_annotation_driven_splice_prediction.md), [03 junction pairing](meta_layer/methods/03_virtual_transcripts_and_junction_pairing.md), [04 data sources](meta_layer/methods/04_data_sources_and_landscape.md), [05 M2 formulations](meta_layer/methods/05_m2_variant_formulations.md), [06 M3 formulation](meta_layer/methods/06_m3_novel_site_formulation.md) |
+| Methods | [what each model asks](meta_layer/methods/00_model_variants_m1_m4.md), [the annotation as a modelling decision](meta_layer/methods/02_annotation_driven_splice_prediction.md), [M2 formulations](meta_layer/methods/05_m2_variant_formulations.md), [M3 formulation](meta_layer/methods/06_m3_novel_site_formulation.md) |
+| [Design discussions](meta_layer/discussion/README.md) | Three essays on the thinking behind the design: the label gap for variant effects, pairing sites into junctions, and where labels for induced splicing come from |
 | [meta_layer/ARCHITECTURE.md](meta_layer/ARCHITECTURE.md) | Historical: the predecessor's design (December 2025), not the current M1–M4 models |
-| [Archive (Meta-SpliceAI predecessor)](meta_layer/meta-spliceai-archive/methods/README.md) | Legacy delta-prediction methods & experiments |
 
 ### Compute Resources
 

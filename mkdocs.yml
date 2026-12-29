@@ -163,23 +163,15 @@ nav:
           - M3 — Novel: meta_layer/results/m3_novel.md
       - Methods:
           - "The four models: what each asks": meta_layer/methods/00_model_variants_m1_m4.md
-          - Label Hierarchy & Weak Supervision: meta_layer/methods/01_label_hierarchy_and_weak_supervision.md
           - Annotation-Driven Prediction: meta_layer/methods/02_annotation_driven_splice_prediction.md
-          - Virtual Transcripts & Junction Pairing: meta_layer/methods/03_virtual_transcripts_and_junction_pairing.md
-          - Data Sources & Landscape: meta_layer/methods/04_data_sources_and_landscape.md
           - M2 Variant Formulations: meta_layer/methods/05_m2_variant_formulations.md
           - M3 Novel-Site Formulation: meta_layer/methods/06_m3_novel_site_formulation.md
           - Naming Convention: meta_layer/methods/naming_convention.md
-      - Archive (Meta-SpliceAI predecessor):
-          - Methods Overview: meta_layer/meta-spliceai-archive/methods/README.md
-          - Roadmap: meta_layer/meta-spliceai-archive/methods/ROADMAP.md
-          - Paired Delta Prediction: meta_layer/meta-spliceai-archive/methods/PAIRED_DELTA_PREDICTION.md
-          - Validated Delta Prediction: meta_layer/meta-spliceai-archive/methods/VALIDATED_DELTA_PREDICTION.md
-          - Experiments Overview: meta_layer/meta-spliceai-archive/experiments/README.md
-          - Exp 001 — Canonical Classification: meta_layer/meta-spliceai-archive/experiments/001_canonical_classification/README.md
-          - Exp 002 — Delta Prediction: meta_layer/meta-spliceai-archive/experiments/002_delta_prediction/README.md
-          - Exp 003 — Binary Classification: meta_layer/meta-spliceai-archive/experiments/003_binary_classification/README.md
-          - Exp 004 — Validated Delta: meta_layer/meta-spliceai-archive/experiments/004_validated_delta/README.md
+      - Design Discussions:
+          - Overview: meta_layer/discussion/README.md
+          - "Variant effects and the label gap": meta_layer/discussion/01_variant_effects_and_the_label_gap.md
+          - "From sites to junctions": meta_layer/discussion/02_from_sites_to_junctions.md
+          - "Data sources and related tools": meta_layer/discussion/03_data_sources_and_related_tools.md
   - Foundation Models:
       - Overview: foundation_models/README.md
       - Running the experiments: foundation_models/experiments.md
