@@ -411,3 +411,42 @@ svg("junction-pairing-ambiguity.svg", 424,
     "3200; the acceptor moved, giving 200 to 3100; or both moved, giving 150 to 3100. Per-position scores cannot "
     "choose between them, while a read spanning the junction can.",
     "SCORES SAY WHERE, NOT WHICH PAIR", b)
+
+# ───────────────────────── 10. the M2 options ─────────────────────────
+def card(x, y, title, sub, state):
+    if state == "taken":
+        fill, stroke, ink, sub_ink, dash = BLUE, BLUE, "#ffffff", "#dbe7f3", ""
+    elif state == "built":
+        fill, stroke, ink, sub_ink, dash = "#eef4fa", BLUE, BLUE_D, MID, ""
+    else:
+        fill, stroke, ink, sub_ink, dash = "#ffffff", "#cbd5e1", MID, LINE, 'stroke-dasharray="5 4"'
+    return [rect(x, y, 188, 58, fill, stroke, 1.3, 5, dash), t(x + 12, y + 23, title, 11.5, ink, 700),
+            t(x + 12, y + 41, sub, 10, sub_ink)]
+
+cols = [
+    (24, "Where we look", "evaluation only", [("Ensembl minus MANE", "M2a &#183; built, measured", "built"),
+                                              ("GENCODE minus MANE", "M2b &#183; built, not re-measured", "built")]),
+    (232, "What it trains on", "labels and their weights", [("Ensembl labels, flat", "became M2-S", "taken"),
+                                                            ("GENCODE, weighted by tier", "M2c &#183; not built", "no"),
+                                                            ("weights from junction reads", "M2d &#183; not built", "no")]),
+    (440, "What it reads", "an extra input", [("tissue as an input", "M2e &#183; not built", "no")]),
+    (648, "How the loss counts", "unlisted positions", [("positive-unlabelled loss", "M2f &#183; not built", "no")]),
+]
+b = []
+for x, head, sub, cards in cols:
+    b += [t(x, 66, head, 12.5, INK, 700), t(x, 82, sub, 10.5, MUTE)]
+    for i, (ti, su, st) in enumerate(cards):
+        b += card(x, 96 + i * 68, ti, su, st)
+b += [arrow([(24, 316), (836, 316)], LINE, 1.4), t(24, 336, "changes nothing in the model", 10.5, MUTE),
+      t(836, 336, "changes more, costs more", 10.5, MUTE, 400, "end"),
+      rect(24, 352, 14, 12, BLUE, rx=2), t(46, 362, "the option taken", 10.5, MID),
+      rect(190, 352, 14, 12, "#eef4fa", BLUE, 1.1, 2), t(212, 362, "built", 10.5, MID),
+      rect(280, 352, 14, 12, "#ffffff", "#cbd5e1", 1.1, 2, 'stroke-dasharray="3 2"'), t(302, 362, "proposed, not built", 10.5, MID)]
+svg("m2-options.svg", 380,
+    "The six candidate formulations of M2, grouped by what they change",
+    "Four columns ordered from cheapest to most involved. Where we look, which changes only the evaluation: Ensembl "
+    "minus MANE, built and measured, and GENCODE minus MANE, built and not re-measured. What the model trains on: "
+    "Ensembl labels with equal weight, which became M2-S; GENCODE labels weighted by tier, not built; weights from "
+    "junction reads, not built. What the model reads: tissue as an input, not built. How the loss counts unlisted "
+    "positions: a positive-unlabelled loss, not built.",
+    "SIX WAYS TO POSE M2, AND THE ONE THAT WAS TAKEN", b)

@@ -33,8 +33,9 @@ How each model is set up, and why.
 
 - [The four models: what each asks](methods/00_model_variants_m1_m4.md)
 - [The annotation is a modelling decision](methods/02_annotation_driven_splice_prediction.md)
-- [M2 variant formulations](methods/05_m2_variant_formulations.md)
+- [M2: six ways to pose it, and the one that was taken](methods/05_m2_variant_formulations.md)
 - [M3: how the novel-site model is set up](methods/06_m3_novel_site_formulation.md)
+- [M4K-S: predicting how splicing changes when a regulator is lost](methods/07_m4_perturbation_response.md)
 - [Naming convention](methods/naming_convention.md)
 
 ### [Design discussions](discussion/README.md)
@@ -47,7 +48,7 @@ Three essays on questions that had to be answered before the models could be des
 
 ### M4, perturbation response
 
-The M4 pages live with the research code: [overview](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/README.md), [the label](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/01_usage_labels.md), [the model design](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/02_model_architecture.md).
+M4 is in active research. Its method is summarised in [M4K-S](methods/07_m4_perturbation_response.md); the full working notes live with the research code and are promoted here as they mature: [overview](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/README.md), [the label](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/01_usage_labels.md), [the model design](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/02_model_architecture.md).
 
 ### History
 

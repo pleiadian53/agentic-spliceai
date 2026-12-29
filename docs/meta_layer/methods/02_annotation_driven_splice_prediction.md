@@ -102,7 +102,7 @@ A catalogue says a site was recorded. RNA-seq junction reads say it is used: a r
 
 So a second grade is available. A Tier 2 site with reads in several tissues is very likely real. A Tier 2 site with no reads anywhere is doubtful. The proposal was to combine tier and read support into one weight per site.
 
-There is a catch that the later work made clear. In M1-S and M2-S, junction reads are already an input. Using them to weight the labels as well would give the model the same measurement on both sides, input and target. That overlap is exactly why [M3](06_m3_novel_site_formulation.md), where junction reads *are* the label, removes them from the inputs.
+There is a catch that the later work made clear. In M1-S and M2-S, junction reads are already an input, and the one that carries the whole lift. Weighting the labels by the same evidence is not leakage, since the label remains the annotation. But it would teach the model to care most about the sites that have reads and least about real sites that lack them, deepening a dependence that is already total. Where junction reads *are* the label, as in [M3](06_m3_novel_site_formulation.md), they are removed from the inputs altogether.
 
 ### The general idea: a label is a noisy observation
 

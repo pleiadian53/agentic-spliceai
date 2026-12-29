@@ -81,7 +81,7 @@ Agentic-SpliceAI finds RNA isoforms that gene annotations do not contain. The sp
 | [MLOps Workflow (M1-S/M2-S)](workflows/meta_layer/README.md) | End-to-end train → eval → report golden path |
 | [Ablation studies](workflows/ablation/README.md) | Measuring what each modality contributes |
 | [Naming convention](meta_layer/methods/naming_convention.md) | How models, artifacts and evaluation protocols are named |
-| Methods | [what each model asks](meta_layer/methods/00_model_variants_m1_m4.md), [the annotation as a modelling decision](meta_layer/methods/02_annotation_driven_splice_prediction.md), [M2 formulations](meta_layer/methods/05_m2_variant_formulations.md), [M3 formulation](meta_layer/methods/06_m3_novel_site_formulation.md) |
+| Methods | [what each model asks](meta_layer/methods/00_model_variants_m1_m4.md), [the annotation as a modelling decision](meta_layer/methods/02_annotation_driven_splice_prediction.md), [M2 formulations](meta_layer/methods/05_m2_variant_formulations.md), [M3 formulation](meta_layer/methods/06_m3_novel_site_formulation.md), [M4K-S](meta_layer/methods/07_m4_perturbation_response.md) |
 | [Design discussions](meta_layer/discussion/README.md) | Three essays on the thinking behind the design: the label gap for variant effects, pairing sites into junctions, and where labels for induced splicing come from |
 | [meta_layer/ARCHITECTURE.md](meta_layer/ARCHITECTURE.md) | Historical: the predecessor's design (December 2025), not the current M1–M4 models |
 | [Archive (Meta-SpliceAI predecessor)](meta_layer/meta-spliceai-archive/experiments/README.md) | The predecessor's four variant-effect experiments and method notes, kept as the source for the first design discussion |

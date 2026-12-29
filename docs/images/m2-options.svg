@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 380" width="860" height="380" role="img" aria-labelledby="t d">
+<title id="t">The six candidate formulations of M2, grouped by what they change</title>
+<desc id="d">Four columns ordered from cheapest to most involved. Where we look, which changes only the evaluation: Ensembl minus MANE, built and measured, and GENCODE minus MANE, built and not re-measured. What the model trains on: Ensembl labels with equal weight, which became M2-S; GENCODE labels weighted by tier, not built; weights from junction reads, not built. What the model reads: tissue as an input, not built. How the loss counts unlisted positions: a positive-unlabelled loss, not built.</desc>
+<rect width="860" height="380" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">SIX WAYS TO POSE M2, AND THE ONE THAT WAS TAKEN</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<text x="24" y="66" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >Where we look</text>
+<text x="24" y="82" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >evaluation only</text>
+<rect x="24" y="96" width="188" height="58" rx="5" fill="#eef4fa" stroke="#3572a5" stroke-width="1.3" />
+<text x="36" y="119" font-size="11.5" fill="#2a5a85" font-weight="700" text-anchor="start" >Ensembl minus MANE</text>
+<text x="36" y="137" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >M2a &#183; built, measured</text>
+<rect x="24" y="164" width="188" height="58" rx="5" fill="#eef4fa" stroke="#3572a5" stroke-width="1.3" />
+<text x="36" y="187" font-size="11.5" fill="#2a5a85" font-weight="700" text-anchor="start" >GENCODE minus MANE</text>
+<text x="36" y="205" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >M2b &#183; built, not re-measured</text>
+<text x="232" y="66" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >What it trains on</text>
+<text x="232" y="82" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >labels and their weights</text>
+<rect x="232" y="96" width="188" height="58" rx="5" fill="#3572a5" stroke="#3572a5" stroke-width="1.3" />
+<text x="244" y="119" font-size="11.5" fill="#ffffff" font-weight="700" text-anchor="start" >Ensembl labels, flat</text>
+<text x="244" y="137" font-size="10" fill="#dbe7f3" font-weight="400" text-anchor="start" >became M2-S</text>
+<rect x="232" y="164" width="188" height="58" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="244" y="187" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" >GENCODE, weighted by tier</text>
+<text x="244" y="205" font-size="10" fill="#94a3b8" font-weight="400" text-anchor="start" >M2c &#183; not built</text>
+<rect x="232" y="232" width="188" height="58" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="244" y="255" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" >weights from junction reads</text>
+<text x="244" y="273" font-size="10" fill="#94a3b8" font-weight="400" text-anchor="start" >M2d &#183; not built</text>
+<text x="440" y="66" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >What it reads</text>
+<text x="440" y="82" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >an extra input</text>
+<rect x="440" y="96" width="188" height="58" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="452" y="119" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" >tissue as an input</text>
+<text x="452" y="137" font-size="10" fill="#94a3b8" font-weight="400" text-anchor="start" >M2e &#183; not built</text>
+<text x="648" y="66" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >How the loss counts</text>
+<text x="648" y="82" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >unlisted positions</text>
+<rect x="648" y="96" width="188" height="58" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="660" y="119" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" >positive-unlabelled loss</text>
+<text x="660" y="137" font-size="10" fill="#94a3b8" font-weight="400" text-anchor="start" >M2f &#183; not built</text>
+<path d="M 24 316 L 836 316" stroke="#94a3b8" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+<text x="24" y="336" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >changes nothing in the model</text>
+<text x="836" y="336" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="end" >changes more, costs more</text>
+<rect x="24" y="352" width="14" height="12" rx="2" fill="#3572a5" />
+<text x="46" y="362" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >the option taken</text>
+<rect x="190" y="352" width="14" height="12" rx="2" fill="#eef4fa" stroke="#3572a5" stroke-width="1.1" />
+<text x="212" y="362" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >built</text>
+<rect x="280" y="352" width="14" height="12" rx="2" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="3 2"/>
+<text x="302" y="362" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >proposed, not built</text>
+</g>
+</svg>

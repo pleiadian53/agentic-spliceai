@@ -115,13 +115,13 @@ Without that removal the model could copy its own label. Novelty is decided afte
 **Labels:** perturbation experiments, not annotation.
 **Junction reads:** the measurement the label is built from.
 
-M4 is a family, named by the kind of change: **M4K** for a regulator knockdown, **M4V** for a genetic variant, **M4D** for a drug. The one in active development is **M4K-S**, which reads sequence position by position. M4V and M4D are named and not started.
+M4 is one design that takes the cause of the change as an input. A letter records the kind of cause a trained instance covers: **M4K** for a regulator knockdown, **M4V** for a genetic variant, **M4D** for a drug. The one in active development is **M4K-S**, which reads sequence position by position. M4V and M4D are named and not started.
 
 M4 is the one model whose output does not fit the `[L, 3]` contract, because it predicts a change relative to a control condition rather than a probability. For M4K-S, labels are built for all 516 knockdown and control samples; the model is designed and not yet trained.
 
 An earlier study at the event level, scoring changes for pre-defined splicing events, is kept as a parked baseline. Its figures describe that study and are not M4's results.
 
-→ [the knockdown data](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/01a_knockdown_data.md) · [the label](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/01_usage_labels.md) · [the model design](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/02_model_architecture.md)
+→ [M4K-S: the method](07_m4_perturbation_response.md) · [the knockdown data](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/01a_knockdown_data.md) · [the label](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/01_usage_labels.md) · [the model design](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/02_model_architecture.md)
 
 ## 5. What stays the same across all four
 
@@ -163,8 +163,9 @@ Discovery needs position-level evidence. That finding, more than any single scor
 |---|---|---|
 | 00 | this page | what each model asks |
 | 02 | [the annotation is a modelling decision](02_annotation_driven_splice_prediction.md) | training labels and evaluation sets as separate choices |
-| 05 | [M2 variant formulations](05_m2_variant_formulations.md) | the candidate ways to train and evaluate M2, and which was taken |
+| 05 | [M2: six ways to pose it](05_m2_variant_formulations.md) | the candidate ways to train and evaluate M2, and which was taken |
 | 06 | [M3 novel-site formulation](06_m3_novel_site_formulation.md) | how the novel-site model is set up and scored |
+| 07 | [M4K-S: change under a knockdown](07_m4_perturbation_response.md) | the label, the design and how it will be judged |
 | — | [naming convention](naming_convention.md) | models vs evaluation protocols |
 
 The numbering has gaps because three earlier pages moved. They are now the [design discussions](../discussion/README.md): essays on the label gap for variant effects, on pairing sites into junctions, and on where labels for induced splicing come from.
