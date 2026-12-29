@@ -127,9 +127,15 @@ promoted alternative-site model.
 
 ## Pitfalls
 
-**Macro PR-AUC is inflated by the trivial class.** The macro average includes `neither`, which is
-~99.5% of positions and near-perfectly predicted. A modality can look unimportant on macro PR-AUC while
-mattering on the metric that reflects the task. Prefer the alternative-site or held-out numbers.
+**A zeroed channel is not a missing channel.** Zero is what the model sees when an assay measured
+nothing, so blanking a channel is a confident report of "no conservation, no reads, no open chromatin
+here", which the model learned to read as evidence against a site. A zeroed model can therefore score
+*below* the base model it refines. That is dependence on the evidence, not harm from the network.
+
+![Three columns showing the same position under three conditions: the full model reading measured values, the same channels set to zero at inference which the model reads as a confident report of no support, and a model retrained without the channels which never receives them at all](../../images/m2-zeroing-a-channel.svg)
+
+**Report per-class PR-AUC.** Macro PR-AUC is the mean of donor and acceptor. The `neither` value is
+stored as well and is near 1 for any model, so never average it in or quote it as evidence.
 
 **A channel that is already zero in the cache gives a bit-identical result.** If an ablation reproduces
 the baseline to every decimal place, that is not evidence the channel is uninformative. Check whether

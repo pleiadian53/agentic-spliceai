@@ -164,7 +164,7 @@ multimodal features) is a pod job. See [Stage 6](06_evaluation.md) and the runbo
 | **What came out — evaluated results (M1/M2/M3)** | [meta_layer/results/](../../meta_layer/results/README.md) |
 | Model naming (`M{task}-{S/P}`, `Eval-*`) | [meta_layer/methods/naming_convention.md](../../meta_layer/methods/naming_convention.md) |
 | Meta-model concept & motivation | [meta_layer/README.md](../../meta_layer/README.md) |
-| Architecture (three-stream CNN, `[L,3]` contract) | [meta_layer/ARCHITECTURE.md](../../meta_layer/ARCHITECTURE.md) |
+| Architecture (two encoders, the blend, the `[L,3]` contract) | [how the meta layer works](../../system_design/meta_layer_architecture.md) |
 | M3 novel-site formulation & anti-circular method | [meta_layer/methods/06_m3_novel_site_formulation.md](../../meta_layer/methods/06_m3_novel_site_formulation.md) |
 | Complete feature list (all modalities, every column) | [multimodal_feature_engineering/feature_catalog.md](../../multimodal_feature_engineering/feature_catalog.md) |
 | Evaluation modes & flags in depth | *linked from [Stage 6](06_evaluation.md)* |

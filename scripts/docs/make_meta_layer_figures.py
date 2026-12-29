@@ -450,3 +450,47 @@ svg("m2-options.svg", 380,
     "junction reads, not built. What the model reads: tissue as an input, not built. How the loss counts unlisted "
     "positions: a positive-unlabelled loss, not built.",
     "SIX WAYS TO POSE M2, AND THE ONE THAT WAS TAKEN", b)
+
+# ───────────────────────── 11. PR-AUC as a walk down the ranked list ─────────────────────────
+truth = [0, 1, 0, 0, 1, 0, 0, 0, 0, 0]
+b = [t(24, 68, "Walk down the list, best score first", 13, INK, 700),
+     t(24, 85, "ten positions, two of them real splice sites", 11, MUTE),
+     t(40, 122, "highest score", 10, MUTE), t(378, 122, "lowest", 10, MUTE, 400, "end")]
+for i, is_site in enumerate(truth):
+    x = 40 + i * 34
+    b += [rect(x, 132, 28, 28, RED if is_site else PALE, None if is_site else "#cbd5e1", 1.1, 4),
+          t(x + 14, 151, "site" if is_site else "", 9.5, "#ffffff", 700, "middle"),
+          t(x + 14, 176, str(i + 1), 10, MUTE, 400, "middle")]
+for n, yb, txt in [(2, 196, "1 real among the first 2: precision 0.50"), (5, 236, "2 real among the first 5: precision 0.40")]:
+    x2 = 40 + n * 34 - 6
+    b += [f'<path d="M 40 {yb - 6} L 40 {yb} L {x2} {yb} L {x2} {yb - 6}" stroke="{BLUE}" stroke-width="1.4" fill="none"/>',
+          t(40, yb + 16, txt, 10.5, BLUE_D, 600)]
+b += [rect(24, 280, 380, 62, "#eef4fa", rx=5), t(40, 303, "PR-AUC = the average of those readings", 11.5, BLUE_D, 700),
+      t(40, 322, "(0.50 + 0.40) / 2 = 0.45, one reading per real site", 10.5, MID),
+      line(430, 60, 430, 380, RULE, 1.4),
+      t(456, 68, "What random ranking would score", 13, INK, 700), t(456, 85, "precision as the walk goes deeper", 11, MUTE)]
+X = lambda d: 500 + (d - 1) * 34
+Y = lambda p: 300 - p * 170
+prec = []
+tp = 0
+for i, s in enumerate(truth, 1):
+    tp += s
+    prec.append(tp / i)
+b += [line(490, 300, 820, 300, LINE, 1.3), line(490, 130, 490, 300, "#cbd5e1", 1.1), t(482, 304, "0", 10, LINE, 400, "end"),
+      t(482, 134, "1", 10, LINE, 400, "end"), t(655, 322, "positions called so far", 10, MUTE, 400, "middle"),
+      line(490, Y(0.2), 820, Y(0.2), RED, 1.6, 'stroke-dasharray="6 4"'),
+      f'<polyline points="{" ".join(f"{X(d)},{Y(p):.1f}" for d, p in enumerate(prec, 1))}" stroke="{BLUE}" stroke-width="2" fill="none"/>']
+for d, p in enumerate(prec, 1):
+    if truth[d - 1]:
+        b.append(f'<circle cx="{X(d)}" cy="{Y(p):.1f}" r="4.5" fill="{BLUE}"/>')
+b += [t(X(2) + 10, Y(0.5) - 8, "this model", 10.5, BLUE_D, 700), t(816, Y(0.2) + 16, "random ranking: 0.20", 10.5, RED_D, 700, "end"),
+      t(456, 350, "A random order finds sites at the rate they occur, at any depth: 2 in 10 here.", 10.5, MID),
+      t(456, 366, "For real splice sites that rate, and so the floor, is about 1 in 6,800.", 10.5, MUTE)]
+svg("pr-auc-walk.svg", 392,
+    "PR-AUC as the average precision at each real site, and the score random ranking would get",
+    "Left: ten positions sorted by score, two of which are real splice sites, at ranks 2 and 5. At the first site, 1 "
+    "of the 2 positions called so far is real, a precision of 0.50. At the second, 2 of 5 are real, a precision of "
+    "0.40. PR-AUC is the average of those readings, 0.45. Right: precision plotted as the walk goes deeper. The "
+    "model's line starts high and falls to 0.20; a random ordering sits at 0.20 throughout, because it finds sites at "
+    "the rate they occur. For real splice sites that rate is about 1 in 6,800.",
+    "HOW PR-AUC IS COMPUTED, ON TEN POSITIONS", b)

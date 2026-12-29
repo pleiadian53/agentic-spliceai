@@ -12,6 +12,29 @@ help, and where?" rather than a standalone accuracy number.
 
 ---
 
+## How the numbers are computed
+
+Read this once before any result. The task is a needle search, and its metrics mean nothing without it.
+
+**Every position counts.** The evaluator scores every nucleotide of every test gene, with no sampling. For the donor score, the positives are the real donor sites and the negatives are everything else: all the background, and the acceptor sites too. The acceptor score is computed the same way.
+
+**PR-AUC is the average precision at each real site.** Sort all positions by score, best first, and walk down the list. Each time a real site is reached, note what fraction of the positions called so far were real. PR-AUC is the average of those readings.
+
+![Ten positions sorted by score with real sites at ranks 2 and 5. Precision is 0.50 at the first and 0.40 at the second, so PR-AUC is 0.45. A second panel shows that a random ordering has the same precision at every depth, equal to how common the sites are](../../images/pr-auc-walk.svg)
+
+Two consequences follow, and both are easy to get wrong.
+
+- **The floor is not 0.5.** A model that ranked positions at random would find sites at the rate they occur, at every depth, so its PR-AUC equals that rate. Real donor sites are about 1 position in 6,800 on the canonical test set, and alternative sites about 1 in 17,200. Read every PR-AUC against a floor near zero.
+- **The background cannot be sampled.** Background positions never raise the score; they only sit among the calls and pull precision down. Leave some out and every reading improves without the model changing. That is why the evaluator counts all of them.
+
+The reported **macro PR-AUC** is the mean of the donor and acceptor values. The "neither" class is stored and left out of that mean, since it is near 1 for any model.
+
+**Each model is scored at its own threshold.** A base model and a meta model refined from it produce differently shaped scores, so one shared cutoff flatters whichever it happens to suit. Error counts are reported at each model's own best-F1 threshold, found by searching every score. Counts at a fixed 0.5 are not used: with sites this rare it is not a meaningful cutoff.
+
+To hold all of this in memory for hundreds of millions of positions, the evaluator keeps counts of positives and negatives in fine bins of score, one gene at a time, instead of the scores themselves.
+
+---
+
 ## M1-S (and the M2-S yardstick)
 
 [`examples/meta_layer/shared/02_evaluate_sequence_model.py`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/shared/02_evaluate_sequence_model.py)
@@ -38,12 +61,16 @@ M1-vs-M2 comparison on the shared MANE test set.
 
 For both the meta model and the base model, aggregated over the test gene set:
 
-- **Per-class and macro PR-AUC** (donor / acceptor / neither) — the primary metric for this imbalanced
-  problem.
-- **Per-class precision / recall / F1.**
-- **`fn_count` / `fp_count`** and **`fn_reduction_pct` / `fp_reduction_pct`** — how many errors the meta
-  model removed relative to base.
-- **Top-k accuracy** at k = 0.5, 1, 2, 4 × (number of true sites) — the SpliceAI-style ranking metric.
+- **Per-class PR-AUC** (donor, acceptor, neither) over every position, and **macro PR-AUC**, the mean
+  of donor and acceptor. This is the primary metric.
+- **Per-class precision / recall / F1** at the default call (the highest-scoring class). These describe
+  the default call only; see the note below before quoting them.
+- **`fn_count` / `fp_count`** and **`fn_reduction_pct` / `fp_reduction_pct`**, also at the default call.
+- **Top-k accuracy** at k = 0.5, 1, 2, 4 × (number of true sites) — the SpliceAI-style ranking metric,
+  computed per gene.
+- With `--sweep-thresholds`: a **`threshold_sweep`** block holding precision, recall and error counts at
+  a grid of thresholds, and **`f1_optimal`**, each model's best-F1 threshold with the counts there.
+  These are the error counts to report.
 
 !!! tip "Read the metrics honestly"
     Splice sites are extremely imbalanced, so judge models by **PR-AUC and top-k at matched recall**,
@@ -70,8 +97,15 @@ python examples/meta_layer/m2/01_evaluate_alternative_sites.py \
 ```
 
 It builds the MANE reference set, subtracts it from the Ensembl sites to isolate the alternative sites,
-and reports metrics **both overall and on the alternative subset**. `--annotation-source gencode`
-(with a `--gtf`) gives the `m2b` GENCODE `\` MANE variant instead.
+and reports two blocks:
+
+- **`overall`**: all Ensembl sites against every background position.
+- **`alternative_sites`**: the alternative sites against every background position. Sites shared with
+  MANE are set aside, counting as neither positive nor negative. This block also carries
+  **`recall_at_f1_optimal`**: the share of alternative sites each model finds at its own best-F1
+  threshold from the overall block.
+
+`--annotation-source gencode` (with a `--gtf`) gives the GENCODE `\` MANE protocol instead.
 
 ### Tissue-stratified recall (M2-S)
 
@@ -82,11 +116,12 @@ sites, builds a per-tissue junction-support index from the GTEx v8 by-tissue tab
 per-tissue recall for base and M2-S.
 
 Base recall runs locally from the precomputed base scores; **M2-S recall needs the neural eval**, so
-`m2/01_evaluate_alternative_sites.py --dump-site-outcomes` writes a per-site `(chrom, position, splice_type, base_detected,
-meta_detected)` parquet during the alt-site eval, which `m2/02_evaluate_tissue_stratified.py --meta-outcomes` consumes:
+`m2/01_evaluate_alternative_sites.py --dump-site-outcomes` writes a per-site parquet during the alt-site eval
+(`chrom`, `position`, `splice_type`, whether each model called the site at its default call, and each
+model's score for the site's own class, so recall at any threshold can be recomputed later), which `m2/02_evaluate_tissue_stratified.py --meta-outcomes` consumes:
 
 ```bash
-# on a pod (dense features): 09 dumps per-site outcomes, then 16 stratifies
+# on a pod (dense features): m2/01 dumps per-site outcomes, then m2/02 stratifies
 m2/01_evaluate_alternative_sites.py … --dump-site-outcomes site_outcomes.parquet
 m2/02_evaluate_tissue_stratified.py --models base,meta --tissues dnase5 \
     --meta-outcomes site_outcomes.parquet
@@ -96,9 +131,10 @@ m2/02_evaluate_tissue_stratified.py --models base,meta --tissues dnase5 \
 !!! warning "Evidence-stratified, not tissue-conditioned"
     M2-S is tissue-agnostic — it emits one prediction per site. So per-tissue differences reflect
     *which alternative sites carry junction support in each tissue and how detectable they are*, not
-    tissue-specific prediction. Read it as **recall by tissue of junction support**. On the held-out
-    set M2-S recovers ~98% of alternative sites in every tissue vs base ~21% — nearly uniform across
-    tissues, the expected signature of a tissue-agnostic model. The Bio Lab UI renders this
+    tissue-specific prediction. Read it as **recall by tissue of junction support**. The recall it
+    reports is at each model's default call, which for M2-S comes with many false calls, so use it to
+    compare tissues with one another and not as a headline. A tissue-agnostic model should look nearly
+    uniform across tissues, and it does. The Bio Lab UI renders this
     ([Stage 7](07_reporting.md#presenting-results-the-bio-lab-ui-dashboard)).
 
 ---

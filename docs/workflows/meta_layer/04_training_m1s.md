@@ -117,8 +117,10 @@ The output directory is a self-contained model bundle:
 
 `macro_pr_auc` is the headline: the mean of the donor/acceptor/neither PR-AUCs at the best validation
 epoch. The promoted M1-S reaches a validation macro PR-AUC of **0.998** (epoch 8) — a strong canonical
-refiner. This is a **validation** figure; the held-out **test** comparison against the base model (the
-number you report) comes from [Stage 6](06_evaluation.md), not from this file.
+refiner. This is a **validation** figure used to pick the best epoch. It is computed on sampled
+training-style windows and averages in the near-perfect `neither` class, so it reads higher than the
+held-out test numbers and is not comparable with them. The held-out **test** comparison against the
+base model (the number you report) comes from [Stage 6](06_evaluation.md), not from this file.
 
 ---
 

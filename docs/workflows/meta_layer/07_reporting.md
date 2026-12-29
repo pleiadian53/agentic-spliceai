@@ -54,7 +54,7 @@ conda run -n agentic-spliceai python -m server.bio.app   # http://localhost:8005
 ```
 
 The **Meta-Layer vs Base** section auto-loads the promoted models (from `settings.yaml meta_models`).
-Selecting a run shows headline deltas (e.g. M2-S alternative-site recall 17% → 90%, FN −88%) and
+Selecting a run shows headline deltas (for M2-S, alternative-site PR-AUC and the share of alternative sites found at each model's own threshold) and
 grouped base-vs-meta charts (per-class recall / PR-AUC, confusion counts, top-k). When a model's eval
 dir has a `tissue_stratified.json` ([Stage 6](06_evaluation.md#tissue-stratified-recall-m2-s)), a
 **per-tissue recall panel** appears too.
