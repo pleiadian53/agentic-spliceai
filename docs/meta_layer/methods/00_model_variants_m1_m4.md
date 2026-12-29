@@ -26,7 +26,7 @@ This page is the orientation: what each model asks, what distinguishes them, and
 Four people come to a splice-site model wanting different things.
 
 1. A molecular biologist asks *"where are the splice sites in this gene?"* and needs to be right about the sites every reference already agrees on.
-2. A genomics researcher asks *"which sites are used here but not in the reference transcript?"* and needs sites that are annotated somewhere, just not in the curated set.
+2. A genomics researcher asks *"which other splice sites does this gene use, beyond its one reference transcript?"* and needs the sites that a broader catalogue (Ensembl) lists and the reference set (MANE) leaves out.
 3. A computational biologist asks *"are there splice sites here that no database records?"* and has no label to train on at all.
 4. A precision-medicine team asks *"what changes when this regulator is lost, or this variant is present?"* and needs a prediction about a condition the reference genome does not describe.
 
@@ -98,6 +98,8 @@ M1 changes only the inputs while holding the labels fixed, which makes it the co
 **Junction reads:** an input, and the load-bearing one.
 
 M2 changes the labels as well as the inputs, which is why it is a separate model rather than a retrained M1. Refining a model with the annotation that created its blind spot cannot close the blind spot.
+
+M2-S is trained on Ensembl and tested on genes it never saw, so what it shows is that a broader annotation teaches the model to find alternative sites in new genes. GENCODE, which is broader still, has so far been used only as a second evaluation set, not for training.
 
 → [M2 results](../results/m2_alternative.md) · [which annotations cover what](../results/m2_annotations.md) · [what carries the result](../results/m2_ablation.md) · [variant formulations](05_m2_variant_formulations.md)
 
