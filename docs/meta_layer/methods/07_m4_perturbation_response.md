@@ -2,7 +2,10 @@
 
 M1, M2 and M3 describe splicing as it stands: is this position a splice site? M4 asks how it moves. When a splicing regulator is removed, which splice sites are used more, which less, and by how much?
 
-This page describes the member of the M4 family whose method is furthest along: **M4K-S**, the model for regulator knockdowns that predicts at every position. Its labels are built and checked. Its model is designed and not yet trained, so this page describes a design and says what to expect from it. There are no results.
+This page describes the member of the M4 family whose method is furthest along: **M4K-S**, the model for regulator knockdowns that predicts at every position. Its labels are built and checked, and its model is designed. The page sets out the method and what to expect from it.
+
+!!! info "Knockdowns are the first case, not the scope"
+    The loss of an RNA-binding protein is one of many things that change splicing. A genetic variant, a drug, a stress on the cell or a disease state can each do so. M4 is meant to cover them through further variants of the same design, among them **M4V** for variants and **M4D** for drugs, with others to follow as suitable data become available. This page starts with M4K because knockdowns are where both the perturbed and the reference state have been measured at scale. Section 1 explains what the variants share.
 
 To follow it you need the basic idea of a neural network and of a probability. A **donor** is the position where an intron starts and an **acceptor** is where it ends. Everything else is introduced where it is first used.
 
@@ -15,8 +18,7 @@ The research notes this is drawn from live with the code and go into more depth,
     |---|---|
     | Data | one public knockdown collection, in one cell line: 232 knockdowns and 26 control experiments, two replicates each, **516 samples** |
     | Labels | built for every one of those samples, with the builder's checks passing |
-    | Model | designed, not trained |
-    | Results | none |
+    | Model | designed; training is the next step |
 
     This box is the one place in the documentation that carries these counts. The dataset is expected to grow, with more cell lines and further knockdown studies, and the box will be updated when it does or when a model is trained.
 
@@ -131,7 +133,7 @@ The network up to that adjustment is taken from M2-S. It already produces a summ
 
 ## 8. What to expect, and how it will be judged
 
-The model has not been trained, so the claims it will have to earn are set out in advance.
+How the model will be judged is fixed before it is trained, so that the tests cannot be chosen to suit the outcome.
 
 **Tests it must pass, in order.**
 

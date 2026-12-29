@@ -6,7 +6,7 @@ This page works through what it would take to make M2 answer for a stated tissue
 
 To follow it you need the M2 idea from [the six formulations](05_m2_variant_formulations.md), where this option appears as "tissue as an input". A **donor** is the position where an intron starts and an **acceptor** is where it ends. **Usage** is the share of RNA molecules that splice at a position.
 
-**Status:** nothing on this page is built. M2-S exists and is tissue-agnostic. M4K-S is designed and not trained. This page is a design argument.
+**Status:** a design. It builds on M2-S, which exists and is tissue-agnostic, and on the design of M4K-S.
 
 *Supplement to [M2: six ways to pose it](05_m2_variant_formulations.md). See also [M4K-S](07_m4_perturbation_response.md) and [the annotation is a modelling decision](02_annotation_driven_splice_prediction.md).*
 
@@ -163,4 +163,3 @@ The third is the counterpart of M4K-S's held-out-regulator test: the only kind o
 - M4K-S splits a prediction into a starting point and a shift, and is handed the starting point as a measurement. **A conditional M2 is a model of that starting point**, which is the piece M4K-S would need for a cell type nobody has sequenced.
 - It can be written in M4K-S's own form: start from usage pooled over other tissues, and predict the shift to one tissue from a description of it. The trunk, the way the condition enters, the loss and the handling of unobserved positions are the same.
 - The shared form does not make a tissue an intervention. The result would describe differences between tissues, not their causes.
-- Nothing here is built.
