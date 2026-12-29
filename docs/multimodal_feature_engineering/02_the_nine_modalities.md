@@ -34,9 +34,9 @@ None of this is a new measurement. On the [figure of evidence along a gene](01_e
 | Shape of the acceptor peak | 11 | the same for the acceptor score | `acceptor_is_local_peak`, `acceptor_signal_strength` |
 | Donor against acceptor | 4 | is this a donor-like or an acceptor-like position? | `type_signal_difference`, `score_difference_ratio` |
 
-In the column names, `m` means minus (the position before, in genomic coordinates) and `p` means plus (the position after). The [catalog](feature_catalog.md#base-scores) gives the formula for every column.
+In the column names, `m` means minus (the position before, in genomic coordinates) and `p` means plus (the position after). [Page 2a](02a_score_derived_columns.md) explains each group with a worked example, and the [catalog](feature_catalog.md#base-scores) gives the formula for every column.
 
-**The two positions of Figure 2, as numbers.** These are computed with every position of the gene in the table, so the neighbours are the adjacent letters.
+**The two positions of Figure 2, as numbers.**
 
 | Column | Meaning | Strong donor | Weak look-alike |
 |---|---|---|---|
@@ -52,7 +52,7 @@ In the column names, `m` means minus (the position before, in genomic coordinate
 **Why it helps.** A tabular model sees one row at a time. Without these columns it would know a position's score and nothing about its surroundings. With them, one row carries the local picture.
 
 !!! note "Which positions count as neighbours"
-    A neighbour is the row just before or after a position in the table, within the same gene, in order of genomic coordinate. In a table that holds every position, as in Figure 2, those are the adjacent letters. The genome-wide tables keep only the positions chosen by sampling ([page 3](03_building_feature_tables.md)), and there the neighbours are the nearest kept positions, typically around a hundred letters away. In those tables the shape columns compare a position with the nearest other candidates, not with the letters next to it.
+    A neighbour is the adjacent nucleotide of the same gene. These columns are therefore computed on every position of a gene, before positions are sampled ([page 3](03_building_feature_tables.md)), and the modality refuses a table with gaps.
 
 !!! info "The sequence models do not read these columns"
     A network that reads the base model's three scores at every position can see the shape of a peak for itself. The 43 columns exist for models that read a table.

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 380" width="860" height="380" role="img" aria-labelledby="t d">
+<title id="t">How the peak-shape columns read five scores</title>
+<desc id="d">Five bars: acceptor scores 0.05, 0.10, 0.80, 0.20 and 0.05 at a position and its two neighbours on each side. A dashed line marks the neighbours' average, 0.10. An arrow from that line to the top of the middle bar is the signal strength, 0.70. The middle bar is higher than both next-door bars, so it is a local peak. Other readings of the same numbers: peak height ratio 8, context diff ratio 4, surge ratio 2.67, second derivative 1.30, weighted context 0.39.</desc>
+<rect width="860" height="380" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">AROUND THE POSITION: THE SHAPE OF A PEAK</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<text x="40" y="68" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >Acceptor score at a position and at the two positions on each side</text>
+<line x1="60" y1="330" x2="380" y2="330" stroke="#94a3b8" stroke-width="1.1" />
+<rect x="70" y="317.5" width="44" height="12.5" rx="2" fill="#cbd5e1" />
+<text x="92" y="346" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >−2</text>
+<text x="92" y="361" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >0.05</text>
+<rect x="132" y="305.0" width="44" height="25.0" rx="2" fill="#cbd5e1" />
+<text x="154" y="346" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >−1</text>
+<text x="154" y="361" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >0.10</text>
+<rect x="194" y="130.0" width="44" height="200.0" rx="2" fill="#e74c3c" />
+<text x="216" y="346" font-size="10" fill="#0f172a" font-weight="700" text-anchor="middle" >here</text>
+<text x="216" y="361" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="middle" >0.80</text>
+<rect x="256" y="280.0" width="44" height="50.0" rx="2" fill="#cbd5e1" />
+<text x="278" y="346" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >+1</text>
+<text x="278" y="361" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >0.20</text>
+<rect x="318" y="317.5" width="44" height="12.5" rx="2" fill="#cbd5e1" />
+<text x="340" y="346" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >+2</text>
+<text x="340" y="361" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >0.05</text>
+<line x1="60" y1="305.0" x2="380" y2="305.0" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="388" y="303.0" font-size="10" fill="#0f172a" font-weight="400" text-anchor="start" >average of the</text>
+<text x="388" y="316.0" font-size="10" fill="#0f172a" font-weight="400" text-anchor="start" >four neighbours: 0.10</text>
+<line x1="247" y1="305.0" x2="247" y2="130.0" stroke="#b3291b" stroke-width="1.8" />
+<path d="M 242.5 136.0 L 247 130.0 L 251.5 136.0" fill="none" stroke="#b3291b" stroke-width="1.8"/>
+<text x="260" y="213.5" font-size="10.5" fill="#b3291b" font-weight="700" text-anchor="start" >signal strength</text>
+<text x="260" y="227.5" font-size="10.5" fill="#b3291b" font-weight="400" text-anchor="start" >0.80 − 0.10 = 0.70</text>
+<line x1="154" y1="299.0" x2="154" y2="116.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="278" y1="274.0" x2="278" y2="116.0" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 3"/>
+<line x1="154" y1="116.0" x2="278" y2="116.0" stroke="#94a3b8" stroke-width="1" />
+<text x="216" y="108.0" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="middle" >higher than both next-door positions: local peak = 1</text>
+<rect x="560" y="150" width="276" height="32" rx="6" fill="#f1f5f9" />
+<text x="572" y="164" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" >peak height ratio</text>
+<text x="572" y="176" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >score ÷ neighbours' average</text>
+<text x="826" y="171" font-size="12" fill="#0f172a" font-weight="700" text-anchor="end" >8</text>
+<rect x="560" y="188" width="276" height="32" rx="6" fill="#f1f5f9" />
+<text x="572" y="202" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" >context diff ratio</text>
+<text x="572" y="214" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >score ÷ highest neighbour</text>
+<text x="826" y="209" font-size="12" fill="#0f172a" font-weight="700" text-anchor="end" >4</text>
+<rect x="560" y="226" width="276" height="32" rx="6" fill="#f1f5f9" />
+<text x="572" y="240" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" >surge ratio</text>
+<text x="572" y="252" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >score ÷ sum of the two next-door</text>
+<text x="826" y="247" font-size="12" fill="#0f172a" font-weight="700" text-anchor="end" >2.67</text>
+<rect x="560" y="264" width="276" height="32" rx="6" fill="#f1f5f9" />
+<text x="572" y="278" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" >second derivative</text>
+<text x="572" y="290" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >2 × score − the two next-door</text>
+<text x="826" y="285" font-size="12" fill="#0f172a" font-weight="700" text-anchor="end" >1.30</text>
+<rect x="560" y="302" width="276" height="32" rx="6" fill="#f1f5f9" />
+<text x="572" y="316" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" >weighted context</text>
+<text x="572" y="328" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >0.4 × here + 0.2 × next-door + 0.1 × outer</text>
+<text x="826" y="323" font-size="12" fill="#0f172a" font-weight="700" text-anchor="end" >0.39</text>
+<text x="560" y="138" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >The same five numbers, read other ways</text>
+</g>
+</svg>

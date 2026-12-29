@@ -50,14 +50,14 @@ Source file: `modalities/base_scores.py`
 
 **Context scores (4 columns, default window=2)**
 
-Raw predicted splice probabilities at the neighbouring rows of the table, extracted via `shift()` within gene groups. `m` is the row before in genomic coordinates and `p` the row after. In a table holding every position these are the adjacent nucleotides; in a sampled table they are the nearest kept positions (see [the note on neighbours](02_the_nine_modalities.md#base-scores)).
+The base model's splice score (the higher of donor and acceptor) at the adjacent nucleotides of the same gene. `m` is a lower genomic coordinate and `p` a higher one. Beyond either end of a gene the score is 0. The columns are computed on every position of a gene before positions are sampled. [Page 2a](02a_score_derived_columns.md) explains this group and the ones below with a worked example.
 
 | Column | Description |
 |--------|-------------|
-| `context_score_m2` | Max(donor, acceptor) probability 2 rows before |
-| `context_score_m1` | Max(donor, acceptor) probability 1 row before |
-| `context_score_p1` | Max(donor, acceptor) probability 1 row after |
-| `context_score_p2` | Max(donor, acceptor) probability 2 rows after |
+| `context_score_m2` | Max(donor, acceptor) probability 2 positions before |
+| `context_score_m1` | Max(donor, acceptor) probability 1 position before |
+| `context_score_p1` | Max(donor, acceptor) probability 1 position after |
+| `context_score_p2` | Max(donor, acceptor) probability 2 positions after |
 
 **Derived probability features (7 columns)**
 

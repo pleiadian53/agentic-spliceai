@@ -37,6 +37,8 @@ A genome has three billion positions and almost none are splice sites. Computing
 
 For TARDBP that is 79 rows out of 12,838 positions: the ten splice sites and 69 others (near-misses and sampled background).
 
+One modality is the exception to "before". The `base_scores` columns describe a position by the scores of the nucleotides next to it, and those neighbours are mostly not among the chosen rows. So `base_scores` runs first, on every position of each gene, and only the chosen rows are carried on to the other modalities ([page 2a](02a_score_derived_columns.md#where-the-neighbours-come-from)).
+
 ## Build tables for whole chromosomes
 
 Which modalities run, and with what settings, is written in a small configuration file called a profile.

@@ -27,6 +27,7 @@ The evidence is stored in two forms, because two kinds of model read it.
 |---|---|
 | [1. Evidence around one gene](01_evidence_around_one_gene.md) | What each measurement looks like on a real gene, and what it says about a splice site. |
 | [2. The nine modalities](02_the_nine_modalities.md) | What each modality measures, why it bears on splicing, and where the data comes from. |
+| [2a. Reading the score-derived columns](02a_score_derived_columns.md) | What the 43 columns computed from the base model's scores mean, with one example worked by hand |
 | [3. Building feature tables](03_building_feature_tables.md) | The pipeline that adds each modality's columns to a table, and how to run and check it. |
 | [4. Evidence for the sequence models](04_evidence_for_sequence_models.md) | How the same evidence becomes nine channels aligned with the sequence. |
 | [Feature catalog](feature_catalog.md) | Reference: every column, by modality. |

@@ -1293,3 +1293,107 @@ svg("base-score-zoom.svg", 468,
     "chr1:11,013,012 scores 0.055, also with neighbours below 0.001. Below: the seven groups of columns computed from "
     "these numbers, 43 in total.",
     "ZOOMING IN ON ONE ROW: THE BASE MODEL'S SCORES", b)
+
+# ───────────────────────── 35–37. reading the score-derived columns ─────────────────────────
+# A made-up five-position example, small enough to check by hand (page 2a of the feature series).
+TOY_ACC = [0.05, 0.10, 0.80, 0.20, 0.05]          # acceptor score at -2 .. +2
+TOY_DON_HERE, TOY_NEITHER_HERE = 0.02, 0.18       # the other two scores at the position itself
+TOY_MEAN = sum(TOY_ACC[:2] + TOY_ACC[3:]) / 4     # average of the four neighbours = 0.10
+PALE_BAR = "#cbd5e1"
+
+
+def toy_bars(x0, base, scale, centre_value, centre_fill, show_values=True):
+    """Five bars: four grey neighbours and a coloured bar for the position itself."""
+    out, xs = [line(x0 - 10, base, x0 + 5 * 62, base, LINE, 1.1)], []
+    for j, v in enumerate(TOY_ACC):
+        val = centre_value if j == 2 else v
+        bx, h = x0 + j * 62, max(scale * val, 1.5)
+        xs.append(bx)
+        out += [rect(bx, base - h, 44, h, centre_fill if j == 2 else PALE_BAR, None, 0, 2),
+                t(bx + 22, base + 16, ["−2", "−1", "here", "+1", "+2"][j], 10, INK if j == 2 else MUTE, 700 if j == 2 else 400, "middle")]
+        if show_values:
+            out.append(t(bx + 22, base + 31, f"{val:.2f}", 10.5, INK if j == 2 else MID, 700 if j == 2 else 400, "middle"))
+    return out, xs
+
+
+def updown(x, y1, y2, colour):
+    """A vertical arrow from y1 to y2 with a head at y2."""
+    d = 6 if y2 > y1 else -6
+    return [line(x, y1, x, y2, colour, 1.8),
+            f'<path d="M {x - 4.5} {y2 - d} L {x} {y2} L {x + 4.5} {y2 - d}" fill="none" stroke="{colour}" stroke-width="1.8"/>']
+
+
+# 35. the shape of a peak
+base, scale, x0 = 330, 250, 70
+bars, xs = toy_bars(x0, base, scale, TOY_ACC[2], RED)
+ym, ytop = base - scale * TOY_MEAN, base - scale * TOY_ACC[2]
+b = [t(40, 68, "Acceptor score at a position and at the two positions on each side", 10.5, MID)] + bars
+b += [line(x0 - 10, ym, x0 + 5 * 62, ym, INK, 1.2, 'stroke-dasharray="5 4"'),
+      t(x0 + 5 * 62 + 8, ym - 2, "average of the", 10, INK), t(x0 + 5 * 62 + 8, ym + 11, "four neighbours: 0.10", 10, INK)]
+b += updown(xs[2] + 53, ym, ytop, RED_D)
+b += [t(xs[2] + 66, (ym + ytop) / 2 - 4, "signal strength", 10.5, RED_D, 700), t(xs[2] + 66, (ym + ytop) / 2 + 10, "0.80 − 0.10 = 0.70", 10.5, RED_D),
+      line(xs[1] + 22, base - scale * 0.10 - 6, xs[1] + 22, ytop - 14, LINE, 1, 'stroke-dasharray="2 3"'), line(xs[3] + 22, base - scale * 0.20 - 6, xs[3] + 22, ytop - 14, LINE, 1, 'stroke-dasharray="2 3"'),
+      line(xs[1] + 22, ytop - 14, xs[3] + 22, ytop - 14, LINE, 1), t(xs[2] + 22, ytop - 22, "higher than both next-door positions: local peak = 1", 10.5, INK, 700, "middle")]
+for j, (name, how, val) in enumerate([("peak height ratio", "score ÷ neighbours' average", "8"), ("context diff ratio", "score ÷ highest neighbour", "4"),
+                                      ("surge ratio", "score ÷ sum of the two next-door", "2.67"), ("second derivative", "2 × score − the two next-door", "1.30"),
+                                      ("weighted context", "0.4 × here + 0.2 × next-door + 0.1 × outer", "0.39")]):
+    y = 150 + j * 38
+    b += [rect(560, y, 276, 32, PALE, None, 0, 6), t(572, y + 14, name, 10.5, INK, 700), t(572, y + 26, how, 9.5, MUTE), t(826, y + 21, val, 12, INK, 700, "end")]
+b.append(t(560, 138, "The same five numbers, read other ways", 10.5, MID))
+svg("score-features-peak-shape.svg", 380,
+    "How the peak-shape columns read five scores",
+    "Five bars: acceptor scores 0.05, 0.10, 0.80, 0.20 and 0.05 at a position and its two neighbours on each side. A dashed "
+    "line marks the neighbours' average, 0.10. An arrow from that line to the top of the middle bar is the signal strength, "
+    "0.70. The middle bar is higher than both next-door bars, so it is a local peak. Other readings of the same numbers: "
+    "peak height ratio 8, context diff ratio 4, surge ratio 2.67, second derivative 1.30, weighted context 0.39.",
+    "AROUND THE POSITION: THE SHAPE OF A PEAK", b)
+
+# 36. donor against acceptor
+b = []
+for k, (title, sub, val, colour, dark) in enumerate([("The acceptor score here", "against the neighbours", TOY_ACC[2], RED, RED_D),
+                                                    ("The donor score here", "against the same neighbours", TOY_DON_HERE, BLUE, BLUE_D)]):
+    px = 24 + k * 412
+    base, scale, x0 = 268, 190, px + 40
+    bars, xs = toy_bars(x0, base, scale, val, colour)
+    ym, ytop = base - scale * TOY_MEAN, base - scale * val
+    b += [rect(px, 56, 400, 256, "#ffffff", "#cbd5e1", 1.2, 8), t(px + 16, 80, title, 12.5, INK, 700), t(px + 16, 96, sub, 10, MUTE)] + bars
+    b += [line(x0 - 10, ym, x0 + 5 * 62, ym, INK, 1.2, 'stroke-dasharray="5 4"')]
+    b += updown(xs[2] + 54, ym, ytop, dark)
+    b += [t(px + 384, 150, "signal strength", 10, MUTE, 400, "end"), t(px + 384, 170, f"{val - TOY_MEAN:+.2f}".replace("-", "−"), 17, dark, 700, "end"),
+          t(px + 384, 188, f"{val:.2f} − 0.10", 10, MUTE, 400, "end")]
+b += [rect(24, 326, 812, 44, PALE, None, 0, 8), t(40, 353, "type signal difference", 11.5, INK, 700),
+      t(196, 353, "donor signal strength − acceptor signal strength  =  (−0.08) − (+0.70)  =", 11, MID), t(660, 353, "−0.78", 14, INK, 700),
+      t(820, 353, "acceptor-like", 11, RED_D, 700, "end")]
+svg("score-features-donor-vs-acceptor.svg", 386,
+    "Donor against acceptor at one position",
+    "Two panels with the same four neighbour bars. Left: the acceptor score at the position, 0.80, stands 0.70 above the "
+    "neighbours' average of 0.10. Right: the donor score at the same position, 0.02, lies 0.08 below it. The type signal "
+    "difference is minus 0.08 minus 0.70, which is minus 0.78: the position is acceptor-like.",
+    "BETWEEN THE TWO SITE TYPES: DONOR AGAINST ACCEPTOR", b)
+
+# 37. the three probabilities at the position
+CASES = [("A strong donor", "TARDBP, chr1:11,013,965", (0.9987, 0.0, 0.0013), "0.01", "+6.6"),
+         ("A weak look-alike", "TARDBP, chr1:11,013,012", (0.0546, 0.0, 0.9454), "0.21", "−2.9"),
+         ("The five-position example", "made up", (TOY_DON_HERE, TOY_ACC[2], TOY_NEITHER_HERE), "0.57", "+1.5"),
+         ("A three-way tie", "made up", (1 / 3, 1 / 3, 1 / 3), "1.10", "+0.7")]
+b = [t(250, 70, "how the probability is shared", 10, MUTE), t(672, 70, "uncertainty", 10, MUTE, 400, "middle"), t(672, 82, "(entropy)", 9.5, MUTE, 400, "middle"),
+     t(782, 70, "splice against neither", 10, MUTE, 400, "middle"), t(782, 82, "(log-odds)", 9.5, MUTE, 400, "middle")]
+for k, (name, where, probs, ent, lo) in enumerate(CASES):
+    y, x = 100 + k * 50, 250
+    b += [t(24, y + 14, name, 11.5, INK, 700), t(24, y + 28, where, 9.5, MUTE)]
+    for p, colour, lab in zip(probs, (BLUE, RED, PALE_BAR), ("donor", "acceptor", "neither")):
+        w = 360 * p
+        if w > 0.5:
+            b.append(rect(x, y, w, 30, colour, "#ffffff", 1, 2))
+            if w > 54:
+                shown = f"{p:.2f}" if p < 0.995 else f"{p:.3f}"
+                b.append(t(x + w / 2, y + 19, f"{lab} {shown}", 10, INK if colour == PALE_BAR else "#ffffff", 700, "middle"))
+        x += w
+    b += [t(672, y + 20, ent, 13, INK, 700, "middle"), t(782, y + 20, lo, 13, INK, 700, "middle")]
+svg("score-features-three-probabilities.svg", 306,
+    "The three probabilities at a position",
+    "Four positions, each shown as a bar divided among donor, acceptor and neither. A strong donor: nearly all donor, "
+    "entropy 0.01, log-odds plus 6.6. A weak look-alike: nearly all neither, entropy 0.21, log-odds minus 2.9. The "
+    "five-position example: acceptor 0.80, neither 0.18, donor 0.02, entropy 0.57, log-odds plus 1.5. A three-way tie: "
+    "entropy 1.10, the largest possible, log-odds plus 0.7.",
+    "AT THE POSITION: HOW THE THREE PROBABILITIES ARE SHARED", b)
