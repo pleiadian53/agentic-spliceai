@@ -55,8 +55,7 @@ ls "$BIGWIG_CACHE"/hg38.phyloP100way.bw >/dev/null
 echo "  All prerequisites present."
 
 python -u examples/meta_layer/shared/01_train_sequence_model.py \
-    --mode m1 \
-    --annotation-source ensembl \
+    --mode m2 \
     --device cuda \
     --epochs 50 \
     --lr 1e-3 \

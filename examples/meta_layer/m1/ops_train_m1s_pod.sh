@@ -7,7 +7,7 @@
 #   3. Package installed: pip install -e .
 #
 # Usage:
-#   ssh sky-cb9e-pleiadian53
+#   ssh <cluster-name>
 #   cd ~/sky_workdir
 #   mkdir -p /runpod-volume/output/meta_layer
 #   nohup bash examples/meta_layer/m1/ops_train_m1s_pod.sh > /runpod-volume/output/meta_layer/m1s_train.log 2>&1 &
