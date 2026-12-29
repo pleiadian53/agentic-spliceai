@@ -20,6 +20,8 @@ SHOTS = [
     ("genome-view-overlay", "/genome/TARDBP", 1330, 9,
      f"({SET})('meta-select','m2s.concat_fusion.cleanannot'); ({SET})('threshold-range','0.9');", 12),
     ("novel-sites", "/novel/DHX29", 1010, 8, None, 0),
+    ("metrics-m1s", "/metrics", 1250, 5, None, 0),
+    ("metrics-m2s", "/metrics", 1250, 5, "selectMetaRun('m2s.concat_fusion.cleanannot__m2a')", 4),
     ("variant-effect", "/variant", 1330, 3,
      f"({SET})('chrom','chr1'); ({SET})('pos','50970498'); ({SET})('ref','G'); ({SET})('alt','T'); ({SET})('gene','CDKN2C');"
      f"({SET})('strand','+'); ({SET})('meta-select','m2s.concat_fusion.cleanannot'); scoreVariant();", 12),
