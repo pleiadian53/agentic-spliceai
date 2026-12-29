@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 322" width="860" height="322" role="img" aria-labelledby="t d">
+<title id="t">Where the base layer sits in the whole system</title>
+<desc id="d">DNA enters the base layer, which scores every nucleotide as donor, acceptor or neither using sequence alone. The meta layer improves those scores with measured evidence, and the agentic layer checks candidate sites against literature and data. Variant analysis and the Lab UI also read the base layer's scores directly.</desc>
+<rect width="860" height="322" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">WHERE THE BASE LAYER SITS</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<rect x="24" y="96" width="150" height="96" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+<text x="99" y="124" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="middle" >A stretch of DNA</text>
+<text x="99" y="148" font-size="11" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">…CAGGTAAGT…</text>
+<text x="99" y="172" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="middle" >a gene, a region,</text>
+<text x="99" y="185" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="middle" >a whole genome</text>
+<path d="M 174 144 L 206 144" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="208" y="78" width="196" height="132" rx="9" fill="#fffbeb" stroke="#d4a514" stroke-width="2.2" />
+<rect x="208" y="78" width="196" height="30" rx="9" fill="#d4a514" />
+<rect x="208" y="98" width="196" height="10" rx="0" fill="#d4a514" />
+<text x="222" y="98" font-size="12.5" fill="#ffffff" font-weight="700" text-anchor="start" >Base layer</text>
+<text x="222" y="132" font-size="10.8" fill="#475569" font-weight="400" text-anchor="start" >Scores every nucleotide:</text>
+<text x="222" y="148" font-size="10.8" fill="#475569" font-weight="400" text-anchor="start" >donor, acceptor or neither.</text>
+<text x="222" y="164" font-size="10.8" fill="#475569" font-weight="400" text-anchor="start" >Reads DNA sequence only.</text>
+<text x="390" y="98" font-size="8.6" fill="#ffffff" font-weight="700" text-anchor="end" letter-spacing="0.8">THIS SECTION</text>
+<rect x="424" y="78" width="196" height="132" rx="9" fill="#f3f7fb" stroke="#3572a5" stroke-width="1.3" />
+<rect x="424" y="78" width="196" height="30" rx="9" fill="#3572a5" />
+<rect x="424" y="98" width="196" height="10" rx="0" fill="#3572a5" />
+<text x="438" y="98" font-size="12.5" fill="#ffffff" font-weight="700" text-anchor="start" >Meta layer</text>
+<text x="438" y="132" font-size="10.8" fill="#475569" font-weight="400" text-anchor="start" >Improves those scores</text>
+<text x="438" y="148" font-size="10.8" fill="#475569" font-weight="400" text-anchor="start" >using measured evidence</text>
+<text x="438" y="164" font-size="10.8" fill="#475569" font-weight="400" text-anchor="start" >about each position.</text>
+<rect x="640" y="78" width="196" height="132" rx="9" fill="#f6f0fb" stroke="#8e5bbf" stroke-width="1.3" />
+<rect x="640" y="78" width="196" height="30" rx="9" fill="#8e5bbf" />
+<rect x="640" y="98" width="196" height="10" rx="0" fill="#8e5bbf" />
+<text x="654" y="98" font-size="12.5" fill="#ffffff" font-weight="700" text-anchor="start" >Agentic layer</text>
+<text x="654" y="132" font-size="10.8" fill="#475569" font-weight="400" text-anchor="start" >Checks candidate sites</text>
+<text x="654" y="148" font-size="10.8" fill="#475569" font-weight="400" text-anchor="start" >against literature and</text>
+<text x="654" y="164" font-size="10.8" fill="#475569" font-weight="400" text-anchor="start" >data, and reports back.</text>
+<path d="M 404 144 L 422 144" stroke="#d4a514" stroke-width="1.6" fill="none" marker-end="url(#a)"/>
+<path d="M 620 144 L 638 144" stroke="#3572a5" stroke-width="1.6" fill="none" marker-end="url(#b)"/>
+<text x="306" y="232" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >what it hands on</text>
+<path d="M 306 210 L 306 222" stroke="#d4a514" stroke-width="1.4" fill="none" marker-end="url(#a)"/>
+<rect x="208" y="242" width="150" height="10" rx="2" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.8" />
+<text x="366" y="251" font-size="9.8" fill="#475569" font-weight="400" text-anchor="start" >donor</text>
+<rect x="208" y="256" width="150" height="10" rx="2" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.8" />
+<text x="366" y="265" font-size="9.8" fill="#475569" font-weight="400" text-anchor="start" >acceptor</text>
+<rect x="208" y="270" width="150" height="10" rx="2" fill="#f8fafc" stroke="#e2e8f0" stroke-width="0.8" />
+<text x="366" y="279" font-size="9.8" fill="#475569" font-weight="400" text-anchor="start" >neither</text>
+<rect x="208" y="270" width="150" height="10" rx="2" fill="#e2e8f0" />
+<rect x="242" y="270" width="8" height="10" rx="0" fill="#f8fafc" />
+<rect x="298" y="270" width="8" height="10" rx="0" fill="#f8fafc" />
+<rect x="243" y="242" width="6" height="10" rx="1" fill="#3572a5" />
+<rect x="299" y="256" width="6" height="10" rx="1" fill="#e74c3c" />
+<text x="208" y="300" font-size="10.2" fill="#64748b" font-weight="400" text-anchor="start" >three probabilities for every nucleotide</text>
+<text x="480" y="244" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >Also read directly by</text>
+<rect x="480" y="254" width="170" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+<text x="492" y="272" font-size="11" fill="#0f172a" font-weight="700" text-anchor="start" >Variant analysis</text>
+<text x="492" y="287" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="start" >scores before and after a change</text>
+<rect x="660" y="254" width="170" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+<text x="672" y="272" font-size="11" fill="#0f172a" font-weight="700" text-anchor="start" >The Lab UI</text>
+<text x="672" y="287" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="start" >draws the scores along a gene</text>
+<line x1="404" y1="276" x2="478" y2="276" stroke="#d4a514" stroke-width="1.4" stroke-dasharray="4 3"/>
+</g>
+</svg>

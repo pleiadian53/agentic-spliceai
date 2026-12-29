@@ -1,6 +1,14 @@
 # 1. Running a base model
 
-This page shows how to get splice-site scores for a gene, a chromosome or any region, with any registered base model. It follows one small gene from the command to the table of scores, so you can see exactly what comes back.
+The base layer is the first of the system's three layers, and the only one that reads raw DNA. Its job is narrow: given a stretch of sequence, say for every nucleotide how likely it is to be a donor site, an acceptor site, or neither. It uses nothing but the sequence itself.
+
+Everything else starts from that answer. The meta layer takes the base layer's scores and improves them with measured evidence, such as conservation and RNA-seq reads. The agentic layer then checks the most interesting candidates against literature and data. Variant analysis and the Lab UI read the base scores directly.
+
+![DNA enters the base layer, which scores every nucleotide as donor, acceptor or neither. The meta layer improves those scores with measured evidence, and the agentic layer checks candidate sites. Variant analysis and the Lab UI also read the base scores directly.](../images/base-layer-in-the-system.svg)
+
+So the base layer matters in two ways. On its own, it is a splice-site predictor you can run on any gene. Within the system, it is the starting point whose strengths and blind spots every later layer inherits. A base model trained on one transcript per gene finds canonical sites very well and alternative ones poorly, and that gap is what the meta layer is built to close.
+
+This page shows how to run it: how to get scores for a gene, a chromosome or any region, with any registered base model. It follows one small gene from the command to the table of scores, so you can see exactly what comes back.
 
 **Before this page:** the [overview](README.md), for what a base model is and what it promises to return.
 
@@ -161,9 +169,22 @@ agentic-spliceai-base evaluate --predictor openspliceai --genes DGCR6 \
     --output-dir output/base_layer/dgcr6_eval
 ```
 
-For DGCR6 it reports 8 sites found, none missed and no false calls. A call counts as correct when it is within two nucleotides of an annotated site of the same type and its score is above `--threshold` (0.5 unless you change it). The counts are saved to `eval_metrics.json`, split by donor and acceptor.
+It reports two kinds of number and saves both to `eval_metrics.json`.
 
-Treat this as a quick check that a model is wired up correctly: on a handful of genes from its own training annotation, a working model finds nearly every site. It is not the measurement to report. Splice sites are about one position in several thousand, and a fair comparison has to score every position and let each model use its own best threshold. [Stage 6 of the workflow](../workflows/meta_layer/06_evaluation.md) does that.
+**Counts at a cutoff.** How many annotated sites were found, how many were missed, and how many calls were false. A call counts as correct when it is within two nucleotides of an annotated site of the same type and its score is above `--threshold` (0.5 unless you change it). For DGCR6: 8 found, none missed, no false calls.
+
+**Ranking measures that need no cutoff.** These are computed over every position that was scored, with nothing sampled:
+
+| Field | What it measures |
+|---|---|
+| `donor_pr_auc`, `acceptor_pr_auc`, `macro_pr_auc` | PR-AUC for each site type, and their mean |
+| `top_k_accuracy` | of a gene's top-scoring positions, as many as it has true sites, the share that are true sites |
+| `f1_optimal_threshold`, `f1_optimal_macro_f1` | the cutoff that serves this model best on these genes, and the F1 it reaches there |
+| `n_scored_positions`, `n_donor_sites`, `n_acceptor_sites` | the size of the pool the measures were computed over |
+
+For the donor score, the positives are the annotated donor sites and the negatives are every other scored position. That is the same definition the meta-layer evaluation uses, so the numbers can be compared. [Stage 6 of the workflow](../workflows/meta_layer/06_evaluation.md#how-the-numbers-are-computed) explains why the whole background has to be counted.
+
+Two cautions when reading the result. On a handful of well-studied genes from the model's own training annotation, any working model scores close to perfectly, so a small run tells you the model is wired up correctly and little more. And a model should be judged on genes it was not trained on: for the registered models those are the genes on chromosomes 1, 3, 5, 7 and 9.
 
 ## The whole genome
 

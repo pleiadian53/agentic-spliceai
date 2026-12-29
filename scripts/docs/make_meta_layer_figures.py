@@ -1030,3 +1030,83 @@ svg("base-layer-low-recall.svg", 290,
     "it learned, and the extra sites from other transcripts get no score. Right: a coordinate shift. Every peak is "
     "displaced from its site by the same small distance.",
     "TWO REASONS A BASE MODEL CAN SEEM TO MISS SITES", b)
+
+# ───────────────────────── 26. the base layer in the whole system ─────────────────────────
+BASE_C, BASE_BG, AG_C, AG_BG = "#d4a514", "#fffbeb", "#8e5bbf", "#f6f0fb"
+b = [rect(24, 96, 150, 96, "#f8fafc", "#cbd5e1", 1.2, 8), t(99, 124, "A stretch of DNA", 11.5, INK, 700, "middle"),
+     t(99, 148, "…CAGGTAAGT…", 11, MID, 400, "middle", MONO), t(99, 172, "a gene, a region,", 9.8, MUTE, 400, "middle"),
+     t(99, 185, "a whole genome", 9.8, MUTE, 400, "middle"), arrow([(174, 144), (206, 144)])]
+for x, title, color, bg, lines_, tag in [
+        (208, "Base layer", BASE_C, BASE_BG, ["Scores every nucleotide:", "donor, acceptor or neither.", "Reads DNA sequence only."], "THIS SECTION"),
+        (424, "Meta layer", BLUE, "#f3f7fb", ["Improves those scores", "using measured evidence", "about each position."], None),
+        (640, "Agentic layer", AG_C, AG_BG, ["Checks candidate sites", "against literature and", "data, and reports back."], None)]:
+    hot = tag is not None
+    b += [rect(x, 78, 196, 132, bg, color, 2.2 if hot else 1.3, 9), rect(x, 78, 196, 30, color, None, 0, 9), rect(x, 98, 196, 10, color, None, 0, 0),
+          t(x + 14, 98, title, 12.5, "#ffffff", 700)]
+    b += [t(x + 14, 132 + 16 * k, s, 10.8, MID) for k, s in enumerate(lines_)]
+    if hot:
+        b.append(t(x + 182, 98, tag, 8.6, "#ffffff", 700, "end", 'letter-spacing="0.8"'))
+b += [arrow([(404, 144), (422, 144)], BASE_C, 1.6, "a"), arrow([(620, 144), (638, 144)], BLUE, 1.6, "b"),
+      t(306, 232, "what it hands on", 10, MUTE, 400, "middle"), arrow([(306, 210), (306, 222)], BASE_C, 1.4, "a")]
+for k, (lab, col) in enumerate([("donor", BLUE), ("acceptor", RED), ("neither", "#94a3b8")]):
+    yy = 242 + k * 14
+    b += [rect(208, yy, 150, 10, "#f8fafc", "#e2e8f0", 0.8, 2), t(366, yy + 9, lab, 9.8, MID)]
+    if lab == "neither":
+        b.append(rect(208, yy, 150, 10, "#e2e8f0", None, 0, 2))
+        b += [rect(sx - 4, yy, 8, 10, "#f8fafc", None, 0, 0) for sx in (246, 302)]
+b += [rect(243, 242, 6, 10, BLUE, None, 0, 1), rect(299, 256, 6, 10, RED, None, 0, 1),
+      t(208, 300, "three probabilities for every nucleotide", 10.2, MUTE)]
+b += [t(480, 244, "Also read directly by", 10.5, MUTE)]
+for k, (name, sub_) in enumerate([("Variant analysis", "scores before and after a change"), ("The Lab UI", "draws the scores along a gene")]):
+    b += [rect(480 + k * 180, 254, 170, 44, "#ffffff", "#cbd5e1", 1.2, 6), t(492 + k * 180, 272, name, 11, INK, 700),
+          t(492 + k * 180, 287, sub_, 9.6, MUTE)]
+b += [line(404, 276, 478, 276, BASE_C, 1.4, 'stroke-dasharray="4 3"')]
+svg("base-layer-in-the-system.svg", 322,
+    "Where the base layer sits in the whole system",
+    "DNA enters the base layer, which scores every nucleotide as donor, acceptor or neither using sequence alone. The "
+    "meta layer improves those scores with measured evidence, and the agentic layer checks candidate sites against "
+    "literature and data. Variant analysis and the Lab UI also read the base layer's scores directly.",
+    "WHERE THE BASE LAYER SITS", b)
+
+# ───────────────────────── 27. swapping the base model ─────────────────────────
+b = [rect(24, 104, 140, 84, "#f8fafc", "#cbd5e1", 1.2, 8), t(94, 130, "DNA sequence", 11.5, INK, 700, "middle"),
+     t(94, 152, "…CAGGTAAGT…", 10.5, MID, 400, "middle", MONO), t(94, 174, "L nucleotides", 9.8, MUTE, 400, "middle"),
+     arrow([(164, 146), (196, 146)]),
+     rect(198, 56, 256, 232, "#ffffff", BASE_C, 1.6, 10, 'stroke-dasharray="6 4"'),
+     t(326, 76, "THE BASE-MODEL SLOT", 9.6, "#8a6d0f", 700, "middle", 'letter-spacing="1"')]
+for k, (name, sub_, state) in enumerate([("OpenSpliceAI", "a convolutional network", "in"), ("SpliceAI", "a convolutional network", "out"),
+                                         ("SpliceBERT + classifier", "a foundation model with a head", "out"), ("Your model", "anything that keeps the promise", "new")]):
+    yy = 88 + k * 48
+    hot = state == "in"
+    b += [rect(212, yy, 228, 40, BASE_BG if hot else "#ffffff", BASE_C if hot else "#cbd5e1", 1.8 if hot else 1.1, 6,
+               'stroke-dasharray="4 3"' if state == "new" else ""),
+          t(224, yy + 17, name, 11, INK if hot else MID, 700), t(224, yy + 31, sub_, 9.4, MUTE)]
+    if hot:
+        b += [rect(384, yy + 11, 46, 18, BASE_C, None, 0, 9), t(407, yy + 24, "in use", 9, "#ffffff", 700, "middle")]
+b += [t(326, 304, "swap any of them in", 10.2, MUTE, 400, "middle"), arrow([(454, 146), (488, 146)], BASE_C, 1.7, "a"),
+      t(490, 66, "What comes out, whichever model is in the slot", 11.5, INK, 700)]
+COLS = [("position", 490, 84), ("donor", 578, 76), ("acceptor", 658, 82), ("neither", 744, 76)]
+for name, cx, w_ in COLS:
+    b += [rect(cx, 78, w_ - 4, 22, "#eef2f7", None, 0, 3), t(cx + (w_ - 4) / 2, 93, name, 10, INK, 700, "middle")]
+ROWS_ = [("18906482", "0.00", "0.00", "1.00", None), ("18906483", "0.00", "0.00", "1.00", None), ("18906484", "1.00", "0.00", "0.00", "d"),
+         ("18906485", "0.00", "0.00", "1.00", None), ("…", "…", "…", "…", None), ("18906565", "0.00", "0.99", "0.01", "a")]
+for r, (pos, d_, a_, n_, hot) in enumerate(ROWS_):
+    yy = 104 + r * 24
+    if hot:
+        b.append(rect(490, yy, 326, 21, "#eaf1f8" if hot == "d" else RED_BG, None, 0, 3))
+    for (name, cx, w_), val in zip(COLS, (pos, d_, a_, n_)):
+        bold = (hot == "d" and name == "donor") or (hot == "a" and name == "acceptor")
+        col = BLUE_D if (bold and hot == "d") else (RED_D if bold else MID)
+        b.append(t(cx + (w_ - 4) / 2, yy + 15, val, 10, col, 700 if bold else 400, "middle", MONO))
+b += [line(490, 250, 816, 250, RULE, 1), t(490, 268, "L rows, one per nucleotide. Three probabilities per row, summing to 1.", 10.2, MID),
+      t(490, 284, "The third class means the nucleotide is not a splice site.", 10.2, MUTE),
+      rect(24, 322, 812, 34, "#f3f7fb", "#b6cbe0", 1.1, 7),
+      t(40, 343, "Because the output has the same shape every time, nothing downstream changes when the model does:", 10.8, MID),
+      t(612, 343, "the meta layer, evaluation, the Lab UI.", 10.8, INK, 700)]
+svg("base-model-swap.svg", 372,
+    "Swapping the base model without changing anything downstream",
+    "A DNA sequence of L nucleotides enters a slot. Four models are shown for the slot: OpenSpliceAI, which is in use, "
+    "SpliceAI, a SpliceBERT model with a classifier, and a model you add. Whichever is in the slot, the output is the "
+    "same: L rows, one per nucleotide, each with a donor, acceptor and neither probability that sum to 1. Because the "
+    "output has the same shape every time, the meta layer, evaluation and the Lab UI are unchanged.",
+    "ANY MODEL CAN FILL THE SLOT IF ITS OUTPUT HAS THIS SHAPE", b)

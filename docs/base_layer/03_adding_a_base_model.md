@@ -17,11 +17,26 @@ A model can be a base model if, for a list of genes, it returns a table with one
 
 The probability of "neither" is whatever is left, `1 - donor_prob - acceptor_prob`. A model may add other columns, and most add strand and gene.
 
+Seen as an array, the output for a sequence of L nucleotides has L rows and three columns: one row per nucleotide, and in each row the probabilities of three classes (donor, acceptor, and neither, meaning the nucleotide is not a splice site). The three sum to 1.
+
 That is the whole contract. It says nothing about the network, the framework, the size of the input window or the training data. A convolutional network and a transformer with a classifier on top both satisfy it.
 
-![Several base models on the left, a small table of per-nucleotide donor, acceptor and neither probabilities in the middle, and the parts of the system that read that table on the right.](../images/base-model-slot.svg)
+## Swapping the model
 
-Why this is worth the trouble: everything downstream reads only that table. The meta layer, the evaluation and the Lab UI do not know which model produced it. A new base model therefore needs no change anywhere else.
+Think of the base layer as a slot. One model sits in it at a time, and any model that keeps the promise can take its place.
+
+![A DNA sequence of L nucleotides enters a slot. Four models are shown for the slot: OpenSpliceAI, which is in use, SpliceAI, a SpliceBERT model with a classifier, and a model you add. Whichever is in the slot, the output is L rows, one per nucleotide, each with a donor, acceptor and neither probability that sum to 1.](../images/base-model-swap.svg)
+
+The models in the slot can differ in almost every way. What they return cannot. Because the output has the same shape every time, everything downstream reads it without knowing which model produced it: the meta layer, the evaluation and the Lab UI need no change when the model does.
+
+In practice, swapping is one word on the command line:
+
+```bash
+agentic-spliceai-base predict --predictor openspliceai          --genes DGCR6
+agentic-spliceai-base predict --predictor splicebert_classifier --genes DGCR6
+```
+
+One thing does not carry over automatically. A meta model learns from one base model's scores, so a meta model trained on OpenSpliceAI's scores has to be retrained before it is used with another base model. The slot makes the base model replaceable. It does not make a trained meta model indifferent to which one it was trained with.
 
 ## What a predictor looks like in code
 
