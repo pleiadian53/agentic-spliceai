@@ -16,7 +16,7 @@ This page is the index: what each model asks, what came out, and the conventions
 | **[M1](m1_canonical.md)** | Is this one of the splice sites every reference agrees on? | MANE | promoted |
 | **[M2](m2_alternative.md)** | Is it a site a broader annotation records but the reference transcript omits? | Ensembl | promoted |
 | **[M3](m3_novel.md)** | Is it a site no annotation records at all? | RNA-seq junction evidence | research |
-| **M4** | How does its use change when a regulator is removed? | perturbation experiments | research, no trained model |
+| **M4** | How does splicing change under a perturbation, and which sites does it induce? | perturbation experiments | research, no trained model; the knockdown variant, M4K-S, is first |
 
 The four serve different purposes. They also differ in how much has been recorded to learn from: a curated annotation for M1, a broader one for M2, only sequencing reads for M3, and only experiments that measure a change for M4.
 

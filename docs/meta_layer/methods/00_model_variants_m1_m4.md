@@ -113,15 +113,26 @@ Without that removal the model could copy its own label. Novelty is decided afte
 
 → [M3 results](../results/m3_novel.md) · [novel-site formulation](06_m3_novel_site_formulation.md)
 
-### M4, perturbation response
+### M4, induced splice sites and splicing change
 
-**Asks:** how does a position's use as a splice site change when a regulator is removed?
-**Labels:** perturbation experiments, not annotation.
+**Asks:** when something perturbs the cell, how does splicing change? Which sites are used more or less, and which sites appear that were silent before?
+**Labels:** experiments that measure a perturbed state against a reference state, not annotation.
 **Junction reads:** the measurement the label is built from.
 
-M4 is one design that takes the cause of the change as an input. A letter records the kind of cause a trained instance covers: **M4K** for a regulator knockdown, **M4V** for a genetic variant, **M4D** for a drug. The one in active development is **M4K-S**, which reads sequence position by position. M4V and M4D are named and not started.
+The sites that switch on only under a perturbation are called **induced** sites. They are in no annotation and are not used in normal cells, so none of the other three models can be asked about them.
 
-M4 is the one model whose output does not fit the `[L, 3]` contract, because it predicts a change relative to a control condition rather than a probability. For M4K-S, labels are built for all 516 knockdown and control samples; the model is designed and not yet trained.
+M4 is a family. The members share one design, in which the cause of the change is an input to the model, and differ in the kind of cause, because each kind needs its own experiments and its own way of describing the cause.
+
+| Variant | The cause | State |
+|---|---|---|
+| **M4K** | a splicing regulator is knocked down | **being built first**, as M4K-S; this is where measurements of both states exist at scale |
+| **M4V** | a genetic variant is present | named; waits for measured per-position labels |
+| **M4D** | a drug is applied | named; not started |
+| others | stress, a disease state, a change of cell type | the design leaves room for them |
+
+More variants are expected as data for other kinds of cause become usable. The suffix says how a variant reads its input: `-S` for sequence, position by position.
+
+M4 is also the one model whose output does not fit the `[L, 3]` contract, because it predicts a change relative to a reference condition rather than a probability. For M4K-S, labels are built for all 516 knockdown and control samples; the model is designed and not yet trained.
 
 An earlier study at the event level, scoring changes for pre-defined splicing events, is kept as a parked baseline. Its figures describe that study and are not M4's results.
 
