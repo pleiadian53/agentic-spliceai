@@ -26,7 +26,7 @@ This page is the orientation: what each model asks, what distinguishes them, and
 Four people come to a splice-site model wanting different things.
 
 1. A molecular biologist asks *"where are the splice sites in this gene?"* and needs to be right about the sites every reference already agrees on.
-2. A genomics researcher asks *"which other splice sites does this gene use, beyond its one reference transcript?"* and needs the sites that a broader catalogue (Ensembl) lists and the reference set (MANE) leaves out.
+2. A genomics researcher asks *"which other splice sites does this gene use, beyond its one reference transcript?"* and needs the sites that a broader catalogue (Ensembl or GENCODE) lists and the reference set (MANE) leaves out.
 3. A computational biologist asks *"are there splice sites here that no database records?"* and has no label to train on at all.
 4. A precision-medicine team asks *"what changes when this regulator is lost, or this variant is present?"* and needs a prediction about a condition the reference genome does not describe.
 
