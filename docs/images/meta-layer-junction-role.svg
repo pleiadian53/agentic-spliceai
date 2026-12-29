@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 350" width="860" height="350" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 326" width="860" height="326" role="img" aria-labelledby="t d">
 <title id="t">Junction reads are an input for M1-S and M2-S, and the training label for M3-S</title>
 <desc id="d">Two panels with the same layout. On the left, for M1-S and M2-S, the inputs are DNA sequence, base scores, conservation, histone marks, accessibility, protein binding and RNA-seq junction reads, and the model is trained to predict annotated splice sites. On the right, for M3-S, junction reads are removed from the inputs and become the label instead: junction reads at positions no annotation lists. If M3-S could read junction reads as input it would copy its own label.</desc>
-<rect width="860" height="350" fill="#ffffff"/>
+<rect width="860" height="326" fill="#ffffff"/>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
 <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
 <text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">THE SAME EVIDENCE, TWO ROLES</text>
@@ -55,6 +55,5 @@
 <rect x="470" y="273" width="295" height="22" rx="11" fill="#fde9e6" stroke="#e74c3c" stroke-width="1.2" />
 <text x="617.5" y="288" font-size="10.5" fill="#b3291b" font-weight="700" text-anchor="middle" >junction reads at positions no annotation lists</text>
 <line x1="430" y1="60" x2="430" y2="312" stroke="#e2e8f0" stroke-width="1.4" />
-<text x="24" y="334" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >If M3-S could read junction reads it would simply copy its label. Moving them from input to label is a configuration change, not a new network.</text>
 </g>
 </svg>

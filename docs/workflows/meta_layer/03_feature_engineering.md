@@ -20,6 +20,8 @@ A sequence-level model reads a stretch of several thousand nucleotides at once, 
 
 ![Nine tracks aligned under a window of DNA that contains the end of an exon and its donor site. Conservation tracks are high over the exon, histone and accessibility tracks form broad humps, the two junction tracks are empty except for a sharp mark at the donor site, and the protein-binding track shows blocks near the site.](../../images/meta-layer-evidence-channels.svg)
 
+***Figure 1.** The nine evidence channels, drawn over one stretch of DNA that contains the end of an exon and its donor site. Junction reads mark a single base, while histone and accessibility signals spread over hundreds of bases. M1-S and M2-S read all nine. M3-S reads seven, because the two junction rows (in red) are its training label and it must not see them. Shapes are schematic.*
+
 | Channel | What was measured | Read from |
 |---|---|---|
 | `phylop_score`, `phastcons_score` | conservation across species | track cache |

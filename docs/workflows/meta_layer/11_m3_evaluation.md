@@ -15,6 +15,8 @@ The evaluation in [Stage 6](06_evaluation.md) scores a model against an annotati
 
 ![Two ways to score the same model. The circular route scores it against the annotation it was trained from. The other route scores it against long-read junctions and curated disease sites, collected separately, with every annotated position removed first.](../../images/m3-anticircular-truth.svg)
 
+***Figure 1.** Two ways to score a discovery model. Scoring it against the annotation it was trained from measures how well it reproduces its labels. Scoring it against evidence collected separately, with every annotated position removed first, measures discovery. The two truth sets are described below the comparison.*
+
 The model is scored against the two truth sets from Stage 9, restricted to the held-out chromosomes 1, 3, 5, 7 and 9:
 
 | Truth set | What it is | Sites on the held-out chromosomes |

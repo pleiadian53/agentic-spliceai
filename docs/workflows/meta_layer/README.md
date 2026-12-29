@@ -6,6 +6,8 @@ Each page is one stage. A stage page tells you what the stage is for, the comman
 
 ![The workflow as two rows of cards. The main path has six cards: labels, base scores, evidence and features, training, evaluation, and reporting. A branch for novel sites leaves after the third card and has its own label curation, training and evaluation.](../../images/workflow-pipeline.svg)
 
+***Figure 1.** The workflow. Each card is one page of this series, and the stage numbers match the file names. The main path builds M1-S and M2-S. The branch after stage 3 builds the novel-site model, and stage 8 is an optional way to run the heavy stages.*
+
 ## Which model does which path build?
 
 The meta layer has four models, each answering a different question about a splice site. This series covers three of them.

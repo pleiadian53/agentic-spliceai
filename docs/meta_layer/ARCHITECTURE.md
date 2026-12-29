@@ -6,6 +6,8 @@ It is the map. For the network itself, with its two encoders and the blend, read
 
 ![Five layers read top to bottom: what goes in; two readings of every nucleotide computed once, from a pluggable base model and an evidence extractor; one network asked four questions, M1 to M4; how it is judged; and where it is used](../images/meta-layer-system-architecture.svg)
 
+***Figure 1.** The meta layer as five layers, read from top to bottom. The base model is frozen and its scores are computed once. Layers 3 to 5 all read the same three-score format, so a base model can be swapped without changing their code. M4 is the one model whose output is a change, not a score.*
+
 ---
 
 ## 1. What goes in
@@ -24,6 +26,8 @@ Before any meta model is trained, two things are computed for every position and
 **The base model's scores.** A sequence model gives each nucleotide three probabilities: donor, acceptor, neither. The base model is a slot: any model that returns those three numbers can fill it.
 
 ![Four base models feeding one output contract of three probabilities per nucleotide, consumed by the meta layer, evaluation, variant scoring and the Lab UI](../images/base-model-slot.svg)
+
+***Figure 2.** The base model is a slot. Any model that returns a donor, acceptor and neither probability for every nucleotide can fill it. Everything on the right reads that same table, so adding a base model is a registration step and nothing downstream has to change. One caveat: a meta model learns from one base model's scores, so pairing it with a different base model means retraining it.*
 
 **The evidence channels.** An extractor aligns each measured track to the sequence, giving nine values per nucleotide.
 

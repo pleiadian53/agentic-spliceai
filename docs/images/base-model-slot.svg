@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 346" width="860" height="346" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 302" width="860" height="302" role="img" aria-labelledby="t d">
 <title id="t">The base model is a slot: any model that meets the output contract can fill it</title>
 <desc id="d">On the left, four base models: SpliceAI, OpenSpliceAI, which is used for the results in these pages, a predictor built on SpliceBERT embeddings, and a placeholder for any other model. Each feeds the same contract, shown in the middle: for every nucleotide, three probabilities for donor, acceptor and neither that add up to 1, illustrated on a nine-base sequence in which one position is a donor site. On the right are the consumers of that format: the meta layer, evaluation, variant scoring and the Lab UI. Adding a base model does not change anything downstream, though a meta model has to be retrained for a different base model.</desc>
-<rect width="860" height="346" fill="#ffffff"/>
+<rect width="860" height="302" fill="#ffffff"/>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
 <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
 <text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">THE BASE MODEL IS A SLOT</text>
@@ -80,7 +80,5 @@
 <text x="738" y="204" font-size="11" fill="#475569" font-weight="600" text-anchor="middle" >variant scoring</text>
 <rect x="654" y="230" width="168" height="32" rx="5" fill="#f1f5f9" />
 <text x="738" y="250" font-size="11" fill="#475569" font-weight="600" text-anchor="middle" >the Lab UI</text>
-<text x="24" y="312" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >Adding a base model is a registration step. Nothing on the right has to change, because all of it reads the same table.</text>
-<text x="24" y="329" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >One caveat: a meta model learns from one base model's scores, so pairing it with a different base model means retraining it.</text>
 </g>
 </svg>

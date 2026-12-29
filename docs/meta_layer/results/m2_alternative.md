@@ -37,6 +37,8 @@ An **alternative splice site**, for this page, is one in that gap: annotated in 
 
 ![The same gene drawn three times: the single MANE transcript with four splice sites, several Ensembl transcripts two of which cut elsewhere, and all six sites on one line with the two Ensembl-only sites in red](../../images/m2-alternative-sites.svg)
 
+***Figure 1.** What an alternative site is. The reference keeps one transcript of this gene, with four splice sites. A broader annotation keeps several transcripts, two of which end or begin an exon at a different position. Those two extra sites are the kind M2 has to find.*
+
 On the held-out genes used throughout this page the split is:
 
 | Site type | Count | What it means |
@@ -87,6 +89,8 @@ This matters more than usual here, because the task is a needle search and a met
 ## 5. The result
 
 ![Two panels. Left: share of alternative sites found at each model's own best-F1 threshold, 25 percent for the base model and 59 percent for M2-S. Right: PR-AUC on the same task, 0.224 against 0.453, with a red line on the axis marking the 0.00006 a random ranker would score](../../images/m2-alternative-result.svg)
+
+***Figure 2.** M2-S against the base model on alternative sites, on 14,724 held-out genes. Left: the share of alternative sites each model finds at its own best threshold. Both run at about 84% precision over all annotated sites, so the difference is recall gained, not a looser cutoff. Right: PR-AUC against all 627,530,742 positions. One position in 17,200 is a site, and that rate is the floor a random ranking would score.*
 
 | Alternative sites (Ensembl ∖ MANE) | Base | M2-S |
 |---|---:|---:|

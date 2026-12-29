@@ -4,9 +4,13 @@ The meta layer sits on top of a frozen base model (for example OpenSpliceAI, Spl
 
 ![One stretch of DNA with three positions. The base model scores a canonical site 0.97, a real site outside the reference transcript 0.05 and a look-alike motif 0.40. Evidence rows show what was measured at each. The meta layer returns 0.99, 0.86 and 0.03](../../images/meta-layer-overview.svg)
 
+***Figure 1.** What the meta layer does at three positions on one stretch of DNA. The base model, reading sequence only, scores each position. The meta layer reads the sequence, those scores and the measured evidence together, raises the real site the base model scored low and lowers the look-alike that has no support. Its answer keeps the base model's format: a donor, acceptor and neither score for every nucleotide. Values are illustrative.*
+
 The base model is a slot, not a fixed choice: any model that returns a donor, acceptor and neither score for every nucleotide can fill it, including a predictor built on a genomic foundation model. Three are registered today. The measured results in this documentation use OpenSpliceAI, as one instance of that slot.
 
 ![Four base models on the left, SpliceAI, OpenSpliceAI, a SpliceBERT-derived predictor and a placeholder for any other, all feeding one contract: three probabilities per nucleotide for donor, acceptor and neither. The meta layer, evaluation, variant scoring and the Lab UI consume that format](../../images/base-model-slot.svg)
+
+***Figure 2.** The base model is a slot. Any model that returns a donor, acceptor and neither probability for every nucleotide can fill it. Everything on the right reads that same table, so adding a base model is a registration step and nothing downstream has to change. One caveat: a meta model learns from one base model's scores, so pairing it with a different base model means retraining it.*
 
 This page is the orientation: what each model asks, what distinguishes them, and where the detail lives. It links out rather than restating, so it should stay short enough to read in one sitting.
 
@@ -33,6 +37,8 @@ Four people come to a splice-site model wanting different things.
 The four differ in purpose, and with it in what evidence exists, what counts as ground truth, and how rare the positive signal is. One model serving all four would compromise on all four, so each has its own.
 
 ![The same four-exon gene drawn four times, once per question: the sites a curated annotation contains, an alternative site in a broader annotation, a cryptic exon in no annotation, and a site used only after a regulator is knocked down](../../images/agentic-spliceai-task-hierarchy.svg)
+
+***Figure 3.** One locus, four questions. M1 marks the sites a curated annotation already contains, M2 the alternative sites a broader annotation adds, M3 sites no annotation lists, and M4 what changes under a perturbation.*
 
 They also differ in how much has been recorded to learn from. M1 has a curated annotation, M2 a broader one, M3 only sequencing reads at positions no annotation lists, and M4 only experiments that measure a change. Each model's design follows from what its question has to work with, as section 4 sets out.
 
@@ -61,6 +67,8 @@ All four build on one feature-engineering pipeline, and it produces two differen
 
 ![Nine tracks aligned under a window of DNA that contains the end of an exon and its donor site. Conservation tracks are high over the exon, histone and accessibility tracks form broad humps, the two junction tracks are empty except for a sharp mark at the donor site, and the protein-binding track shows blocks near the site](../../images/meta-layer-evidence-channels.svg)
 
+***Figure 4.** The nine evidence channels, drawn over one stretch of DNA that contains the end of an exon and its donor site. Junction reads mark a single base, while histone and accessibility signals spread over hundreds of bases. M1-S and M2-S read all nine. M3-S reads seven, because the two junction rows (in red) are its training label and it must not see them. Shapes are schematic.*
+
 | Channels | Evidence |
 |---|---|
 | `phylop_score`, `phastcons_score` | conservation across species |
@@ -78,6 +86,8 @@ A tenth group, features from a genomic foundation model, is implemented for the 
 **The junction toggle.** RNA-seq junction reads play different roles in different models, and that single switch is what separates recognising known alternative sites from discovering unknown ones.
 
 ![Two panels. For M1-S and M2-S, RNA-seq junction reads sit among the inputs and the label is annotated splice sites. For M3-S, junction reads are removed from the inputs and become the label](../../images/meta-layer-junction-role.svg)
+
+***Figure 5.** The same junction reads play opposite roles. For M1-S and M2-S they are an input. For M3-S they define the label, so they are taken out of the inputs: a model that could read them would simply copy its answer. Moving them from input to label is a configuration change, not a new network.*
 
 ## 4. The four models
 

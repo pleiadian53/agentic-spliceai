@@ -6,6 +6,8 @@ Everything else starts from that answer. The meta layer takes the base layer's s
 
 ![DNA enters the base layer, which scores every nucleotide as donor, acceptor or neither. The meta layer improves those scores with measured evidence, and the agentic layer checks candidate sites. Variant analysis and the Lab UI also read the base scores directly.](../images/base-layer-in-the-system.svg)
 
+***Figure 1.** Where the base layer sits. It is the only layer that reads raw DNA. The meta layer improves its scores, the agentic layer checks candidates, and variant analysis and the Lab UI read the scores directly.*
+
 So the base layer matters in two ways. On its own, it is a splice-site predictor you can run on any gene. Within the system, it is the starting point whose strengths and blind spots every later layer inherits. A base model trained on one transcript per gene finds canonical sites very well and alternative ones poorly, and that gap is what the meta layer is built to close.
 
 This page shows how to run it: how to get scores for a gene, a chromosome or any region, with any registered base model. It follows one small gene from the command to the table of scores, so you can see exactly what comes back.
@@ -104,6 +106,8 @@ Side by side, at the eight annotated sites:
 | 18,911,540 | acceptor | 5 | 0.965 | 0.912 |
 
 ![The gene DGCR6 with its five exons. Two panels show the scores OpenSpliceAI and the SpliceBERT-derived predictor give at the gene's eight annotated splice sites. All eight score well above 0.5 in both, and no other position does.](../images/base-layer-one-gene-two-models.svg)
+
+***Figure 2.** The gene DGCR6 scored by two base models. Each stem is the score at one of the gene's eight annotated splice sites. Both models find all eight, and neither gives any other position in the gene a score above 0.5.*
 
 Both models find all eight sites and call nothing else in the gene. Their scores differ in size, which is normal: each model has its own sense of how confident a 0.9 is. That is why a threshold chosen for one model should not be reused for another.
 

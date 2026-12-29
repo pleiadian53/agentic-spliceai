@@ -98,8 +98,7 @@ for i, (name, on) in enumerate(ev):
 b += [t(24, 326, "Meta layer", 12.5, BLUE_D, 700), t(24, 341, "reads all three rows above", 10.5, MUTE)]
 b += bars(352, {"p1": 0.99, "p2": 0.86, "p3": 0.03}, BLUE, BLUE_D)
 b += [t(P["p2"] - 16, 322, "raised", 10.5, BLUE_D, 700, "end"), t(P["p3"] - 16, 338, "lowered", 10.5, BLUE_D, 700, "end")]
-b += [t(24, 396, "The answer keeps the base model's format: a donor, acceptor and neither score for every nucleotide. Values are illustrative.", 10.5, MUTE)]
-svg("meta-layer-overview.svg", 412,
+svg("meta-layer-overview.svg", 384,
     "The meta layer re-reads the base model's scores in the light of measured evidence",
     "One stretch of DNA with three positions: a canonical splice site, a real site that lies outside the reference "
     "transcript, and a look-alike motif that is not a site. The frozen base model, reading sequence only, scores them "
@@ -145,9 +144,7 @@ for i, (grp, name, ys) in enumerate(tracks):
         b.append(rect(SITE - 2, base - 22, 4, 22, RED, rx=1))
     else:
         b.append(rect(SITE - 5, base - 10, 10, 10, RED, rx=2))
-b += [t(24, 432, "M1-S and M2-S read all nine. M3-S reads seven: the two junction rows, in red, are its training label, so it must not see them.", 10.5, MID),
-      t(24, 450, "Junction reads mark a single base. Histone and accessibility signals spread over hundreds of bases. Shapes are schematic.", 10.5, MUTE)]
-svg("meta-layer-evidence-channels.svg", 466,
+svg("meta-layer-evidence-channels.svg", 424,
     "The nine evidence channels, drawn as tracks over one window of DNA",
     "A window of DNA containing the end of an exon and the donor splice site where the intron begins. Nine tracks are "
     "aligned beneath it. Two conservation tracks are high across the exon. Two histone-mark tracks and two chromatin "
@@ -182,9 +179,8 @@ b += [arrow([(208, 106), (262, 106)]), arrow([(208, 210), (262, 226)]), arrow([(
       arrow([(452, 106), (506, 148)]), arrow([(452, 240), (506, 174)]),
       arrow([(581, 192), (581, 256)]), arrow([(656, 288), (700, 288)], BLUE, 1.5, "b"),
       arrow([(116, 294), (116, 352), (581, 352), (581, 320)], BLUE, 1.5, "b"),
-      t(348, 345, "the base model's scores also go straight to the blend, as a prior", 10.5, BLUE_D, 400, "middle"),
-      t(24, 388, "About 367,000 parameters, hidden width 32, trained on windows of 5,001 bases. The base model itself is frozen and is not part of this network.", 10.5, MUTE)]
-svg("meta-layer-network.svg", 404,
+      t(348, 345, "the base model's scores also go straight to the blend, as a prior", 10.5, BLUE_D, 400, "middle")]
+svg("meta-layer-network.svg", 372,
     "The meta-layer network: two encoders, a fusion stage and a blend with the base model's scores",
     "Three inputs arrive with one value per nucleotide: the DNA sequence, the evidence channels and the base model's "
     "scores. A sequence encoder of eight dilated convolution blocks reads the DNA with 400 bases of context. A signal "
@@ -207,7 +203,7 @@ for x, v, l1, l2, c, dk in cols:
     h = v * 180
     b += [rect(x - 34, round(300 - h, 1), 68, round(h, 1), c, rx=2), t(x, round(300 - h - 8, 1), f"{v:.2f}", 15, dk, 700, "middle"),
           t(x, 320, l1, 11.5, dk, 700 if c == BLUE else 600, "middle"), t(x, 335, l2, 10, MUTE, 400, "middle")]
-b.append(line(500, 60, 500, 380, RULE, 1.4))
+b.append(line(500, 60, 500, 366, RULE, 1.4))
 b += [t(528, 68, "How far each model trusts its own network", 13, INK, 700),
       t(528, 85, "the learned weight &#945;, read from the promoted checkpoints", 11, MUTE)]
 for i, (m, a) in enumerate([("M1-S", 0.43), ("M2-S", 0.50), ("M3-S", 0.58)]):
@@ -218,9 +214,8 @@ for i, (m, a) in enumerate([("M1-S", 0.43), ("M2-S", 0.50), ("M3-S", 0.58)]):
 b += [rect(528, 274, 308, 92, "#f8fafc", rx=5), t(542, 296, "Neither voice can decide alone", 11.5, INK, 700),
       t(542, 314, "The blend multiplies the two opinions rather than", 10.5, MID),
       t(542, 329, "averaging them, so a confident call needs both the", 10.5, MID),
-      t(542, 344, "network and the base model to lean the same way.", 10.5, MID),
-      t(24, 372, "Left panel: an illustrative position, computed with the real blend. Base 0.05, network 0.97, output 0.53.", 10.5, MUTE)]
-svg("meta-layer-blend.svg", 392,
+      t(542, 344, "network and the base model to lean the same way.", 10.5, MID)]
+svg("meta-layer-blend.svg", 382,
     "The blend, on one position, and how far each model trusts its own network",
     "On the left, the donor score at one position shown three ways: the base model gives 0.05, the network on its own "
     "would give 0.97, and after the blend with weight 0.50 and the learned temperatures the model outputs 0.53. On the "
@@ -257,9 +252,8 @@ b = panel(24, "M1-S and M2-S", "junction reads are evidence", lambda x, y: chip(
           "annotated splice sites (MANE, or Ensembl)", False)
 b += panel(456, "M3-S", "junction reads are the answer", lambda x, y: chip(x, y, "junction reads: removed", ghost=True),
            "junction reads at positions no annotation lists", True)
-b += [line(430, 60, 430, 312, RULE, 1.4),
-      t(24, 334, "If M3-S could read junction reads it would simply copy its label. Moving them from input to label is a configuration change, not a new network.", 10.5, MID)]
-svg("meta-layer-junction-role.svg", 350,
+b += [line(430, 60, 430, 312, RULE, 1.4)]
+svg("meta-layer-junction-role.svg", 326,
     "Junction reads are an input for M1-S and M2-S, and the training label for M3-S",
     "Two panels with the same layout. On the left, for M1-S and M2-S, the inputs are DNA sequence, base scores, "
     "conservation, histone marks, accessibility, protein binding and RNA-seq junction reads, and the model is trained "
@@ -305,9 +299,8 @@ w, els = pill(560, 231, "A: in the annotation, removed", "#ffffff", LINE, "#cbd5
 b += els
 w, els = pill(560, 261, "B: reported as a novel site", GREEN, "#ffffff", bold=True)
 b += els
-b += [t(460, 298, "Step 1 is learned. Step 2 is an exact lookup.", 10.5, MID),
-      t(24, 336, "\"Novel\" means absent from a database. It is a property of the model's output, decided after prediction, and never something the model is asked to learn.", 10.5, MUTE)]
-svg("m3-recognise-then-look-up.svg", 352,
+b += [t(460, 298, "Step 1 is learned. Step 2 is an exact lookup.", 10.5, MID)]
+svg("m3-recognise-then-look-up.svg", 326,
     "M3 recognises splice sites first and decides novelty afterwards by lookup",
     "Two donor sites in one gene share the same motif and surroundings. Site A is listed in the annotation and site B "
     "is real but in no annotation. A tempting design would train a classifier with site A labelled not novel and site "
@@ -327,11 +320,8 @@ for i, (tier, where, why, n, col, op) in enumerate(tiers):
     w = round(430 * n / 366_751, 1)
     b += [t(24, y + 16, tier, 12, INK, 700), t(84, y + 16, where, 11.5, INK, 600), t(84, y + 33, why, 10.5, MUTE),
           rect(330, y, w, 38, col, rx=3, extra=f'fill-opacity="{op}"'), t(330 + w + 10, y + 24, f"{n:,}", 12.5, MID, 700)]
-b += [t(24, 290, "Darker bars are more certain: more independent curation stands behind the site.", 10.5, MUTE),
-      rect(24, 306, 812, 62, "#f8fafc", rx=5), t(40, 328, "What the built models do with this", 11.5, INK, 700),
-      t(40, 346, "M2-S trains on Tiers 0 and 1 together and counts every site the same. Weighting by tier was proposed and not built.", 10.5, MID),
-      t(40, 361, "The one graded label in use is in M3-S, where long-read-confirmed sites count double.", 10.5, MID)]
-svg("annotation-tiers.svg", 384,
+b += [t(24, 290, "darker bar = more certain: more independent curation stands behind the site", 10.5, MUTE)]
+svg("annotation-tiers.svg", 308,
     "Splice sites grouped by the most selective annotation that lists them",
     "Three bars. Tier 0, sites in the curated MANE reference: 366,751. Tier 1, sites in Ensembl and not in MANE: "
     "253,593. Tier 2, sites listed by GENCODE alone: 136,858. Certainty falls from tier 0 to tier 2. The annotations "
@@ -360,9 +350,8 @@ for i, (lv, q, src, amt, col, op, mark) in enumerate(levels):
     b += [t(24, y + 24, lv, 11.5, INK, 700), t(104, y + 24, q, 11.5, INK, 400), t(420, y + 24, src, 10.5, MID),
           rect(690, y + 10, 18, 18, col, rx=3, extra=f'fill-opacity="{op}"'), t(716, y + 24, amt, 10.5, MID)]
 b += [rect(24, 348, 14, 14, YEL_BG, YEL, 1.1, 3), t(46, 359, "the label that was available for variants", 10.5, MID),
-      rect(330, 348, 14, 14, "#eef4fa", BLUE, 1.1, 3), t(352, 359, "what a useful prediction has to say", 10.5, MID),
-      t(24, 386, "The gap between the yellow row and the blue rows is the whole difficulty: a yes-or-no label cannot say where, or which pair.", 10.5, MUTE)]
-svg("label-ladder.svg", 402,
+      rect(330, 348, 14, 14, "#eef4fa", BLUE, 1.1, 3), t(352, 359, "what a useful prediction has to say", 10.5, MID)]
+svg("label-ladder.svg", 378,
     "Six levels of question about a splicing change, and where a label for each could come from",
     "A ladder of six questions. Level 0, which positions are splice sites, is labelled abundantly by annotations. "
     "Level 1, does a change affect splicing at all, is labelled yes or no by variant databases. Level 2, the type of "
@@ -401,9 +390,7 @@ b += [t(24, 142, "After the variant", 11.5, INK, 700), t(24, 157, "change in eac
 b += track(246, "Donor moved", "150 to 3200", [(150, 3200)], BLUE)
 b += track(300, "Acceptor moved", "200 to 3100", [(200, 3100)], BLUE)
 b += track(354, "Both moved", "150 to 3100", [(150, 3100)], BLUE)
-b += [t(24, 392, "Each story gives a different transcript and possibly a different reading frame. Per-position scores cannot choose between them.", 10.5, MID),
-      t(24, 408, "A sequencing read that spans the junction can: it shows one molecule joining one donor to one acceptor.", 10.5, MUTE)]
-svg("junction-pairing-ambiguity.svg", 424,
+svg("junction-pairing-ambiguity.svg", 390,
     "Four score changes that fit three different junctions",
     "Before a variant, one junction joins a donor at position 200 to an acceptor at 3200. After it, the donor score "
     "rises by 0.82 at position 150 and falls by 0.91 at 200, and the acceptor score rises by 0.75 at 3100 and falls by "
@@ -467,7 +454,7 @@ for n, yb, txt in [(2, 196, "1 real among the first 2: precision 0.50"), (5, 236
           t(40, yb + 16, txt, 10.5, BLUE_D, 600)]
 b += [rect(24, 280, 380, 62, "#eef4fa", rx=5), t(40, 303, "PR-AUC = the average of those readings", 11.5, BLUE_D, 700),
       t(40, 322, "(0.50 + 0.40) / 2 = 0.45, one reading per real site", 10.5, MID),
-      line(430, 60, 430, 380, RULE, 1.4),
+      line(430, 60, 430, 344, RULE, 1.4),
       t(456, 68, "What random ranking would score", 13, INK, 700), t(456, 85, "precision as the walk goes deeper", 11, MUTE)]
 X = lambda d: 500 + (d - 1) * 34
 Y = lambda p: 300 - p * 170
@@ -483,10 +470,8 @@ b += [line(490, 300, 820, 300, LINE, 1.3), line(490, 130, 490, 300, "#cbd5e1", 1
 for d, p in enumerate(prec, 1):
     if truth[d - 1]:
         b.append(f'<circle cx="{X(d)}" cy="{Y(p):.1f}" r="4.5" fill="{BLUE}"/>')
-b += [t(X(2) + 10, Y(0.5) - 8, "this model", 10.5, BLUE_D, 700), t(816, Y(0.2) + 16, "random ranking: 0.20", 10.5, RED_D, 700, "end"),
-      t(456, 350, "A random order finds sites at the rate they occur, at any depth: 2 in 10 here.", 10.5, MID),
-      t(456, 366, "For real splice sites that rate, and so the floor, is about 1 in 6,800.", 10.5, MUTE)]
-svg("pr-auc-walk.svg", 392,
+b += [t(X(2) + 10, Y(0.5) - 8, "this model", 10.5, BLUE_D, 700), t(816, Y(0.2) + 16, "random ranking: 0.20", 10.5, RED_D, 700, "end")]
+svg("pr-auc-walk.svg", 362,
     "PR-AUC as the average precision at each real site, and the score random ranking would get",
     "Left: ten positions sorted by score, two of which are real splice sites, at ranks 2 and 5. At the first site, 1 "
     "of the 2 positions called so far is real, a precision of 0.50. At the second, 2 of 5 are real, a precision of "
@@ -533,9 +518,7 @@ b += [t(316, 254, "The highlighted position is a donor site.", 10, "#8a6d1f"),
       arrow([(570, 178), (640, 178)]), rect(640, 76, 196, 206, "#ffffff", "#cbd5e1", 1.3, 6)]
 for i, s in enumerate(["the meta layer, M1 to M4", "evaluation", "variant scoring", "the Lab UI"]):
     b += [rect(654, 92 + i * 46, 168, 32, PALE, rx=5), t(738, 112 + i * 46, s, 11, MID, 600, "middle")]
-b += [t(24, 312, "Adding a base model is a registration step. Nothing on the right has to change, because all of it reads the same table.", 10.5, MID),
-      t(24, 329, "One caveat: a meta model learns from one base model's scores, so pairing it with a different base model means retraining it.", 10.5, MUTE)]
-svg("base-model-slot.svg", 346,
+svg("base-model-slot.svg", 302,
     "The base model is a slot: any model that meets the output contract can fill it",
     "On the left, four base models: SpliceAI, OpenSpliceAI, which is used for the results in these pages, a predictor "
     "built on SpliceBERT embeddings, and a placeholder for any other model. Each feeds the same contract, shown in the "
@@ -560,8 +543,7 @@ for i, (tis, u) in enumerate([("liver", 0.80), ("muscle", 0.40), ("brain", 0.05)
     y = 116 + i * 52
     b += [t(456, y + 15, tis, 12, INK, 700), rect(540, y, 240, 22, PALE, rx=4), rect(540, y, max(3, round(240 * u, 1)), 22, BLUE, rx=4),
           t(792, y + 16, f"{u:.2f}", 12, BLUE_D, 700), t(540, y + 38, "share of molecules that splice here", 9.5, LINE)]
-b.append(t(24, 322, "Values are illustrative. The pooled answer is right, and it hides the difference a tissue-specific question is about.", 10.5, MUTE))
-svg("conditional-m2-one-position.svg", 340,
+svg("conditional-m2-one-position.svg", 316,
     "One position asked about in three tissues: a single pooled answer against one answer per tissue",
     "On the left, M2-S as built gives one answer for a position: yes, a splice site, with a score of 0.97 whichever "
     "tissue is meant. On the right, a tissue-conditional M2 gives the share of molecules that splice at the position "
@@ -624,8 +606,7 @@ b += [line(24, 208, 836, 208, RULE, 1.3)]
 b += machine(228, "Conditional M2, written the same way", "the condition is a state: which tissue",
              "which tissue", "scale and shift per channel",
              "usage pooled over other tissues", "measured from reads", "Usage in", "that tissue")
-b += [t(24, 386, "Same trunk, same adjustment, same way of adding a shift. What changes is what the condition describes and what the starting point is.", 10.5, MID)]
-svg("conditional-same-machine.svg", 402,
+svg("conditional-same-machine.svg", 372,
     "M4K-S and a conditional M2 drawn as the same machine with different conditions",
     "Two rows with identical layout. In the first, M4K-S: the condition is which regulator was removed, it adjusts "
     "the M2-S trunk with a scale and shift per channel to produce a shift, the starting point is usage measured in "
@@ -636,7 +617,7 @@ svg("conditional-same-machine.svg", 402,
 
 # ───────────────────────── 16. system architecture (layered, decorative) ─────────────────────────
 def system_architecture():
-    W, H = 860, 668
+    W, H = 860, 628
     bands = [
         (60, 86, "WHAT GOES IN", ("#f8fafc", "#e9eef4", "#64748b"), None, [
             ("Genome sequence", ["windows of DNA"]),
@@ -714,9 +695,7 @@ def system_architecture():
         if lab:
             wpx = len(lab.replace("&#183;", ".")) * 5.1 + 18
             o += [rect(470, y + 5, round(wpx), 16, "#ffffff", "#e2e8f0", 1, 8), t(470 + wpx / 2, y + 16.5, lab, 9.4, MUTE, 400, "middle")]
-    o += [t(78, 638, "The base model is frozen and its scores are computed once. Everything in layers 3 to 5 reads the same three-score format,", 10.5, MID),
-          t(78, 654, "so a base model can be swapped without changing their code. M4 is the one model whose output is a change, not a score.", 10.5, MUTE),
-          '</g>', '</svg>']
+    o += ['</g>', '</svg>']
     (OUT / "meta-layer-system-architecture.svg").write_text("\n".join(o) + "\n")
     print("wrote meta-layer-system-architecture.svg")
 
@@ -753,9 +732,8 @@ for i, (num, title, writes) in enumerate([("9", ("Label curation", ""), "m3_labe
     if i < 2:
         b.append(arrow([(x + 124, 251), (x + 138, 251)]))
 b += [rect(300, 318, 536, 26, "#f8fafc", "#cbd5e1", 1.1, 6, 'stroke-dasharray="5 4"'),
-      t(568, 335, "8  &#183;  optional: run the compute-heavy stages (3 to 6, and 9 to 11) on a GPU pod", 10.5, MID, 600, "middle"),
-      t(24, 368, "Each card is one page of this series. Stage numbers match the file names.", 10.5, MUTE)]
-svg("workflow-pipeline.svg", 384,
+      t(568, 335, "8  &#183;  optional: run the compute-heavy stages (3 to 6, and 9 to 11) on a GPU pod", 10.5, MID, 600, "middle")]
+svg("workflow-pipeline.svg", 360,
     "The meta-layer workflow: seven stages on the main path and a three-stage branch for novel sites",
     "The main path runs left to right: stage 1 builds labels, stage 2 computes base scores, stage 3 builds evidence and "
     "features, stages 4 and 5 train M1-S and M2-S, stage 6 evaluates and stage 7 reports and promotes. A branch for "
@@ -834,9 +812,8 @@ b += [rect(WX0, 78, WX1 - WX0, 196, "none", INK, 1.5, 4, 'stroke-dasharray="5 4"
       t((WX0 + WX1) / 2, 292, "one training window", 11, INK, 700, "middle"),
       t((WX0 + WX1) / 2, 306, "5,001 nucleotides", 10.5, MUTE, 400, "middle"),
       rect(560, 282, 12, 10, BLUE, None, 0, 2), t(578, 291, "donor", 10.5, MID),
-      rect(624, 282, 12, 10, RED, None, 0, 2), t(642, 291, "acceptor", 10.5, MID),
-      t(24, 330, "Training draws windows from these files: half are centred on a splice site, half are placed at random.", 10.8, MUTE)]
-svg("gene-cache-entry.svg", 346,
+      rect(624, 282, 12, 10, RED, None, 0, 2), t(642, 291, "acceptor", 10.5, MID)]
+svg("gene-cache-entry.svg", 322,
     "What the training cache holds for one gene",
     "Four aligned arrays for one gene: the DNA sequence, the base model's three scores per nucleotide, nine evidence "
     "channels per nucleotide (seven for M3-S), and a label per nucleotide. A dashed box marks one training window of "

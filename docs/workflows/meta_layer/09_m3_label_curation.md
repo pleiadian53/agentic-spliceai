@@ -19,6 +19,8 @@ The tables fall into two groups that must be kept apart: those the models learn 
 
 ![Five rows, each showing a source, the table built from it and its role. Three tables are used in training: positives, a mask of known sites, and candidate labels. Two are held out as truth: novel junctions from long reads and cryptic sites from disease studies. A truth site is never used as a training negative.](../../images/m3-label-tables.svg)
 
+***Figure 1.** The five tables built for M3. Three are used in training and two are kept aside as truth. A truth site is never used as a training negative.*
+
 Two models are trained from these tables at [Stage 10](10_training_m3.md):
 
 - **M3-S** reads a whole gene and scores every position, like M1-S and M2-S. It is the main novel-site model.

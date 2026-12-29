@@ -16,6 +16,8 @@ To follow it you need the M2 idea from [the six formulations](05_m2_variant_form
 
 ![On the left, M2-S gives one answer for a position: yes, a splice site, with the same score whichever tissue is meant. On the right, a tissue-conditional M2 gives the share of molecules that splice there in each tissue: 0.80 in liver, 0.40 in muscle, 0.05 in brain](../../images/conditional-m2-one-position.svg)
 
+***Figure 1.** One position, asked about in three tissues. M2-S as built gives one pooled answer. A tissue-conditional M2 would give the share of molecules that splice there in each tissue. The pooled answer is right, and it hides the difference a tissue-specific question is about. Values are illustrative.*
+
 M2-S is trained on an annotation, and an annotation lists a site if it is used anywhere. Its evidence channels are summaries across tissues. So its answer is pooled: "this is a splice site somewhere".
 
 That answer is correct, and for many purposes it is the wrong one. Someone studying a liver disease wants to know what is spliced in liver.
@@ -76,6 +78,8 @@ That splits any prediction into a **starting point** and a **shift**. Seen that 
 
 ![A grid of four models against two columns. M2-S learns a pooled starting point. A conditional M2 would learn the starting point for a stated tissue. M4K-S takes the starting point as a measurement and learns the shift. The two together would learn both](../../images/conditional-baseline-and-shift.svg)
 
+***Figure 2.** Which model learns the starting point (how a position is used before anything is done) and which learns the shift (how that changes under an intervention). The formula at the bottom is how the two combine.*
+
 **A conditional M2 is a model of the starting point.** It learns exactly the piece M4K-S has to be given.
 
 That is why the two fit together. M4K-S's notes list "a cell type with no control measurement" as an open problem: the model needs to know how the cell splices before the knockdown, and for a cell type nobody has sequenced there is nothing to supply. A conditional M2 is the model that would supply it.
@@ -94,6 +98,8 @@ The regulator did the same thing in both. The visible effect is roughly nine tim
 The fit is closer than "they are complementary". A conditional M2 can be written as the same computation as M4K-S, with the condition meaning something else.
 
 ![Two rows with the same layout. In the first, M4K-S: the condition is which regulator was removed, the starting point is usage in control cells, and the output is usage after the knockdown. In the second, a conditional M2: the condition is which tissue, the starting point is usage pooled over other tissues, and the output is usage in that tissue](../../images/conditional-same-machine.svg)
+
+***Figure 3.** M4K-S and a tissue-conditional M2 written as the same machine: the same trunk, the same adjustment, the same way of adding a shift. What changes is what the condition describes and what the starting point is.*
 
 Read the second row as: start from how the position is used across tissues in general, and predict the shift that takes you to one particular tissue.
 

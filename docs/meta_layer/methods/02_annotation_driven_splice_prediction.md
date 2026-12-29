@@ -34,6 +34,8 @@ Because the catalogues nest, subtracting one from another gives a clean answer t
 
 ![The same gene drawn three times: the single MANE transcript with four splice sites, several Ensembl transcripts two of which cut elsewhere, and all six sites on one line with the two Ensembl-only sites in red](../../images/m2-alternative-sites.svg)
 
+***Figure 1.** What an alternative site is. The reference keeps one transcript of this gene, with four splice sites. A broader annotation keeps several transcripts, two of which end or begin an exon at a different position. Those two extra sites are the kind M2 has to find.*
+
 Write A for the narrow catalogue and B for the broad one. Then **B minus A** is the set of sites that B lists and A does not. For Ensembl minus MANE that is 253,593 sites across the genome.
 
 Why that set matters: the base model behind these results, OpenSpliceAI, was trained on MANE. Every site in B minus A was, during its training, an example of *not a splice site*. So this set is exactly where the base model was taught to be wrong, and it can be written down without running a single experiment.
@@ -93,6 +95,8 @@ Treat all of them as positives and the model trains on some noise. Treat them as
 Because the catalogues nest, every site has a natural grade: the most selective catalogue that lists it.
 
 ![Three bars. Tier 0, sites in MANE: 366,751. Tier 1, sites in Ensembl and not MANE: 253,593. Tier 2, sites in GENCODE only: 136,858](../../images/annotation-tiers.svg)
+
+***Figure 2.** Splice sites grouped by the most selective annotation that lists them. The three annotations nest, and a darker bar means more independent curation stands behind the sites. M2-S trains on the first two tiers together and counts every site the same.*
 
 A training loop could let a Tier 0 site count fully and a Tier 2 site count for less. The label stays donor, acceptor or neither, so the model's output format does not change; only how hard each position pulls on the weights does.
 

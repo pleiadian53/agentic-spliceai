@@ -33,6 +33,8 @@ Score a novel-site model against the annotation it trained on and you mostly mea
 
 ![Two routes to scoring. The circular route trains and scores on the same annotation and measures label reproduction. The anti-circular route scores against independently collected long-read junctions and curated disease sites, with every annotated position subtracted first](../../images/m3-anticircular-truth.svg)
 
+***Figure 1.** Two ways to score a discovery model. Scoring it against the annotation it was trained from measures how well it reproduces its labels. Scoring it against evidence collected separately, with every annotated position removed first, measures discovery. The two truth sets are described below the comparison.*
+
 Two independent truth sets, both on held-out chromosomes 1, 3, 5, 7 and 9, across 4,956 genes:
 
 - **D1**, breadth: 131,820 novel junctions observed by long-read sequencing, spread over 9,394 gene-and-site-type units. A high-confidence subset seen in two or more biosamples holds 53,956 sites.
@@ -89,6 +91,8 @@ Decomposing the AUC resolves the contradiction:
 | Within-gene, averaged per gene | 0.602 | 0.592 |
 
 ![Two genes, each with five candidate positions. The model correctly ranks the gene that contains a real site above the one that does not, but inside that gene the five candidates all carry nearly the same evidence values, so it cannot pick the real position](../../images/m3-within-vs-between-gene.svg)
+
+***Figure 2.** Two different skills. Left: ranking genes, where the candidate model is right about which locus holds a novel site. Right: ranking positions inside one gene, where it does no better than the base model. Per-gene precision@k rewards only the second skill, so the first gain is invisible to it. The evidence channels carry locus-level information, and discovery needs position-level information.*
 
 **M3-R's entire advantage is between genes, not within them.** It learned which *locus* is the kind of place cryptic sites occur, not which *base* inside that locus is the site.
 

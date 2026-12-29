@@ -6,6 +6,8 @@ The base model is a slot, not a fixed choice. Any model that returns the three s
 
 ![One stretch of DNA with three positions. The base model scores a canonical site 0.97, a real site outside the reference transcript 0.05 and a look-alike motif 0.40. Evidence rows show what was measured at each. The meta layer returns 0.99, 0.86 and 0.03](../images/meta-layer-overview.svg)
 
+***Figure 1.** What the meta layer does at three positions on one stretch of DNA. The base model, reading sequence only, scores each position. The meta layer reads the sequence, those scores and the measured evidence together, raises the real site the base model scored low and lowers the look-alike that has no support. Its answer keeps the base model's format: a donor, acceptor and neither score for every nucleotide. Values are illustrative.*
+
 Four models share this design and ask four different questions of a position: is it a canonical site (M1), a site outside the reference transcript (M2), a site in no annotation (M3), and how does its use change under a perturbation (M4).
 
 ## Where to start

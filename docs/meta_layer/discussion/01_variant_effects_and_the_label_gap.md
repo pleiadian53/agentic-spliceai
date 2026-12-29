@@ -85,6 +85,8 @@ Set side by side, the four attempts show one thing: the questions about a splici
 
 ![A ladder of six questions about a splicing change, from which positions are splice sites down to how much usage changes, with the source and abundance of labels for each. The label available for variants sits at level 1, while a useful prediction must answer levels 3 and 3.5](../../images/label-ladder.svg)
 
+***Figure 1.** Six levels of question about a splicing change, and where a label for each could come from. The yellow row is the yes-or-no label that was available for variants. The blue rows are what a useful prediction has to say. The gap between them is the whole difficulty: a yes-or-no label cannot say where the change is, or which donor pairs with which acceptor.*
+
 Laboratory verdicts live at Level 1. A useful prediction lives at Level 3 and below. The experiments tried to bridge the two with the base model's own scores, which supplies a noisy Level 3 signal, but only for effects the base model already half-detects.
 
 This is why the problem is not ordinary supervised learning. In the ordinary case you have examples of the answer you want. Here you have examples of a coarser answer and must somehow recover the finer one.

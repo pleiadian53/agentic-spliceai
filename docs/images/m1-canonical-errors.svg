@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 400" width="860" height="400" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 366" width="860" height="366" role="img" aria-labelledby="t d">
 <title id="t">M1-S against the base model on canonical splice sites</title>
 <desc id="d">Two panels. On the left, PR-AUC on canonical sites rises from 0.982 to 0.991 against a ceiling of 1.0, so there is little headroom left on this task. On the right, the errors each model makes when it runs at its own best-F1 threshold: false positives fall from 4,672 to 3,092 and missed sites fall from 5,556 to 2,787, so the meta layer removes about half the misses while also making fewer false calls.</desc>
-<rect width="860" height="400" fill="#ffffff"/>
+<rect width="860" height="366" fill="#ffffff"/>
 <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
 
 <text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" letter-spacing="1.1">CANONICAL SITES, 5,459 HELD-OUT GENES</text>
@@ -28,10 +28,8 @@
 <text x="315" y="144" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">0.991</text>
 <text x="315" y="322" font-size="11.5" fill="#2a5a85" font-weight="600" text-anchor="middle">M1-S</text>
 
-<text x="130" y="352" font-size="10.5" fill="#64748b">The base model already solves most of this task, so</text>
-<text x="130" y="367" font-size="10.5" fill="#64748b">M1 is a safety check rather than a headline result.</text>
 
-<line x1="420" y1="60" x2="420" y2="380" stroke="#e2e8f0" stroke-width="1.4"/>
+<line x1="420" y1="60" x2="420" y2="350" stroke="#e2e8f0" stroke-width="1.4"/>
 
 <!-- RIGHT: errors -->
 <text x="452" y="70" font-size="13" fill="#0f172a" font-weight="700">Where the gain actually shows up</text>
@@ -60,6 +58,5 @@
 <text x="560" y="347" font-size="10.5" fill="#64748b">base model</text>
 <rect x="640" y="338" width="14" height="10" rx="2" fill="#3572a5"/>
 <text x="660" y="347" font-size="10.5" fill="#64748b">M1-S</text>
-<text x="540" y="367" font-size="10.5" fill="#64748b">About half the missed sites are recovered, and fewer false calls.</text>
 </g>
 </svg>

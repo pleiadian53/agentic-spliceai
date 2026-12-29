@@ -6,6 +6,8 @@ You score a gene, compare the calls with a list of known splice sites, and the m
 
 ![Left: the answer key lists more sites than the model was trained on. The model's peaks sit exactly on the sites it learned, and the extra sites get no score. Right: a coordinate shift. Every peak is displaced from its site by the same small distance.](../images/base-layer-low-recall.svg)
 
+***Figure 1.** Two reasons a base model can seem to miss sites. Left: the answer key lists sites from transcripts the model was not trained on, while its peaks sit exactly on the sites it learned. Right: a coordinate shift, where every peak misses its site by the same small distance.*
+
 ## Reason 1: the answer key has more transcripts than the model learned
 
 A gene is usually spliced in more than one way, and annotations differ in how many of those ways they record. MANE records about one transcript per gene. Ensembl records many.

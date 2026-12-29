@@ -22,6 +22,8 @@ So M2 is not a model design. It is a set of choices made *around* a fixed design
 
 ![Four columns of options ordered from cheapest to most involved: where we look, what the model trains on, what it reads, and how the loss counts unlisted positions. Ensembl labels with equal weight is the option that became M2-S](../../images/m2-options.svg)
 
+***Figure 1.** The six ways M2 could be posed, grouped by what each changes and ordered from the cheapest to the most involved.*
+
 | What changes | Meaning | Cost |
 |---|---|---|
 | **Where we look** | which sites the evaluation singles out; the model is untouched | an evaluation script |

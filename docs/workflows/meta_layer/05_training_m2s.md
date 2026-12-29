@@ -19,6 +19,8 @@ A model learns what its labels call a splice site. MANE keeps one transcript per
 
 ![Three bars: the sites in MANE, the sites in Ensembl that are not in MANE, and the sites only GENCODE lists. The annotations nest, so almost every MANE site is also in Ensembl. M2-S trains on the first two bars together.](../../images/annotation-tiers.svg)
 
+***Figure 1.** Splice sites grouped by the most selective annotation that lists them. The three annotations nest, and a darker bar means more independent curation stands behind the sites. M2-S trains on the first two tiers together and counts every site the same.*
+
 Nothing about the network has to change for this. The [annotation page](../../meta_layer/methods/02_annotation_driven_splice_prediction.md) explains the idea in full.
 
 ## The command

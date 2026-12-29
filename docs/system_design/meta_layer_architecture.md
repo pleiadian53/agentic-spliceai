@@ -27,6 +27,8 @@ The base model saw only the DNA, and was trained to call this position negative.
 
 ![One stretch of DNA with three positions. The base model scores a canonical site 0.97, a real site outside the reference transcript 0.05 and a look-alike motif 0.40. Evidence rows show what was measured at each. The meta layer returns 0.99, 0.86 and 0.03](../images/meta-layer-overview.svg)
 
+***Figure 1.** What the meta layer does at three positions on one stretch of DNA. The base model, reading sequence only, scores each position. The meta layer reads the sequence, those scores and the measured evidence together, raises the real site the base model scored low and lowers the look-alike that has no support. Its answer keeps the base model's format: a donor, acceptor and neither score for every nucleotide. Values are illustrative.*
+
 Two things in that picture are design decisions rather than accidents.
 
 **The base model is frozen.** It is run once and never retrained. Any model that produces the three scores can take its place.
@@ -42,6 +44,8 @@ Three inputs, each with a value at every nucleotide of the window:
 3. **Nine evidence channels**, drawn from measurements rather than from sequence.
 
 ![Nine tracks aligned under a window of DNA that contains the end of an exon and its donor site. Conservation tracks are high over the exon, histone and accessibility tracks form broad humps, the two junction tracks are empty except for a sharp mark at the donor site, and the protein-binding track shows blocks near the site](../images/meta-layer-evidence-channels.svg)
+
+***Figure 2.** The nine evidence channels, drawn over one stretch of DNA that contains the end of an exon and its donor site. Junction reads mark a single base, while histone and accessibility signals spread over hundreds of bases. M1-S and M2-S read all nine. M3-S reads seven, because the two junction rows (in red) are its training label and it must not see them. Shapes are schematic.*
 
 | Channel | What was measured |
 |---|---|
@@ -64,6 +68,8 @@ Notice the difference in shape. Junction reads mark a single base. Histone and a
 ## 3. The network
 
 ![Three inputs feed two encoders. The DNA sequence goes to a sequence encoder of eight dilated convolution blocks. The evidence channels and base scores go together to a signal encoder of four blocks. A fusion stage combines them into three numbers per position, which are blended with the base model's scores to give the refined scores](../images/meta-layer-network.svg)
+
+***Figure 3.** The network. One encoder reads the DNA sequence and another reads the base scores together with the evidence channels. Their outputs are combined, and the result is blended with the base model's own scores. It has about 367,000 parameters, a hidden width of 32, and is trained on windows of 5,001 bases. The base model is frozen and is not part of this network.*
 
 | Part | Reads | Design |
 |---|---|---|
@@ -92,6 +98,8 @@ In words: take a weighted mix of the network's opinion and the logarithm of the 
 
 ![Left: the donor score at one position three ways, base model 0.05, network alone 0.97, after the blend 0.53. Right: the learned blend weight for each promoted model, 0.43 for M1-S, 0.50 for M2-S and 0.58 for M3-S](../images/meta-layer-blend.svg)
 
+***Figure 4.** How the network's opinion and the base model's are blended. The blend multiplies the two opinions where an average would add them, so a confident call needs both to lean the same way. The left panel is an illustrative position computed with the real blend: base 0.05, network 0.97, output 0.53.*
+
 Follow the example on the left, which uses M2-S's own learned values. The base model says 0.05. The network, left to itself, would say 0.97. The blended output is 0.53.
 
 Why not something closer to 0.97? Because mixing in log space **multiplies** the two opinions instead of averaging them. With $\alpha = 0.5$ the result is proportional to the geometric mean of the two, and a geometric mean is pulled hard towards the smaller number. A confident call needs both voices to lean the same way.
@@ -115,6 +123,8 @@ The same network is trained several times, once per question. What changes betwe
 The sharpest difference is the role of one kind of evidence.
 
 ![Two panels. For M1-S and M2-S, RNA-seq junction reads sit among the inputs and the label is annotated splice sites. For M3-S, junction reads are removed from the inputs and become the label](../images/meta-layer-junction-role.svg)
+
+***Figure 5.** The same junction reads play opposite roles. For M1-S and M2-S they are an input. For M3-S they define the label, so they are taken out of the inputs: a model that could read them would simply copy its answer. Moving them from input to label is a configuration change, not a new network.*
 
 For a site in no annotation, junction reads are the only sign that it exists, so they have to be the label. A model that could also read them as input would copy the answer and learn nothing. So M3-S reads seven channels, not nine.
 

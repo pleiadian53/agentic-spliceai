@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 390" width="860" height="390" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 330" width="860" height="330" role="img" aria-labelledby="t d">
 <title id="t">Zeroing a channel at inference is not the same as training without it</title>
 <desc id="d">Three columns show the same position under three conditions. In the first, the full model reads real measured values for conservation, RNA-seq junction reads and chromatin accessibility. In the second, those channels are set to zero at inference, which the model reads as a confident report that there is no conservation, no RNA-seq support and no accessible chromatin here, and it learned during training to treat that as evidence against a splice site. In the third, a model retrained without the channels never receives the input at all. Only the third isolates what the architecture contributes; the ablation on this page is the second.</desc>
-<rect width="860" height="390" fill="#ffffff"/>
+<rect width="860" height="330" fill="#ffffff"/>
 <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
 
 <text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" letter-spacing="1.1">THE SAME POSITION, UNDER THREE CONDITIONS</text>
@@ -49,7 +49,5 @@
 <rect x="600" y="268" width="220" height="28" rx="4" fill="#f8fafc"/>
 <text x="710" y="286" font-size="11" fill="#94a3b8" text-anchor="middle">not measured</text>
 
-<text x="24" y="342" font-size="11" fill="#475569">Condition 2 answers <tspan font-weight="700">does the trained model lean on this evidence?</tspan>  Condition 3 would answer <tspan font-weight="700">could a model do without it?</tspan></text>
-<text x="24" y="364" font-size="11" fill="#64748b">A zeroed channel is a confident false report, not a missing input, which is why the zeroed model can score below the base model it refines.</text>
 </g>
 </svg>

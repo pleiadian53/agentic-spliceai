@@ -15,6 +15,8 @@ Any model can serve as the base model if it returns those three probabilities fo
 
 ![Several base models on the left, a small table of per-nucleotide donor, acceptor and neither probabilities in the middle, and the parts of the system that read that table on the right.](../../images/base-model-slot.svg)
 
+***Figure 1.** The base model is a slot. Any model that returns a donor, acceptor and neither probability for every nucleotide can fill it. Everything on the right reads that same table, so adding a base model is a registration step and nothing downstream has to change. One caveat: a meta model learns from one base model's scores, so pairing it with a different base model means retraining it.*
+
 The [base-layer pages](../../base_layer/README.md) describe the registered models and how to add one. The commands on this page use OpenSpliceAI, which is the base model behind the results reported in this documentation. To use another, change `--model` here and keep the same choice at every later stage. A meta model learns from one base model's scores, so it has to be trained and evaluated with the same one.
 
 ## The command

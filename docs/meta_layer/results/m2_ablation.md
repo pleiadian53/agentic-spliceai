@@ -29,6 +29,8 @@ This is the part that decides how to read everything below.
 
 ![Three columns showing the same position under three conditions: the full model reading measured values, the same channels set to zero at inference which the model reads as a confident report of no support, and a model retrained without the channels which never receives them at all](../../images/m2-zeroing-a-channel.svg)
 
+***Figure 1.** The same position under three conditions. Zeroing a channel at inference (condition 2) answers whether the trained model leans on that evidence. Training without it (condition 3) would answer whether a model could do without it. A zeroed channel is a confident false report, not a missing input, which is why the zeroed model can score below the base model it refines.*
+
 The feature extractor deliberately keeps **"measured zero" distinct from "could not fetch"** (the `strict_channels` setting), precisely so that a failed data read cannot masquerade as a real measurement. The consequence here is that a zeroed channel is not a neutral or missing input. It is a confident assertion that there is no conservation, no RNA-seq support and no accessible chromatin at this position, and the model learned during training to read that as evidence *against* a splice site.
 
 So the experiment answers **"does the trained model lean on this evidence?"** It does not answer **"could a model trained without this evidence have done as well?"** Only a retrain answers that, and it has not been run.

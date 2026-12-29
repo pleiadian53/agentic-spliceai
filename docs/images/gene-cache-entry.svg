@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 346" width="860" height="346" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 322" width="860" height="322" role="img" aria-labelledby="t d">
 <title id="t">What the training cache holds for one gene</title>
 <desc id="d">Four aligned arrays for one gene: the DNA sequence, the base model's three scores per nucleotide, nine evidence channels per nucleotide (seven for M3-S), and a label per nucleotide. A dashed box marks one training window of 5,001 nucleotides cut from the gene.</desc>
-<rect width="860" height="346" fill="#ffffff"/>
+<rect width="860" height="322" fill="#ffffff"/>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
 <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
 <text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">WHAT THE CACHE HOLDS FOR ONE GENE</text>
@@ -183,6 +183,5 @@
 <text x="578" y="291" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >donor</text>
 <rect x="624" y="282" width="12" height="10" rx="2" fill="#e74c3c" />
 <text x="642" y="291" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >acceptor</text>
-<text x="24" y="330" font-size="10.8" fill="#64748b" font-weight="400" text-anchor="start" >Training draws windows from these files: half are centred on a splice site, half are placed at random.</text>
 </g>
 </svg>

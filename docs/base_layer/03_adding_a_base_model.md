@@ -27,6 +27,8 @@ Think of the base layer as a slot. One model sits in it at a time, and any model
 
 ![A DNA sequence of L nucleotides enters a slot. Four models are shown for the slot: OpenSpliceAI, which is in use, SpliceAI, a SpliceBERT model with a classifier, and a model you add. Whichever is in the slot, the output is L rows, one per nucleotide, each with a donor, acceptor and neither probability that sum to 1.](../images/base-model-swap.svg)
 
+***Figure 1.** Swapping the base model. Any of these models can sit in the slot. Whichever does, the output has the same shape: one row per nucleotide, with a donor, acceptor and neither probability. Because of that, nothing downstream changes when the model does.*
+
 The models in the slot can differ in almost every way. What they return cannot. Because the output has the same shape every time, everything downstream reads it without knowing which model produced it: the meta layer, the evaluation and the Lab UI need no change when the model does.
 
 In practice, swapping is one word on the command line:

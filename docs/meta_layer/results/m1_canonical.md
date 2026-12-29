@@ -40,6 +40,8 @@ M1 asks what the evidence buys. M2 changes the labels as well, which is why it i
 
 ![Two panels. Left: macro PR-AUC rises from 0.982 to 0.991 against a ceiling of 1.0. Right: at each model's own best-F1 threshold, false calls fall from 4,672 to 3,092 and missed sites fall from 5,556 to 2,787](../../images/m1-canonical-errors.svg)
 
+***Figure 1.** M1-S against the base model on canonical sites, on 5,459 held-out genes. Left: PR-AUC rises from 0.982 to 0.991. The base model already solves most of this task, so little headroom is left. Right: with each model at its own best threshold, about half the missed sites are recovered and there are fewer false calls.*
+
 | Canonical sites (MANE) | Base | M1-S |
 |---|---:|---:|
 | Macro PR-AUC | 0.982 | **0.991** |

@@ -24,6 +24,8 @@ Suppose a variant changes the scores at four positions in a gene. Before it, the
 
 ![Before a variant, one junction joins a donor at 200 to an acceptor at 3200. After it, the donor score rises at 150 and falls at 200, and the acceptor score rises at 3100 and falls at 3200. Three different junctions fit those four changes](../../images/junction-pairing-ambiguity.svg)
 
+***Figure 1.** Why per-position scores are not enough. The same change at four positions fits three different stories, and each gives a different transcript and possibly a different reading frame. Per-position scores cannot choose between them. A sequencing read that spans the junction can, because it shows one molecule joining one donor to one acceptor.*
+
 | Position | Change in donor score | Change in acceptor score | In the reference |
 |---:|---:|---:|---|
 | 150 | +0.82 | | not a site |
@@ -70,6 +72,8 @@ A **virtual transcript** is what you would get by applying a predicted set of ju
 The [previous page](01_variant_effects_and_the_label_gap.md) laid out a ladder of questions about a splicing change. Pairing adds a rung between "at which position?" and "by how much?".
 
 ![A ladder of six questions about a splicing change, from which positions are splice sites down to how much usage changes, with the source and abundance of labels for each. Level 3.5 asks which donor pairs with which acceptor and needs reads that span the junction](../../images/label-ladder.svg)
+
+***Figure 2.** Six levels of question about a splicing change, and where a label for each could come from. The yellow row is the yes-or-no label that was available for variants. The blue rows are what a useful prediction has to say. The gap between them is the whole difficulty: a yes-or-no label cannot say where the change is, or which donor pairs with which acceptor.*
 
 Any method that claims to predict a transcript, not just sites, has to answer Level 3.5. It must either pair sites explicitly or be trained on data in which the pairing is observed.
 

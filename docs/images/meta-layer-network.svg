@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 404" width="860" height="404" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 372" width="860" height="372" role="img" aria-labelledby="t d">
 <title id="t">The meta-layer network: two encoders, a fusion stage and a blend with the base model's scores</title>
 <desc id="d">Three inputs arrive with one value per nucleotide: the DNA sequence, the evidence channels and the base model's scores. A sequence encoder of eight dilated convolution blocks reads the DNA with 400 bases of context. A signal encoder of four blocks reads the base scores and evidence channels together. A fusion stage of four blocks combines the two and produces three numbers per position. Those are blended with the base model's scores, which also reach the blend directly as a prior, using a learned weight and a learned temperature, to give refined donor, acceptor and neither scores.</desc>
-<rect width="860" height="404" fill="#ffffff"/>
+<rect width="860" height="372" fill="#ffffff"/>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
 <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
 <text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">THE NETWORK, ONCE</text>
@@ -47,6 +47,5 @@
 <path d="M 656 288 L 700 288" stroke="#3572a5" stroke-width="1.5" fill="none" marker-end="url(#b)"/>
 <path d="M 116 294 L 116 352 L 581 352 L 581 320" stroke="#3572a5" stroke-width="1.5" fill="none" marker-end="url(#b)"/>
 <text x="348" y="345" font-size="10.5" fill="#2a5a85" font-weight="400" text-anchor="middle" >the base model's scores also go straight to the blend, as a prior</text>
-<text x="24" y="388" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >About 367,000 parameters, hidden width 32, trained on windows of 5,001 bases. The base model itself is frozen and is not part of this network.</text>
 </g>
 </svg>

@@ -103,6 +103,8 @@ Published findings belong in the [results series](../../meta_layer/results/READM
 
 ![Three columns showing the same position under three conditions: the full model reading measured values, the same channels set to zero at inference which the model reads as a confident report of no support, and a model retrained without the channels which never receives them at all](../../images/m2-zeroing-a-channel.svg)
 
+***Figure 1.** The same position under three conditions. Zeroing a channel at inference (condition 2) answers whether the trained model leans on that evidence. Training without it (condition 3) would answer whether a model could do without it. A zeroed channel is a confident false report, not a missing input, which is why the zeroed model can score below the base model it refines.*
+
 **Report per-class PR-AUC.** Macro PR-AUC is the mean of donor and acceptor. The `neither` value is stored as well and is near 1 for any model, so never average it in or quote it as evidence.
 
 **A channel that is already zero in the cache gives a bit-identical result.** If an ablation reproduces the baseline to every decimal place, that is not evidence the channel is uninformative. Check whether the channel carries data in that cache before concluding anything. Identical-to-16-decimals means the same computation ran, not that the signal was useless.

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 420" width="860" height="420" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 354" width="860" height="354" role="img" aria-labelledby="t d">
 <title id="t">Between-gene ranking and within-gene ranking are different skills, and only one of them finds a splice site</title>
 <desc id="d">Two genes are drawn, each with five candidate positions of which one is the real novel splice site. On the left, the model ranks gene A above gene B, correctly identifying which locus is worth searching: that is between-gene skill and it is what the evidence channels provide. On the right, inside gene A the model must pick the real position out of five, and here it fails, because conservation, chromatin and binding tracks hold nearly the same value across every candidate in the gene. The per-gene precision metric only rewards the second skill, which is why a model with a training AUC of 0.90 can tie the base model on the real test.</desc>
-<rect width="860" height="420" fill="#ffffff"/>
+<rect width="860" height="354" fill="#ffffff"/>
 <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
 
 <text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" letter-spacing="1.1">WHY A TRAINING AUC OF 0.90 CAN TIE THE BASE MODEL</text>
@@ -25,7 +25,7 @@
 <text x="40" y="313" font-size="11" fill="#1e7e45" font-weight="700">Pooled AUC 0.675, against the base model's 0.585</text>
 <text x="40" y="332" font-size="10.5" fill="#475569">Useful: it says which genes to search.</text>
 
-<line x1="430" y1="60" x2="430" y2="400" stroke="#e2e8f0" stroke-width="1.4"/>
+<line x1="430" y1="60" x2="430" y2="344" stroke="#e2e8f0" stroke-width="1.4"/>
 
 <!-- RIGHT -->
 <text x="456" y="70" font-size="13" fill="#0f172a" font-weight="700">Inside gene A: the model is lost</text>
@@ -56,8 +56,5 @@
 <text x="472" y="313" font-size="11" fill="#b3291b" font-weight="700">Within-gene AUC 0.592, against the base model's 0.602</text>
 <text x="472" y="332" font-size="10.5" fill="#475569">No better than base. This is the skill discovery needs.</text>
 
-<line x1="24" y1="366" x2="836" y2="366" stroke="#e2e8f0" stroke-width="1.2"/>
-<text x="24" y="390" font-size="11" fill="#475569">Per-gene precision@k rewards only the right-hand skill, so the left-hand gain is invisible to it.</text>
-<text x="24" y="408" font-size="11" fill="#64748b">The evidence channels carry locus-level information. Discovery needs position-level information.</text>
 </g>
 </svg>

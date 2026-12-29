@@ -32,6 +32,8 @@ The script, the network and the schedule are the same as for M1-S. `--mode m3` c
 
 ![Two panels comparing how junction reads are used. For M1-S and M2-S the junction tracks are inputs. For M3-S they are removed from the inputs and used to define the labels.](../../images/meta-layer-junction-role.svg)
 
+***Figure 1.** The same junction reads play opposite roles. For M1-S and M2-S they are an input. For M3-S they define the label, so they are taken out of the inputs: a model that could read them would simply copy its answer. Moving them from input to label is a configuration change, not a new network.*
+
 ### The command
 
 ```bash

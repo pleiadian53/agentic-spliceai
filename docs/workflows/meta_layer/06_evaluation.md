@@ -19,6 +19,8 @@ Read this once before any result. The task is a needle search, and its metrics m
 
 ![Ten positions sorted by score with real sites at ranks 2 and 5. Precision is 0.50 at the first and 0.40 at the second, so PR-AUC is 0.45. A second panel shows that a random ordering has the same precision at every depth, equal to how common the sites are](../../images/pr-auc-walk.svg)
 
+***Figure 1.** How PR-AUC is computed, on ten positions of which two are real sites. Left: walk down the list from the highest score and note the precision each time a real site is reached; PR-AUC is the average of those readings. Right: a random order finds sites at the rate they occur at any depth (2 in 10 here), so that rate is the floor. For real splice sites the floor is about 1 in 6,800.*
+
 Two consequences follow, and both are easy to get wrong.
 
 - **The floor is not 0.5.** A model that ranked positions at random would find sites at the rate they occur, at every depth, so its PR-AUC equals that rate. Real donor sites are about 1 position in 6,800 on the canonical test set, and alternative sites about 1 in 17,200. Read every PR-AUC against a floor near zero.

@@ -22,6 +22,8 @@ The model does not take a gene of any length in one piece. It takes a fixed-size
 
 ![A gene is cut into consecutive blocks of 5,000 nucleotides. Each block is given to the model with the 5,000 nucleotides before it and the 5,000 after it. The model returns three probabilities for each of the 5,000 positions of the block only.](../images/base-layer-blocks.svg)
 
+***Figure 1.** From a gene to per-nucleotide scores. The gene is cut into blocks of 5,000 nucleotides. Each block is shown to the model with 5,000 nucleotides on either side, so that a site can be judged by its surroundings, and scores come back for the block only. Past the ends of the gene the surroundings are blank.*
+
 So the sequence is cut into consecutive blocks of 5,000 nucleotides, and each block is handed over with 5,000 nucleotides on either side. Those surroundings are called the context. They are there because whether a position is a splice site depends on what lies far from it: the other end of the exon, the branch point, the next exon. The model scores only the block, and uses the context to do it.
 
 DGCR6 has 5,769 nucleotides, so it becomes two blocks. The second block has only 769 real letters, and the rest is filled with blanks.
@@ -44,6 +46,8 @@ OpenSpliceAI runs on a GPU when one is available, including the GPU in an Apple 
 The model's output is just a list in the order it read the sequence: first position, second position, and so on. Each entry has to be given back its genome coordinate.
 
 ![Two panels for a five-nucleotide gene at coordinates 100 to 104. On the forward strand, output index 0 maps to coordinate 100. On the reverse strand the order is mirrored and index 0 maps to 104.](../images/base-layer-strand-map.svg)
+
+***Figure 2.** Putting scores back on the genome. A reverse-strand gene is handed to the model already reverse-complemented, so the first score returned belongs to the gene's highest coordinate. One function, `genomic_positions_for_indices`, holds this rule for the whole base layer.*
 
 For a forward-strand gene this is simple counting up from the gene's start. For a reverse-strand gene the sequence was flipped in step 1, so the first score belongs to the gene's *last* coordinate and the counting runs downward.
 

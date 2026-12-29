@@ -8,6 +8,8 @@ The **[meta-layer workflow](meta_layer/README.md)** goes from an annotation file
 
 ![The workflow as two rows of cards. The main path has six cards: labels, base scores, evidence and features, training, evaluation, and reporting. A branch for novel sites leaves after the third card and has its own label curation, training and evaluation.](../images/workflow-pipeline.svg)
 
+***Figure 1.** The meta-layer workflow. Each card is one page of that series, and the stage numbers match the file names. The main path builds M1-S and M2-S. The branch after stage 3 builds the novel-site model, and stage 8 is an optional way to run the heavy stages.*
+
 The main path builds M1-S (canonical sites) and M2-S (alternative sites):
 
 1. [Labels](meta_layer/01_data_preparation.md): from an annotation file to a table of known splice sites

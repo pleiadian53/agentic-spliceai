@@ -49,6 +49,8 @@ A gene on the reverse strand is transcribed from its higher coordinate to its lo
 
 ![Two panels for a five-nucleotide gene at coordinates 100 to 104. On the forward strand, output index 0 maps to coordinate 100. On the reverse strand the order is mirrored and index 0 maps to 104.](../images/base-layer-strand-map.svg)
 
+***Figure 1.** Putting scores back on the genome. A reverse-strand gene is handed to the model already reverse-complemented, so the first score returned belongs to the gene's highest coordinate. One function, `genomic_positions_for_indices`, holds this rule for the whole base layer.*
+
 One function holds this rule for the whole base layer, so that no predictor has to work it out again:
 
 ```python

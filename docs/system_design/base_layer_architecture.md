@@ -6,6 +6,8 @@ This page is the map of the base layer's code: which module does what, and how a
 
 ![A request names a predictor. The registry finds it. Shared steps extract gene sequences, cut them into windows with context, run the model and map the output to genome coordinates. The result is one table that the meta layer, evaluation and the Lab UI read.](../images/base-layer-components.svg)
 
+***Figure 1.** The base layer on one page. A request names a model, the registry finds it, shared steps turn a gene into scores, and everything downstream reads one table. For a whole genome, a chunked workflow repeats the shared steps a few hundred genes at a time and can resume after a stop.*
+
 A request names a model. A registry turns the name into a predictor. The predictor uses shared code to fetch sequences, run the model and place the scores on the genome. What comes back is one table, the same shape whichever model produced it.
 
 ## Two packages

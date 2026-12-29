@@ -37,6 +37,8 @@ Before anything is computed, every gene is assigned to training, validation or t
 
 ![The 24 chromosomes in a row, with chromosomes 1, 3, 5, 7 and 9 highlighted as test. Three cards below describe the training, validation and test sets, and a note explains that close relatives are removed.](../../images/gene-split.svg)
 
+***Figure 1.** How genes are divided into training, validation and test sets. The split is by chromosome, and close relatives of training genes are taken out of the test and validation sets.*
+
 The split is by chromosome, and it is the same split SpliceAI and OpenSpliceAI used, so the meta model is tested on genes the base model was not trained on either. The removal of close relatives is on by default (`--remove-paralogs`). It compares gene sequences, so it adds several minutes at start-up.
 
 ### Step 2: build the cache
@@ -44,6 +46,8 @@ The split is by chromosome, and it is the same split SpliceAI and OpenSpliceAI u
 For each training and validation gene, the script gathers everything the network will need and saves it as one file.
 
 ![Four aligned arrays for one gene: the DNA sequence, the base model's three scores per nucleotide, nine evidence channels per nucleotide, and a label per nucleotide. A dashed box marks one training window of 5,001 nucleotides.](../../images/gene-cache-entry.svg)
+
+***Figure 2.** What the training cache holds for one gene: four arrays, each as long as the gene. Training draws windows of 5,001 nucleotides from these files. Half are centred on a splice site and half are placed at random.*
 
 | Array | Shape | Where it comes from |
 |---|---|---|

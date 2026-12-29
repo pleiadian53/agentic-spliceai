@@ -10,6 +10,8 @@ The base layer is not one model. It is a place where a model plugs in, and any m
 
 ![Several base models on the left, a small table of per-nucleotide donor, acceptor and neither probabilities in the middle, and the parts of the system that read that table on the right.](../images/base-model-slot.svg)
 
+***Figure 1.** The base model is a slot. Any model that returns a donor, acceptor and neither probability for every nucleotide can fill it. Everything on the right reads that same table, so adding a base model is a registration step and nothing downstream has to change. One caveat: a meta model learns from one base model's scores, so pairing it with a different base model means retraining it.*
+
 Three models are registered today, and they are quite different inside:
 
 | Name | What it is | Genome build | Trained on |
@@ -24,7 +26,7 @@ Here is one small gene scored by two of them.
 
 ![The gene DGCR6 with its five exons. Two panels show the scores OpenSpliceAI and the SpliceBERT-derived predictor give at the gene's eight annotated splice sites. All eight score well above 0.5 in both, and no other position does.](../images/base-layer-one-gene-two-models.svg)
 
-Both find all eight sites, and neither gives any other position in the gene a score above 0.5.
+***Figure 2.** The gene DGCR6 scored by two base models. Each stem is the score at one of the gene's eight annotated splice sites. Both models find all eight, and neither gives any other position in the gene a score above 0.5.*
 
 The numbers in the results pages of this documentation were produced with OpenSpliceAI as the base model. That is one choice for the slot, not a property of the system.
 
@@ -32,7 +34,7 @@ The numbers in the results pages of this documentation were produced with OpenSp
 
 ![A request names a predictor. The registry finds it. Shared steps extract gene sequences, cut them into windows with context, run the model and map the output to genome coordinates. The result is one table that the meta layer, evaluation and the Lab UI read.](../images/base-layer-components.svg)
 
-You name a model. A registry finds it. Shared steps fetch the gene's sequence, run the model and place each score on the genome. What comes back is one table, the same shape whichever model produced it. For a whole genome, a chunked workflow repeats those steps a few hundred genes at a time and can resume after a stop.
+***Figure 3.** The base layer on one page. A request names a model, the registry finds it, shared steps turn a gene into scores, and everything downstream reads one table. For a whole genome, a chunked workflow repeats the shared steps a few hundred genes at a time and can resume after a stop.*
 
 ## Pages in this section
 

@@ -23,6 +23,8 @@ If we label A as a negative and B as a positive anyway, we ask the model to sepa
 
 ![Two donor sites with the same motif, one listed in the annotation and one not. A "novel or not" classifier would give them opposite labels. M3 instead recognises both as splice sites, then subtracts the annotated one, leaving the other as the novel call](../../images/m3-recognise-then-look-up.svg)
 
+***Figure 1.** M3 works in two steps. The model learns to recognise splice sites of any kind, and an exact lookup then removes the ones an annotation already lists. "Novel" means absent from a database. It is decided after prediction and is never something the model is asked to learn.*
+
 ### The split that resolves it
 
 M3 divides the problem into two steps, only one of which involves learning:
@@ -58,6 +60,8 @@ So M3 does two things:
 The remaining channels (sequence, base-model scores, conservation, epigenetic marks, chromatin accessibility, RBP binding) are what the model uses to *recognize* the site.
 
 ![Two panels. For M1-S and M2-S, RNA-seq junction reads sit among the inputs and the label is annotated splice sites. For M3-S, junction reads are removed from the inputs and become the label](../../images/meta-layer-junction-role.svg)
+
+***Figure 2.** The same junction reads play opposite roles. For M1-S and M2-S they are an input. For M3-S they define the label, so they are taken out of the inputs: a model that could read them would simply copy its answer. Moving them from input to label is a configuration change, not a new network.*
 
 !!! warning "This is not a `junction_has_support` regression"
     An earlier framing posed M3 as regressing a per-position `junction_has_support` target. The model that was actually built and evaluated is the recognizer plus post-filter from section 1. It is a 3-class splice recognizer whose positives are junction-derived novel sites, with novelty applied by set subtraction. The label is categorical (donor / acceptor / neither), not a junction count.
@@ -151,6 +155,8 @@ The model is scored against evidence it never trained on.
 
 ![Two routes to scoring. The circular route trains and scores on the same annotation and measures label reproduction. The anti-circular route scores against independently collected long-read junctions and curated disease sites, with every annotated position subtracted first](../../images/m3-anticircular-truth.svg)
 
+***Figure 3.** Two ways to score a discovery model. Scoring it against the annotation it was trained from measures how well it reproduces its labels. Scoring it against evidence collected separately, with every annotated position removed first, measures discovery. The two truth sets are described below the comparison.*
+
 - **D1** is ENCODE long-read novel junctions. Long reads observe whole transcripts directly, so D1 is independent of the short-read SpliceVault signal that produced the positives. D1 also has a stricter variant, **D1_hiconf**, that requires support from at least 2 biosamples.
 - **D2** is the set of held-out disease anchors.
 
@@ -209,6 +215,8 @@ M3-R trains to an AUC of 0.90, yet it only **ties the base model** on per-gene p
 | Within-gene (mean of per-gene AUCs) | 0.602 | 0.592 (−0.01) |
 
 ![Two genes, each with five candidate positions. The model correctly ranks the gene that contains a real site above the one that does not, but inside that gene the five candidates all carry nearly the same evidence values, so it cannot pick the real position](../../images/m3-within-vs-between-gene.svg)
+
+***Figure 4.** Two different skills. Left: ranking genes, where the candidate model is right about which locus holds a novel site. Right: ranking positions inside one gene, where it does no better than the base model. Per-gene precision@k rewards only the second skill, so the first gain is invisible to it. The evidence channels carry locus-level information, and discovery needs position-level information.*
 
 M3-R's improvement is **entirely between-gene**. It learned "this is the *kind of locus* where cryptic sites occur", which is genuine information. But per-gene precision@k only rewards telling candidates apart *inside* one gene, and there M3-R is no better than the base.
 
