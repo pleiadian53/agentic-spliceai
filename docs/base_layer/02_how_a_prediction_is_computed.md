@@ -16,6 +16,9 @@ The model reads letters, so the first job is to find them.
 
 The annotation used is the one the model was trained with. That matters in one way: a gene that annotation does not list is not found by name. It can still be scored by giving its coordinates ([page 1](01_running_a_base_model.md#a-region-that-is-not-a-gene-in-the-models-annotation)).
 
+!!! info "Gene sequence or pre-mRNA?"
+    The papers behind these models describe the input as a pre-mRNA sequence. That is the same string of letters used here. A pre-mRNA is the unspliced copy of a gene, introns included, so its letters are those of the gene's stretch of DNA read in the direction of transcription (with `T` where the RNA has `U`). It is read from the reference genome, not from sequenced RNA. It is not the mature mRNA, which has already lost its introns and, with them, the splice sites the model looks for.
+
 ## Step 2: cut the sequence into blocks, each with its surroundings
 
 The model does not take a gene of any length in one piece. It takes a fixed-size window and returns scores for the middle of it.
@@ -30,7 +33,7 @@ DGCR6 has 5,769 nucleotides, so it becomes two blocks. The second block has only
 
 Two details are easy to miss:
 
-- **Past the ends of the gene, the context is blank.** The window is filled from the gene's own sequence, not from the genome beyond it. The first positions of a gene are therefore scored with nothing upstream of them.
+- **Past the ends of the gene, the context is blank.** The window is filled from the gene's own sequence, not from the genome beyond it. The first positions of a gene are therefore scored with nothing upstream of them. This is how the models were trained: on the transcript alone, with blanks on either side, so prediction does the same.
 - **Before it reaches the model, each letter becomes four numbers.** `A` is `1,0,0,0`, `C` is `0,1,0,0`, and so on, and a blank is `0,0,0,0`. A window of 15,000 letters is an array of 15,000 by 4.
 
 ## Step 3: run the model
