@@ -28,6 +28,7 @@ Usage:
 """
 
 import argparse
+import dataclasses
 import json
 import logging
 import sys
@@ -134,6 +135,18 @@ def run_benchmark(
             expected_consequences = _EFFECT_TO_CONSEQUENCE.get(v.effect_type, set())
             consequence_match = consequence.consequence_type in expected_consequences
 
+            # The same classification from the base model's scores alone, so the
+            # meta model's concordance has its comparison beside it.
+            base_view = dataclasses.replace(
+                r,
+                ref_probs=r.base_ref_probs,
+                alt_probs=r.base_alt_probs,
+                delta=r.base_delta,
+                events=runner._detect_events(r.base_delta, r.window_start, pos - 1),
+            )
+            base_consequence = detector.analyze(base_view, gene=gene)
+            base_consequence_match = base_consequence.consequence_type in expected_consequences
+
             results.append({
                 "gene": gene,
                 "chrom": chrom,
@@ -145,6 +158,8 @@ def run_benchmark(
                 "expected_effect": v.effect_type,
                 "predicted_consequence": consequence.consequence_type,
                 "consequence_match": consequence_match,
+                "base_predicted_consequence": base_consequence.consequence_type,
+                "base_consequence_match": base_consequence_match,
                 "confidence": consequence.confidence,
                 "affected_exons": consequence.affected_exons,
                 "meta_max_delta": float(r.max_delta_within_radius(score_radius)),
@@ -190,6 +205,8 @@ def compute_metrics(results: List[Dict], thresholds: list = None) -> Dict:
         "n_variants": len(results),
         "n_consequence_match": sum(1 for r in results if r["consequence_match"]),
         "consequence_concordance": sum(1 for r in results if r["consequence_match"]) / max(len(results), 1),
+        "base_n_consequence_match": sum(1 for r in results if r["base_consequence_match"]),
+        "base_consequence_concordance": sum(1 for r in results if r["base_consequence_match"]) / max(len(results), 1),
         "meta_mean_delta": float(meta_deltas.mean()),
         "meta_median_delta": float(np.median(meta_deltas)),
         "base_mean_delta": float(base_deltas.mean()),
@@ -212,12 +229,14 @@ def compute_metrics(results: List[Dict], thresholds: list = None) -> Dict:
     for r in results:
         et = r["expected_effect"]
         if et not in by_effect:
-            by_effect[et] = {"n": 0, "detected_t02": 0, "consequence_match": 0}
+            by_effect[et] = {"n": 0, "detected_t02": 0, "consequence_match": 0, "base_consequence_match": 0}
         by_effect[et]["n"] += 1
         if r["meta_max_delta"] >= 0.2:
             by_effect[et]["detected_t02"] += 1
         if r["consequence_match"]:
             by_effect[et]["consequence_match"] += 1
+        if r["base_consequence_match"]:
+            by_effect[et]["base_consequence_match"] += 1
     metrics["by_effect_type"] = by_effect
 
     return metrics
@@ -324,7 +343,8 @@ def main() -> int:
     print(f"  Results")
     print(f"{'='*60}")
     print(f"  Variants scored:          {metrics['n_variants']}")
-    print(f"  Consequence concordance:  {metrics['consequence_concordance']:.1%}")
+    print(f"  Consequence concordance:  {metrics['consequence_concordance']:.1%}"
+          f"   (base model alone: {metrics['base_consequence_concordance']:.1%})")
     print(f"  Meta mean |Δ|:            {metrics['meta_mean_delta']:.3f}")
     print(f"  Base mean |Δ|:            {metrics['base_mean_delta']:.3f}")
     print(f"\n  Detection rates (variant is splice-altering if |Δ| ≥ threshold):")
