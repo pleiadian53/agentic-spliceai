@@ -136,7 +136,9 @@ def infer_full_gene(
         seq_onehot = _one_hot_encode(sequence)  # [4, L]
         total_len = W + ctx
         padded_seq = np.zeros((4, total_len), dtype=np.float32)
-        offset = (total_len - seq_onehot.shape[1]) // 2
+        # base_scores and mm_features below are left-aligned at position 0, so
+        # the sequence must be too: offset by exactly the crop the model takes.
+        offset = ctx // 2
         padded_seq[:, offset:offset + seq_onehot.shape[1]] = seq_onehot
 
         padded_base = np.full((W, 3), 1.0 / 3, dtype=np.float32)
@@ -171,8 +173,9 @@ def infer_full_gene(
 
         total_len = W + ctx
         if seq_onehot.shape[1] < total_len:
+            # Asymmetric pad: see the note in sequence_level_dataset.
             padded = np.zeros((4, total_len), dtype=np.float32)
-            off = (total_len - seq_onehot.shape[1]) // 2
+            off = (ctx // 2) - (out_start - seq_start)
             padded[:, off:off + seq_onehot.shape[1]] = seq_onehot
             seq_onehot = padded
 

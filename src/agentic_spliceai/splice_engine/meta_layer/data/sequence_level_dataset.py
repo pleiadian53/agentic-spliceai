@@ -182,8 +182,13 @@ class SequenceLevelDataset(Dataset):
 
         total_len = W + ctx
         if seq_onehot.shape[1] < total_len:
+            # Pad on the side the gene boundary actually truncated, not
+            # symmetrically.  The model centre-crops ctx//2 off each end, so
+            # output position i must line up with sequence position
+            # out_start + i; centring the pad shifts the DNA relative to the
+            # labels and the feature tracks whenever a flank is clipped.
             padded = np.zeros((4, total_len), dtype=np.float32)
-            offset = (total_len - seq_onehot.shape[1]) // 2
+            offset = (ctx // 2) - (out_start - seq_start)
             padded[:, offset:offset + seq_onehot.shape[1]] = seq_onehot
             seq_onehot = padded
 
@@ -412,8 +417,13 @@ class ShardedSequenceLevelDataset(Dataset):
 
         total_len = W + ctx
         if seq_onehot.shape[1] < total_len:
+            # Pad on the side the gene boundary actually truncated, not
+            # symmetrically.  The model centre-crops ctx//2 off each end, so
+            # output position i must line up with sequence position
+            # out_start + i; centring the pad shifts the DNA relative to the
+            # labels and the feature tracks whenever a flank is clipped.
             padded = np.zeros((4, total_len), dtype=np.float32)
-            offset = (total_len - seq_onehot.shape[1]) // 2
+            offset = (ctx // 2) - (out_start - seq_start)
             padded[:, offset:offset + seq_onehot.shape[1]] = seq_onehot
             seq_onehot = padded
 
