@@ -17,6 +17,12 @@ M3-R's reranking beats base on D1/D1_hiconf/D2 precision@k / recall@k.
 (Absolute numbers are NOT comparable to Tier 0 — that scored a dense pool, this
 scores the parquet-sampled pool — but base-vs-M3-R here is apples-to-apples.)
 
+The run also says *where* any difference between the two rankings comes from. On
+the same candidates (annotated positions removed, D1 as truth) it reports the AUC
+pooled over all genes and the mean AUC computed inside each gene. A model that
+scores truth-rich genes higher gains on the pooled number only; precision@k is a
+within-gene measure and sees only the second.
+
 Usage:
     python examples/meta_layer/m3/04_evaluate_candidate_classifier.py
 """
@@ -61,6 +67,64 @@ def rasterize(pos, score, is_donor, gene) -> np.ndarray:
     rel, sc, col = rel[v], score[v], np.where(is_donor[v], 0, 1)
     np.maximum.at(arr, (rel, col), sc)
     return arr
+
+
+def novel_pool(pos, base_s, m3r_s, is_donor, gene, annotation, truth):
+    """One gene's novel candidates: (base score, M3-R score, is-truth) arrays.
+
+    Mirrors what the ranking metric sees: per splice type, repeated positions are
+    collapsed by max, annotated positions are removed, and a candidate is truth
+    when its position is in ``truth`` for that type on the gene's strand.
+    """
+    out_b, out_r, out_y = [], [], []
+    for donor, stype in ((True, "donor"), (False, "acceptor")):
+        m = is_donor == donor
+        if not m.any():
+            continue
+        u, inv = np.unique(pos[m], return_inverse=True)
+        b = np.full(u.size, -np.inf)
+        r = np.full(u.size, -np.inf)
+        np.maximum.at(b, inv, base_s[m])
+        np.maximum.at(r, inv, m3r_s[m])
+        keep = ~np.isin(u, annotation.positions_in(gene.chrom, gene.strand, stype, gene.start, gene.end))
+        y = np.isin(u[keep], truth.positions_in(gene.chrom, gene.strand, stype, gene.start, gene.end))
+        out_b.append(b[keep]); out_r.append(r[keep]); out_y.append(y.astype(int))
+    if not out_b:
+        return np.empty(0), np.empty(0), np.empty(0, dtype=int)
+    return np.concatenate(out_b), np.concatenate(out_r), np.concatenate(out_y)
+
+
+def decompose_ranking(pools: list) -> dict:
+    """Pooled AUC against mean within-gene AUC, base score and M3-R, over novel candidates.
+
+    ``pools`` holds one ``(base, m3r, y)`` triple per gene. Genes whose candidates
+    are all truth or all non-truth have no within-gene AUC and are left out of that
+    mean; they still count in the pooled AUC.
+    """
+    from scipy.stats import spearmanr
+    from sklearn.metrics import roc_auc_score
+
+    B = np.concatenate([p[0] for p in pools])
+    R = np.concatenate([p[1] for p in pools])
+    Y = np.concatenate([p[2] for p in pools])
+    within_b, within_r, top5_differs, top5_genes = [], [], 0, 0
+    for b, r, y in pools:
+        if 0 < y.sum() < y.size:
+            within_b.append(roc_auc_score(y, b))
+            within_r.append(roc_auc_score(y, r))
+        if y.size > 5:
+            top5_genes += 1
+            top5_differs += set(np.argsort(-b)[:5]) != set(np.argsort(-r)[:5])
+    return {
+        "truth": "D1",
+        "n_candidates": int(Y.size),
+        "n_truth": int(Y.sum()),
+        "pooled_auc": {"base": float(roc_auc_score(Y, B)), "M3-R": float(roc_auc_score(Y, R))},
+        "within_gene_auc": {"base": float(np.mean(within_b)), "M3-R": float(np.mean(within_r)),
+                            "n_genes": len(within_b)},
+        "spearman_base_vs_m3r": float(spearmanr(B, R).statistic),
+        "top5_differs": {"n_genes": top5_genes, "fraction": top5_differs / max(1, top5_genes)},
+    }
 
 
 def main() -> int:
@@ -124,6 +188,7 @@ def main() -> int:
 
     # ── Score every gene ─────────────────────────────────────────────────
     n_scored = 0
+    pools = []  # per gene: novel candidates with base score, M3-R score, D1 truth
     for gene in genes:
         chrom_idx = idx.get(gene.chrom)
         if chrom_idx is None:
@@ -139,6 +204,9 @@ def main() -> int:
         for ts, tidx in truth_sets.items():
             m3eval.evaluate_gene(arr_base, gene, annotation, tidx, accs[ts]["base"], MAX_K)
             m3eval.evaluate_gene(arr_m3r, gene, annotation, tidx, accs[ts]["M3-R"], MAX_K)
+        pool = novel_pool(pos, base_s, m3r_s, isd, gene, annotation, truth_sets["D1"])
+        if pool[2].size:
+            pools.append(pool)
         n_scored += 1
     print(f"scored {n_scored} genes")
 
@@ -155,10 +223,22 @@ def main() -> int:
         print(f"\n{'='*70}\n{ts}: base vs M3-R (per-gene macro, donor+acceptor; {n} gene×type w/ truth)\n{'='*70}")
         print(m3eval.format_comparison_table(per_model, KS))
 
+    decomposition = decompose_ranking(pools)
+    d = decomposition
+    print(f"\n{'='*70}\nWhere the rankings differ (novel candidates, D1 truth: "
+          f"{d['n_truth']:,} of {d['n_candidates']:,})\n{'='*70}")
+    print(f"{'':<34} {'base':>7} {'M3-R':>7}")
+    print(f"{'AUC pooled over all genes':<34} {d['pooled_auc']['base']:>7.3f} {d['pooled_auc']['M3-R']:>7.3f}")
+    print(f"{'AUC within gene, mean of ' + str(d['within_gene_auc']['n_genes']):<34} "
+          f"{d['within_gene_auc']['base']:>7.3f} {d['within_gene_auc']['M3-R']:>7.3f}")
+    print(f"Spearman(base, M3-R) over candidates: {d['spearman_base_vs_m3r']:.3f}; top-5 differs in "
+          f"{d['top5_differs']['fraction']:.1%} of {d['top5_differs']['n_genes']:,} genes with more than 5 candidates")
+
     out = args.output_dir
     out.mkdir(parents=True, exist_ok=True)
     payload = {"models": MODELS, "ks": list(KS), "min_base": args.min_base,
-               "n_genes_scored": n_scored, "test_chroms": test_chroms, "results": results}
+               "n_genes_scored": n_scored, "test_chroms": test_chroms, "results": results,
+               "ranking_decomposition": decomposition}
     (out / "m3r_eval_metrics.json").write_text(json.dumps(payload, indent=2, default=str))
     print(f"\nResults -> {out / 'm3r_eval_metrics.json'}")
     return 0

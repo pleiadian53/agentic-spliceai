@@ -66,7 +66,7 @@ When a doc or note names a script, it names the folder too (`m3/01_evaluate_m3_n
 | `01_evaluate_m3_novel.py` | M3-S novel-site evaluation: anti-circular, per-gene precision@k / recall@k vs independent truth (D1/D2). M3-S itself is trained by `shared/01_train_sequence_model.py --mode m3`. |
 | `02_m3_distance_baseline_probe.py` | How much of the evaluation a "GT/AG near a known site" ranker already recovers. |
 | `03_train_candidate_refiner.py` | M3-R candidate refiner (XGBoost reranker, base-matched hard negatives). |
-| `04_evaluate_candidate_classifier.py` | M3-R anti-circular head-to-head vs base. |
+| `04_evaluate_candidate_classifier.py` | M3-R anti-circular head-to-head vs base, plus the pooled against within-gene AUC of both rankings. |
 | `_m3_novel_eval.py` | Metric library shared by the M3 evaluators (self-test: `python examples/meta_layer/m3/_m3_novel_eval.py`). |
 | `ops_train_m3_pod.sh`, `ops_eval_m3_novel_pod.sh` | Pod runners: train M3-S, build the evaluation feature cache. |
 
