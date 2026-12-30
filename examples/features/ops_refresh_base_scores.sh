@@ -20,7 +20,8 @@
 #   INPUT_DIR     raw predictions                          (default: from the model registry)
 #   BACKUP_DIR    where to copy the tables first           (default: no copy)
 #
-# Needs about 8 GB of memory for the largest chromosome and no GPU.
+# No GPU is needed. Memory follows the largest chromosome: all 24 chromosomes took
+# 24 minutes and peaked at 29 GB (file cache included) on a machine with a 50 GB limit.
 set -euo pipefail
 
 PYTHON=${PYTHON:-python}
