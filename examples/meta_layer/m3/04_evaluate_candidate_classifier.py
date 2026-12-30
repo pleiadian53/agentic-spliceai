@@ -69,6 +69,8 @@ def main() -> int:
     ap.add_argument("--model-dir", type=Path, default=REPO / "output/meta_layer/m3r_candidate_refiner")
     ap.add_argument("--output-dir", type=Path, default=REPO / "output/meta_layer/m3_eval_d1")
     ap.add_argument("--min-base", type=float, default=0.01, help="candidate pool: max(donor,acceptor) prob >")
+    ap.add_argument("--feature-dir", type=Path, default=FEATURE_DIR,
+                    help="per-chromosome feature tables (analysis_sequences_chr*.parquet)")
     args = ap.parse_args()
 
     booster = xgb.Booster()
@@ -85,7 +87,7 @@ def main() -> int:
     # ── Candidate pool: test-chrom feature-parquet positions ─────────────
     frames = []
     for c in test_chroms:
-        p = FEATURE_DIR / f"analysis_sequences_chr{c}.parquet"
+        p = args.feature_dir / f"analysis_sequences_chr{c}.parquet"
         if p.exists():
             frames.append(pl.read_parquet(p))
     cand = pl.concat(frames, how="diagonal")

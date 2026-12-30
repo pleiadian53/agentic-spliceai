@@ -69,10 +69,10 @@ def _norm_keys(df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def load_features() -> pl.DataFrame:
+def load_features(feature_dir: Path = FEATURE_DIR) -> pl.DataFrame:
     """All 24 feature parquets, chrom normalised to bare, with the proposing score."""
     frames = []
-    for p in sorted(FEATURE_DIR.glob("analysis_sequences_chr*.parquet")):
+    for p in sorted(feature_dir.glob("analysis_sequences_chr*.parquet")):
         frames.append(pl.read_parquet(p))
     # Column ORDER differs across per-chrom parquets → align by name (diagonal).
     df = pl.concat(frames, how="diagonal")
@@ -129,10 +129,12 @@ def main() -> int:
     ap.add_argument("--n-bins", type=int, default=25, help="base-score histogram bins")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--feature-dir", type=Path, default=FEATURE_DIR,
+                    help="per-chromosome feature tables (analysis_sequences_chr*.parquet)")
     args = ap.parse_args()
 
     print("Loading feature parquets (24 chroms)...")
-    feat = load_features()
+    feat = load_features(args.feature_dir)
     print(f"  {feat.height:,} feature positions")
 
     pos_pool = _norm_keys(pl.read_parquet(M3_LABELS / "positives_pooled.parquet"))

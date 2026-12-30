@@ -38,12 +38,13 @@ When a doc or note names a script, it names the folder too (`m3/01_evaluate_m3_n
 | `02_evaluate_sequence_model.py` | Held-out meta-vs-base evaluation (M1-S; M2-S canonical yardstick). Supports FASTA inference, ablation, calibration. |
 | `03_junction_coverage_audit.py` | GTEx junction coverage of annotated sites (feeds M2 and the M3 label workflow). |
 | `ops_bootstrap_pod.sh` | Links a pod's `data/` and `output/` to the network volume; sourced by every pod runner. |
+| `ops_rerun_tabular_models.sh` | Re-runs everything that reads the per-position feature tables (M1-P with its ablations, calibration, M3-R) against one tables folder; use after the tables change. |
 
 ### `m1/`: canonical sites
 
 | Script | Purpose |
 |--------|---------|
-| `01_xgboost_baseline.py` | M1-P position-level XGBoost baseline. |
+| `01_xgboost_baseline.py` | M1-P position-level XGBoost baseline; `--ablation` also trains three reduced feature sets on the same gene split. |
 | `02_calibration_analysis.py` | Reliability / ECE of base vs meta probabilities. |
 | `03_modality_ablation.py` | M1-P leave-one-modality-out contribution. |
 | `ops_train_m1s_pod.sh`, `ops_eval_m1s_pod.sh`, `ops_ablation_m1s_pod.sh` | Pod runners: train M1-S (`shared/01_train_sequence_model.py`), evaluate it and run channel ablations (`shared/02_evaluate_sequence_model.py`). |
