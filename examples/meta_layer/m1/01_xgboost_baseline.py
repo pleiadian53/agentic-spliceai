@@ -104,6 +104,39 @@ def train_xgboost(
 # ── Evaluation ─────────────────────────────────���─────────────────────
 
 
+def best_f1_operating_point(y_true: np.ndarray, score: np.ndarray) -> dict:
+    """The threshold at which one class's F1 is highest, with the errors made there.
+
+    Splice sites are rare, so a fixed cutoff says little. Each model is read at
+    its own best threshold instead, which makes error counts comparable between
+    models whose scores are distributed differently.
+
+    Args:
+        y_true: 1 where the position belongs to the class, 0 elsewhere.
+        score: the model's probability for that class at each position.
+
+    Returns:
+        ``threshold``, ``f1``, ``precision``, ``recall``, and the counts ``fn``
+        (class members scored below the threshold) and ``fp`` (others scored at
+        or above it).
+    """
+    from sklearn.metrics import precision_recall_curve
+
+    precision, recall, thresholds = precision_recall_curve(y_true, score)
+    f1 = 2 * precision[:-1] * recall[:-1] / np.maximum(precision[:-1] + recall[:-1], 1e-12)
+    k = int(np.argmax(f1))
+    called = score >= thresholds[k]
+    tp = int((called & (y_true == 1)).sum())
+    return {
+        "threshold": float(thresholds[k]),
+        "f1": float(f1[k]),
+        "precision": float(precision[k]),
+        "recall": float(recall[k]),
+        "fn": int(y_true.sum()) - tp,
+        "fp": int(called.sum()) - tp,
+    }
+
+
 def evaluate(
     model: "xgboost.XGBClassifier",
     X_test: np.ndarray,
@@ -136,6 +169,8 @@ def evaluate(
 
     accuracy = accuracy_score(y_test, y_pred)
     cm = confusion_matrix(y_test, y_pred)
+    best_f1 = {name: best_f1_operating_point((y_test == i).astype(int), y_proba[:, i])
+               for i, name in enumerate(target_names[:2])}
 
     # Feature importance
     importances = model.feature_importances_
@@ -166,9 +201,15 @@ def evaluate(
     for rank, (fname, imp) in enumerate(top_features, 1):
         print(f"    {rank:2d}. {fname:40s} {imp:.4f}")
 
+    print("\n  At each class's own best-F1 threshold:")
+    for name, op in best_f1.items():
+        print(f"    {name:9s} threshold {op['threshold']:.3f}  F1 {op['f1']:.4f}  "
+              f"missed {op['fn']:,}  false calls {op['fp']:,}")
+
     return {
         "accuracy": float(accuracy),
         "pr_aucs": {k: float(v) for k, v in pr_aucs.items()},
+        "best_f1": best_f1,
         "confusion_matrix": cm.tolist(),
         "top_features": top_features,
         "classification_report": report,
@@ -196,6 +237,7 @@ def summarize_errors(results: dict, n_features: int, best_iter: int, elapsed: fl
         "n_features": n_features,
         "accuracy": results["accuracy"],
         "pr_aucs": results["pr_aucs"],
+        "best_f1": results["best_f1"],
         "donor_fn": int(cm[0][2]),
         "acceptor_fn": int(cm[1][2]),
         "total_fn": int(cm[0][2] + cm[1][2]),
@@ -449,6 +491,7 @@ def main() -> int:
         "best_iteration": int(model.best_iteration),
         "accuracy": results["accuracy"],
         "pr_aucs": results["pr_aucs"],
+        "best_f1": results["best_f1"],
         "confusion_matrix": results["confusion_matrix"],
         "top_features": results["top_features"],
     }

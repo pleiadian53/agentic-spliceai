@@ -465,6 +465,16 @@ def main() -> int:
 
     metrics_path = args.output_dir / "benchmark_metrics.json"
     metrics["checkpoint"] = str(args.checkpoint)
+    # Record how the run was configured. The multimodal setting changes the meta
+    # scores, and without it in the file two runs cannot be told apart afterwards.
+    metrics["config"] = {
+        "multimodal": not args.no_multimodal,
+        "score_radius": args.score_radius,
+        "base_model": args.base_model,
+        "clinvar": str(args.clinvar) if args.clinvar else None,
+        "min_stars": args.min_stars,
+        "max_variants": args.max_variants,
+    }
     with open(metrics_path, "w") as f:
         json.dump(metrics, f, indent=2)
     print(f"  Metrics: {metrics_path}")
