@@ -138,6 +138,7 @@ All four answers match. Two details are worth noticing:
 
 - **Nothing had to be chosen.** D1 has two partners, A2 and A3, and the rule never asks which one to compare against. Every read that splices at D1 is a vote for it, wherever the read lands.
 - **A2 and D2 agree, but they are two separate measurements.** A2 compares J1 with J3. D2 compares J2 with J3. In real data J1 and J2 are never exactly equal, so the two numbers come out close, not identical.
+- **No event type is needed.** The rule never asks what kind of splicing pattern the region forms. It needs the junctions observed around the site, and one geometric fact computed from them that 1.5 introduces. Which pattern the region forms is read off the usage afterwards, in 1.8, not supplied beforehand.
 
 ## 1.5 The outcome a junction read cannot show: passing through
 
@@ -214,6 +215,17 @@ The rule is exact on the examples above. On real data it rests on four limits, a
 
 With the rule in hand, each familiar splicing pattern leaves a recognisable mark on per-site usage. The numbers below come from running small hand-built examples through the label builder.
 
+**The order matters, and it is the opposite of the usual one.** A natural assumption is that you must know which pattern a site sits in before you can compute its usage, since D1 in a cassette exon surely behaves differently from the first donor of a two-donor exon. Usage is computed without any such label, and the patterns below are what you read off the result.
+
+What differs between those two cases is not the formula but which junctions are nearby, and therefore which reads land in `n`:
+
+| Site | Its shortest observed intron | Rivals inside it | Usage |
+|---|---|---|---:|
+| D1 in the cassette exon of 1.2 | D1 to A2 | none: D2 lies beyond A2, so J2 stays silent | 1.00 |
+| D1a in the two-donor exon of 1.5 | D1a to A2 | D1b, whose 50 reads become votes against | 0.75 |
+
+This is also why the labels do not start from an event table. The usual approach enumerates cassette, alternative donor, alternative acceptor, mutually exclusive and retained-intron events from an annotation, then applies a formula per type. That is five formulas, and five places for the denominator trap of 1.3 to hide. More decisively for M4: a cryptic exon appears in no annotation, so there is no event to enumerate and no type to assign. The pattern the model is being built to find is exactly the one such a pipeline cannot score.
+
 | Pattern | What per-site usage looks like | Example |
 |---|---|---|
 | Cassette exon | the two outer sites at 1; the two inner sites equal to each other | 1.00, 0.70, 0.70, 1.00 |
@@ -271,7 +283,18 @@ D1    50   50           D1   100    0
 D2    50   50           D2     0  100
 ```
 
-Every row total and every column total is the same before and after, so all four sites have usage 0.50 in both conditions and the per-site track does not move. What changed is the pairing: D1 used to join either acceptor, and now joins only A1. Only the junction table sees it. Note what it does and does not show. It shows which donor pairs with which acceptor. It does not show which junctions sit together on one molecule, which short reads cannot reveal.
+Every row total and every column total is the same before and after, so all four sites have usage 0.50 in both conditions and the per-site track does not move. What changed is the pairing: D1 used to join either acceptor, and now joins only A1. Only the junction table sees it.
+
+This is not a matter of precision. Fix the row totals at 100 and 100 and the column totals at 100 and 100, and every matrix of this form satisfies them:
+
+```
+[   x      100 − x ]
+[ 100 − x    x     ]      any x from 0 to 100
+```
+
+The margins pin down one number and leave one free, and the free one is what moved. For `R` donors and `C` acceptors the margins leave `(R − 1)(C − 1)` degrees of freedom unobserved. So a per-site track is not a blurry view of the pairing. It has no view of it at all.
+
+Note what the junction table does and does not show. It shows which donor pairs with which acceptor. It does not show which junctions sit together on one molecule, which short reads cannot reveal.
 
 So the label has two tables, and [the model](02_model_architecture.md) has an output for each:
 
