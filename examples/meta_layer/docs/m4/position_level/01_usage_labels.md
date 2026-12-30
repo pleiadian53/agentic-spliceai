@@ -1,6 +1,10 @@
 # Predicting where splicing changes, part 1: how much is a splice site used?
 
-When a cell loses a splicing regulator, some splice sites are used more, some are used less, and a few appear that were silent before. The position-level M4 model, M4K-S, is meant to predict this: for any position in a stretch of RNA, and any regulator that has been knocked down, how much the use of that position as a splice site changes.
+Splicing is not fixed. When something disturbs a cell, some splice sites are used more, some are used less, and a few appear that were silent before. The disturbance can be the loss of a splicing regulator, a genetic variant, a drug, or a stress on the cell.
+
+**M4** is the family of models meant to predict these changes: one member for each kind of cause, and one design shared by all of them. This series follows the first member, **M4K-S**. The K stands for knockdown, the experimental removal of a regulator, and the S for a model that reads sequence position by position. M4K-S is meant to predict, for any position in a stretch of RNA and any regulator that has been knocked down, how much the use of that position as a splice site changes.
+
+Knockdowns come first because that is where splicing has been measured at scale in both states, with the regulator and without it. How the same design extends to other causes is the subject of [supplement 2a](02a_general_conditioning.md).
 
 Before a model can learn that, two questions need exact answers.
 
