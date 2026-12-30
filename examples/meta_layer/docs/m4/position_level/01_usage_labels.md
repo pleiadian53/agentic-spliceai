@@ -2,9 +2,9 @@
 
 Splicing is not fixed. When something disturbs a cell, some splice sites are used more, some are used less, and a few appear that were silent before. The disturbance can come from a genetic variant, a drug, a stress on the cell, or the loss of a splicing regulator.
 
-**M4** is the family of models meant to predict these changes: one member for each kind of cause, and one design shared by all of them. This series follows the first member, **M4K-S**. The K stands for knockdown, the experimental removal of a regulator, and the S for a model that reads sequence position by position. M4K-S is meant to predict, for any position in a stretch of RNA and any regulator that has been knocked down, how much the use of that position as a splice site changes.
+**M4** is the family of models meant to predict these changes: one member for each kind of cause, and one design shared by all of them. This series follows the first member, **M4K-S**, where the K stands for knockdown, the experimental removal of a regulator, and the S for a model that reads sequence position by position. M4K-S is meant to predict, for any position in a stretch of RNA and any regulator that has been knocked down, how much the use of that position as a splice site changes.
 
-Knockdowns come first because that is where splicing has been measured at scale in both states, with the regulator and without it. How the same design extends to other causes is the subject of [supplement 2a](02a_general_conditioning.md).
+Knockdowns come first because that is where splicing has been measured at scale in both states, with the regulator and without it. The M4 family is designed so that any factor that changes splicing can be handled in the same way. How the design extends beyond knockdowns is the subject of [supplement 2a](02a_general_conditioning.md).
 
 Before a model can learn that, two questions need exact answers.
 
