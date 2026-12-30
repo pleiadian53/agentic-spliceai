@@ -14,7 +14,7 @@ consume input and produce output:
 pre-sampled positions (~1% of the genome). They require base model scores
 to decide which positions to evaluate, and they output a single 3-class
 prediction per position. These are useful for proving that multimodality
-helps (e.g., M1-P showed 64% FN reduction, 64% FP reduction) but are not
+helps (e.g., M1-P makes half as many errors with the full evidence as with base scores alone) but are not
 practical splice predictors.
 
 **Sequence-level models (M1-S, M2-S, M3-S, M4-S)** follow the same
@@ -529,7 +529,7 @@ ref_probs, alt_probs, delta = model.predict_with_delta(
 | Variant | Status | Key results |
 |---------|--------|-------------|
 | M1-P | **Done** (full-genome, SpliceAI split) | 99.69% acc, 103 features, 6.27M positions |
-| M1-P ablation | **Done** | Multimodal reduces FN -64%, FP -64% vs base-only |
+| M1-P ablation | **Done** | Full evidence halves the errors of base scores alone (misses -69%, false calls -31%, each model at its best-F1 threshold) |
 | M2-P | Planned | `04_m2a_ensembl_vs_mane.py` |
 | M3-P | Planned | `05_m3_novel_prediction.py` |
 

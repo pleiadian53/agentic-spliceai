@@ -135,10 +135,12 @@ nav:
       - Meta Layer:
           - Overview: results/meta_layer/README.md
           - M1 — Canonical: results/meta_layer/m1_canonical.md
+          - "M1-P — Which evidence matters": results/meta_layer/m1p_tabular_baseline.md
           - M2 — Alternative: results/meta_layer/m2_alternative.md
           - "M2 — Which annotations cover what": results/meta_layer/m2_annotations.md
           - "M2 — What carries the result": results/meta_layer/m2_ablation.md
           - M3 — Novel: results/meta_layer/m3_novel.md
+      - Variant Analysis: results/variant_analysis/README.md
   - Architecture:
       - Overview: architecture/README.md
       - Workflow: architecture/workflow.md

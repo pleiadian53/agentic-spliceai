@@ -69,7 +69,7 @@ Three things to take from this.
 ## 5. What is open
 
 - **Which evidence channel carries the refinement** has not been measured for M1 on the current evaluation protocol. The equivalent study for M2-S is on the [modality attribution page](m2_ablation.md), and its conclusion should not be assumed to transfer, since the tasks differ.
-- **A tabular baseline exists** (`M1-P`, an XGBoost model over a per-position feature table) and is useful for feature-importance work. It is evaluated on sampled positions under a different protocol, so its numbers are not comparable with the table above and are kept with the [feature engineering notes](../../multimodal_feature_engineering/feature_catalog.md).
+- **A tabular baseline exists** (`M1-P`, an XGBoost model over a per-position feature table) and is useful for feature-importance work. It is evaluated on sampled positions under a different protocol, so its numbers are not comparable with the table above. They are on [their own page](m1p_tabular_baseline.md), which uses the model to ask which kinds of evidence matter.
 
 ## Reproducing this
 

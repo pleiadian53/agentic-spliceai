@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 324" width="860" height="324" role="img" aria-labelledby="t d">
+<title id="t">M1-P: errors made with four sets of evidence</title>
+<desc id="d">Four rows, one per set of input columns, each with two bars: splice sites missed and false calls, counted at that model's own best-F1 threshold. Base scores only: 5,185 missed and 4,515 false calls. Adding conservation: 3,873 and 3,448. Everything except junction reads: 3,635 and 3,630. The full stack: 1,588 missed and 3,133 false calls.</desc>
+<rect width="860" height="324" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">M1-P: ERRORS WITH FOUR SETS OF EVIDENCE, EACH MODEL AT ITS OWN BEST THRESHOLD</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<rect x="560" y="56" width="12" height="10" rx="2" fill="#f39c12" />
+<text x="578" y="65" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >splice sites missed</text>
+<rect x="700" y="56" width="12" height="10" rx="2" fill="#e74c3c" />
+<text x="718" y="65" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >false calls</text>
+<text x="24" y="105" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >Base scores only</text>
+<text x="24" y="120" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >50 columns</text>
+<rect x="240" y="92" width="470.0" height="14" rx="2" fill="#f39c12" />
+<text x="718.0" y="103" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" >5,185</text>
+<rect x="240" y="110" width="409.3" height="14" rx="2" fill="#e74c3c" />
+<text x="657.3" y="121" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" >4,515</text>
+<text x="24" y="161" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >+ conservation</text>
+<text x="24" y="176" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >59 columns</text>
+<rect x="240" y="148" width="351.1" height="14" rx="2" fill="#f39c12" />
+<text x="599.1" y="159" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" >3,873</text>
+<rect x="240" y="166" width="312.5" height="14" rx="2" fill="#e74c3c" />
+<text x="560.5" y="177" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" >3,448</text>
+<text x="24" y="217" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >Everything but junction reads</text>
+<text x="24" y="232" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >91 columns</text>
+<rect x="240" y="204" width="329.5" height="14" rx="2" fill="#f39c12" />
+<text x="577.5" y="215" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" >3,635</text>
+<rect x="240" y="222" width="329.0" height="14" rx="2" fill="#e74c3c" />
+<text x="577.0" y="233" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" >3,630</text>
+<text x="24" y="273" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >Full stack</text>
+<text x="24" y="288" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >103 columns</text>
+<rect x="240" y="260" width="143.9" height="14" rx="2" fill="#f39c12" />
+<text x="391.9" y="271" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" >1,588</text>
+<rect x="240" y="278" width="284.0" height="14" rx="2" fill="#e74c3c" />
+<text x="532.0" y="289" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" >3,133</text>
+</g>
+</svg>

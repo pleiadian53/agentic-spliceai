@@ -79,8 +79,8 @@ is more important than any single feature modality.
 
 Removing junction channels drops FN reduction from 93% to 50.6% — a 42
 percentage point loss.  This is consistent with the XGBoost M1-P ablation,
-where junction is the largest evidence modality by SHAP importance (10.7% of
-total) and `junction_has_support` is the top-ranked feature outside the base scores.
+where junction reads are the largest kind of evidence by SHAP importance after
+the base scores (12.6% of the total).
 
 Junction evidence directly indicates whether the spliceosome acts at a
 position.  It provides independent biological validation that no other

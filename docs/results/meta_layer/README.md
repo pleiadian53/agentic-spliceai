@@ -66,6 +66,7 @@ Naming follows `<variant>.<architecture>.<corpus>`, set out in the [naming conve
 ## Pages
 
 - **[M1, canonical sites](m1_canonical.md)**: does refining help where the base model is already strong?
+    - supplement: **[M1-P, a tabular baseline](m1p_tabular_baseline.md)**: which kinds of evidence matter, and by how much?
 - **[M2, alternative sites](m2_alternative.md)**: finding the sites a reference transcript leaves out.
     - supplement: **[which annotations cover what](m2_annotations.md)**: what the base models were trained on, and why half the target set is non-coding genes.
     - supplement: **[what carries the M2 result](m2_ablation.md)**: the evidence, or the broader annotation?

@@ -124,7 +124,7 @@ data_preparation via
 - **Scale verified**: 24/24 chromosomes complete (2.88 GB total, 116-column parquet each: feature columns plus metadata and base-probability fields)
 - **Location**: `data/mane/GRCh38/openspliceai_eval/analysis_sequences/`
 - **Alignment**: position-level verification via `verification.py`
-- **Downstream impact**: on M1-P XGBoost, junction is the largest evidence modality by SHAP after the base scores (10.7%), with `junction_has_support` the top-ranked feature outside them; adding the junction columns cuts false negatives by 54% and false positives by 45%
+- **Downstream impact**: on M1-P XGBoost, junction reads are the largest kind of evidence by SHAP after the base scores (12.6%); adding the junction columns removes 56% of the remaining missed sites and 14% of the false calls ([M1-P results](../../results/meta_layer/m1p_tabular_baseline.md))
 - **Feature catalog**: [docs/multimodal_feature_engineering/feature_catalog.md](../../multimodal_feature_engineering/feature_catalog.md)
 
 ## Maturity tier and signals

@@ -86,6 +86,8 @@ Agentic-SpliceAI finds RNA isoforms that gene annotations do not contain. The sp
 | --- | --- |
 | [results/README.md](results/README.md) | Index of all measured results, by layer, and how results are reported |
 | [results/meta_layer/README.md](results/meta_layer/README.md) | Meta-layer results: M1 canonical, M2 alternative, M3 novel, against the base model |
+| [results/meta_layer/m1p_tabular_baseline.md](results/meta_layer/m1p_tabular_baseline.md) | M1-P, a tabular baseline: which kinds of evidence matter, and by how much |
+| [results/variant_analysis/README.md](results/variant_analysis/README.md) | Variant scoring on ClinVar and MutSpliceDB: base model, M1-S and M2-S |
 
 ### Meta Layer
 

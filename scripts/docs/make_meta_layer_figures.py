@@ -1518,3 +1518,87 @@ svg("architecture-data-flow.svg", 312,
     "analysis and novel site ranking, and are passed to the agentic layer, which is planned and drawn dashed, with a "
     "dashed arrow back to the meta layer for new evidence and retraining.",
     "HOW DATA MOVES BETWEEN THE LAYERS", b)
+
+# ───────────────────────── 41. M1-P: errors by feature set, each at its own best threshold ─────────────────────────
+M1P_SETS = [("Base scores only", "50 columns", 5185, 4515), ("+ conservation", "59 columns", 3873, 3448),
+            ("Everything but junction reads", "91 columns", 3635, 3630), ("Full stack", "103 columns", 1588, 3133)]
+FN_C, FP_C = "#f39c12", "#e74c3c"
+b = [rect(560, 56, 12, 10, FN_C, None, 0, 2), t(578, 65, "splice sites missed", 10, MID),
+     rect(700, 56, 12, 10, FP_C, None, 0, 2), t(718, 65, "false calls", 10, MID)]
+for k, (name, cols, fn, fp) in enumerate(M1P_SETS):
+    y = 92 + k * 56
+    b += [t(24, y + 13, name, 11.5, INK, 700), t(24, y + 28, cols, 9.8, MUTE)]
+    for j, (v, colour) in enumerate(((fn, FN_C), (fp, FP_C))):
+        w = round(v / 5185 * 470, 1)
+        b += [rect(240, y + j * 18, w, 14, colour, None, 0, 2), t(240 + w + 8, y + j * 18 + 11, f"{v:,}", 10.5, INK, 700)]
+svg("m1p-errors-by-feature-set.svg", 324,
+    "M1-P: errors made with four sets of evidence",
+    "Four rows, one per set of input columns, each with two bars: splice sites missed and false calls, counted at that "
+    "model's own best-F1 threshold. Base scores only: 5,185 missed and 4,515 false calls. Adding conservation: 3,873 and "
+    "3,448. Everything except junction reads: 3,635 and 3,630. The full stack: 1,588 missed and 3,133 false calls.",
+    "M1-P: ERRORS WITH FOUR SETS OF EVIDENCE, EACH MODEL AT ITS OWN BEST THRESHOLD", b)
+
+# ───────────────────────── 42. M1-P: share of the decision by kind of evidence ─────────────────────────
+SHAP_SHARE = [("base scores", 71.5, BASE_C), ("junction reads", 12.6, GREEN), ("gene position and GC", 5.0, "#64748b"),
+              ("conservation", 4.4, BLUE), ("histone marks", 3.7, VIOLET), ("accessibility and RBP", 2.7, "#cbd5e1")]
+b, x = [], 24.0
+for k, (name, share, colour) in enumerate(SHAP_SHARE):
+    w = share / 99.9 * 812
+    b.append(rect(round(x, 1), 62, round(w, 1), 34, colour, "#ffffff", 1.2, 3))
+    if share > 12:
+        b.append(t(x + w / 2, 84, f"{name} {share}%", 11.5, "#ffffff" if colour != BASE_C else INK, 700, "middle"))
+    x += w
+for k, (name, share, colour) in enumerate(SHAP_SHARE[1:]):
+    lx = 24 + k * 156
+    b += [rect(lx, 118, 11, 11, colour, None, 0, 2), t(lx + 17, 128, f"{name} {share}%", 10.5, MID)]
+svg("m1p-shap-share.svg", 150,
+    "M1-P: how much of the decision each kind of evidence carries",
+    "One bar divided by share of SHAP importance: base scores 71.5 percent, junction reads 12.6, gene position and GC content 5.0, "
+    "conservation 4.4, histone marks 3.7, and chromatin accessibility with RBP binding 2.7.",
+    "M1-P: SHARE OF THE DECISION CARRIED BY EACH KIND OF EVIDENCE", b)
+
+# ───────────────────────── 43. scoring a variant: reference against alternate ─────────────────────────
+VX, S1, S2 = 430, 380, 520          # variant, the site that weakens, the site that appears
+b = [rect(VX - 150, 58, 300, 214, "#f8fafc", None, 0, 6), t(VX, 286, "the scoring window: 50 nucleotides either side of the variant", 10, MUTE, 400, "middle"),
+     line(VX, 58, VX, 272, RED, 1.2, 'stroke-dasharray="4 4"'), t(VX, 52, "the variant", 10.5, RED_D, 700, "middle")]
+for k, (label, bars) in enumerate((("reference", ((S1, 0.95),)), ("alternate", ((S1, 0.20), (S2, 0.60))))):
+    y0 = 126 + k * 66
+    b += [t(24, y0 - 20, label, 11.5, INK, 700), t(24, y0 - 6, "donor score along the sequence", 9.8, MUTE), line(200, y0, 836, y0, LINE, 1.2)]
+    for x, v in bars:
+        b += [line(x, y0, x, round(y0 - 50 * v, 1), BLUE, 5), t(x, round(y0 - 50 * v - 6, 1), f"{v:.2f}", 10, BLUE_D, 700, "middle")]
+y0 = 246
+b += [t(24, y0 - 14, "difference", 11.5, INK, 700), t(24, y0, "alternate minus reference", 9.8, MUTE), line(200, y0, 836, y0, LINE, 1.2),
+      line(S1, y0, S1, y0 + 22, AMBER, 5), t(S1 - 10, y0 + 19, "−0.75  a site is lost", 10, INK, 700, "end"),
+      line(S2, y0, S2, y0 - 18, GREEN, 5), t(S2 + 10, y0 - 8, "+0.60  a site is gained", 10, INK, 700),
+      t(836, 76, "the variant's score: 0.75", 11, INK, 700, "end"), t(836, 91, "the largest change in the window", 9.8, MUTE, 400, "end")]
+svg("variant-delta-scoring.svg", 300,
+    "Scoring a variant: the model is run on the reference and on the alternate sequence",
+    "Three rows along the same stretch of sequence. Reference: one donor site scoring 0.95. Alternate, with one nucleotide "
+    "changed: that site drops to 0.20 and a new one appears nearby at 0.60. Difference: minus 0.75 at the first site, a "
+    "loss, and plus 0.60 at the second, a gain. A shaded window of 50 nucleotides either side of the variant contains "
+    "both, and the variant's score is the largest change inside it, 0.75.",
+    "SCORING A VARIANT: REFERENCE AGAINST ALTERNATE", b)
+
+# ───────────────────────── 44. variant benchmarks: the two results ─────────────────────────
+ROWS = [("Base model", None, 0.7537, 52.3), ("M1-S", "evidence on", 0.7479, 49.3), ("M1-S", "evidence off", 0.7535, 79.6),
+        ("M2-S", "evidence on", 0.7503, 71.7), ("M2-S", "evidence off", 0.7456, 68.3)]
+b = [t(170, 70, "ClinVar: pathogenic ranked above benign", 11.5, INK, 700), t(170, 85, "ROC-AUC, 0.5 is chance", 9.8, MUTE),
+     t(520, 70, "MutSpliceDB: consequence named correctly", 11.5, INK, 700), t(520, 85, "share of 442 variants", 9.8, MUTE)]
+for k, (name, mode, auc, conc) in enumerate(ROWS):
+    y = 104 + k * 34
+    colour = "#94a3b8" if mode is None else (BLUE if mode.endswith("on") else "#9db8d2")
+    b += [t(24, y + 14, name, 11.5, INK, 700)] + ([t(72, y + 14, mode, 9.8, MUTE)] if mode else [])
+    w1 = round((auc - 0.5) / 0.3 * 270, 1)
+    b += [rect(170, y, w1, 20, colour, None, 0, 2), t(170 + w1 + 8, y + 14, f"{auc:.3f}", 10.5, INK, 700)]
+    w2 = round(conc / 100 * 270, 1)
+    b += [rect(520, y, w2, 20, colour, None, 0, 2), t(520 + w2 + 8, y + 14, f"{conc:.0f}%", 10.5, INK, 700)]
+for x0, ticks in ((170, (("0.5", 0), ("0.6", 90), ("0.7", 180), ("0.8", 270))), (520, (("0", 0), ("50%", 135), ("100%", 270)))):
+    b.append(line(x0, 276, x0 + 270, 276, RULE, 1))
+    b += [t(x0 + dx, 291, lab, 9.5, MUTE, 400, "middle") for lab, dx in ticks]
+svg("variant-benchmark-results.svg", 304,
+    "Variant benchmarks: ranking on ClinVar and naming the consequence on MutSpliceDB",
+    "Two panels with five rows each: the base model, M1-S with its evidence channels on and off, and M2-S with them on "
+    "and off. Left, ClinVar ROC-AUC: 0.754, 0.748, 0.754, 0.750 and 0.746, all within 0.008 of each other. Right, the "
+    "share of MutSpliceDB variants whose splicing consequence is named correctly: base 52 percent, M1-S 49 percent with "
+    "evidence on and 80 percent with it off, M2-S 72 percent with it on and 68 percent with it off.",
+    "VARIANT BENCHMARKS: RANKING BY PATHOGENICITY, AND NAMING THE CONSEQUENCE", b)

@@ -1,6 +1,6 @@
 # M4 — Mutation-Induced Arm: Status, Results, and the Label-Granularity Ceiling
 
-**Date:** 2026-07-29 · **Scope:** the *mutation-induced* half of M4 — score a variant, predict the
+**Date:** 2026-07-29, benchmark numbers updated 2026-12-30 · **Scope:** the *mutation-induced* half of M4 — score a variant, predict the
 splicing change it causes, and (aspirationally) whether that change is pathogenic.
 
 > **Not to be confused with the other M4 arm.** M4 has two halves that share a name and little else:
@@ -19,9 +19,10 @@ splicing change it causes, and (aspirationally) whether that change is pathogeni
 - Variant Δ-scoring **works and is shipped** (Phase 1A/1B): ref-vs-alt scoring, SpliceAI-convention
   `DS_DG/DL/AG/AL`, and a rule-based splice-consequence classifier.
 - On **pathogenicity ranking the meta layer does not beat the base model** — ClinVar ROC-AUC
-  **0.754 (base)** vs **0.753 (M2-S)**. That is not a tuning failure; it is architectural (§3).
+  **0.754 (base)** vs **0.750 (M2-S)** and **0.748 (M1-S)**. That is not a tuning failure; it is architectural (§3).
 - Where the meta layer *does* win is **consequence concordance** — *what kind* of splicing change —
-  M2-S **72.1%** vs M1-S **50.7%** on MutSpliceDB.
+  M2-S **72%** against **52%** for the base model on MutSpliceDB. M1-S depends on whether the evidence
+  channels are on (49%) or off (80%), which is not yet understood.
 - The historic "delta as a feature in a pathogenicity classifier" idea is **designed but never run**
   (ROADMAP Phase 8.3). The archived 2025 attempts at a learned variant classifier topped out at
   **ROC-AUC 0.58–0.61**.
@@ -57,57 +58,39 @@ Pipeline: [`01_single_variant_delta.py`](../01_single_variant_delta.py) →
 [`04_mutsplicedb_benchmark.py`](../04_mutsplicedb_benchmark.py).
 Ranking score = `max_delta_within_radius(50)` (matches OpenSpliceAI's `dist_var=50`).
 
+**Current numbers (2026-12-30 run: promoted models, minus-strand annotation fix in place, radius 50,
+evidence channels on and off, configuration recorded in each `benchmark_metrics.json`).** The full
+tables and how to read them are on the
+[variant analysis results page](../../../docs/results/variant_analysis/README.md); outputs are in
+`output/m4_benchmarks_2026-12/`.
+
 **ClinVar — pathogenic vs benign** (splice-filtered, N=2,059; 1,581 path / 478 benign; prevalence 76.8%):
 
-| Model | ROC-AUC | PR-AUC | Sens@0.5 |
-|-------|--------:|-------:|---------:|
-| **Base (OpenSpliceAI)** | **0.754** | 0.924 | 0.476 |
-| M1-S v2 | 0.734 | 0.916 | 0.418 |
-| M2-S v2 | 0.753 | 0.923 | 0.386 |
+| Model | Evidence channels | ROC-AUC | PR-AUC |
+|-------|-------------------|--------:|-------:|
+| **Base (OpenSpliceAI)** | | **0.754** | 0.924 |
+| M1-S | on / off | 0.748 / 0.753 | 0.923 / 0.920 |
+| M2-S | on / off | 0.750 / 0.746 | 0.919 / 0.918 |
 
-Unfiltered ClinVar (N=11,310): base **0.666**, M1-S 0.662, M2-S 0.632.
+PR-AUC's floor is the prevalence (0.768 here), so read it against that. Unfiltered ClinVar was not
+re-run.
 
-!!! warning "Quote lift, not raw PR-AUC"
-    PR-AUC's baseline **is the prevalence** (0.768 here), so 0.92 looks impressive and mostly is not.
-    Lift over baseline: base **+0.254 ROC / +0.156 PR**. Raw PR-AUC is not comparable across benchmarks
-    with different prevalences.
+**MutSpliceDB — consequence concordance** (N=442 scored, 425 resolved from HGVS; 429 intron retention,
+13 with no recorded effect):
 
-**MutSpliceDB — consequence concordance** (N=434 scored; RNA-seq-validated):
+| Model | Evidence channels on | Evidence channels off |
+|-------|---------------------:|----------------------:|
+| Base (OpenSpliceAI) | 52.3% | 52.3% |
+| M1-S | 49.3% | 79.6% |
+| M2-S | 71.7% | 68.3% |
 
-| Era | Checkpoints | M1-S | M2-S |
-|-----|-------------|-----:|-----:|
-| v2 sweep (2026-04-15) | `m1s_v2_logit_blend` / `m2s_v2` | 0.447 | 0.680 |
-| **v4** | `m1s_v4_cleanannot` / `m2s_v4_cleanannot` | **0.5069** | **0.7212** |
-| v4 + HGVS resolver | same | 0.5069 | 0.7212 (unchanged) |
+The base model's concordance is new: the same rule-based classifier is now run on the base model's
+scores. The metric is lenient by construction (`intron_retention` matches any of five predicted
+labels), and the set is one class, so it is a coarse check. The dependence of M1-S on the evidence
+channels is open: they are identical for both alleles, yet they move the label.
 
-The **+21 pt M2-vs-M1 gap** is the real signal here: the alternative-site model classifies *what kind*
-of splicing change far better. Note the metric is lenient by construction — `intron_retention` matches
-any of five predicted labels, while `exon_skipping` matches only itself.
-
-!!! warning "Two corrections pending on the concordance row (2026-08-12) — do not quote it as final"
-    **1. An annotation bug it was computed under, now fixed.**
-    `GeneStructure.donor_positions()` / `acceptor_positions()` sorted exons by *genomic*
-    start and dropped the terminal one, which is transcript order only on the plus strand.
-    Every minus-strand gene therefore had exactly one donor and one acceptor wrong (MYBPC3
-    33/34, BRCA1 21/22, ABCC4 29/30), and those lists feed the consequence classifier.
-    A controlled A/B (same day, same device, multimodal off, only the fix toggled) gives
-    **M1-S +2.06 pts, M2-S +1.37 pts**, with zero delta scores moved and **every flip on the
-    minus strand** — exactly what the mechanism predicts. See
-    `meta_layer/BACKLOG.md` §10.
-
-    **2. The configuration was never recorded, and it is not what it looks like.**
-    These runs used **multimodal features ON**: `run_benchmark(use_multimodal=False)` is only
-    the *function* default, while `main()` passes `not args.no_multimodal` (CLI default
-    **True**) and the pod orchestrator supplies `--bigwig-cache` without `--no-multimodal`.
-    Re-running locally with them **off** moves `meta_max_delta` by a median of 0.04–0.06 on
-    202–235 of 434 rows while leaving `base_max_delta` alone (median 1.4e-5), and **inverts
-    this table's ordering**: M1-S 50.7% → 80.3%, M2-S 72.1% → 68.9%.
-
-    So the +21 pt M2-over-M1 gap below may be **conditional on the multimodal channels**,
-    which would sit oddly beside §3's conclusion that they are dead weight for variants.
-    Neither correction can be applied by arithmetic; both need a re-run under the published
-    configuration. `benchmark_metrics.json` should record the multimodal setting alongside
-    `checkpoint` — that omission is why this took a full diagnosis rather than one glance.
+Earlier numbers, for the record: the v2 sweep (2026-04-15) gave M1-S 44.7% / M2-S 68.0%, and the first
+run on the promoted models gave 50.7% / 72.1% with the channels on, before the minus-strand fix.
 
 ---
 
@@ -225,14 +208,14 @@ still needing liftover.
 
 - **Benchmark composition.** ~89% of ClinVar pathogenic variants are non-splicing mechanisms → a hard
   PR-AUC floor (~0.72 unfiltered) that no splice model can beat. MutSpliceDB is ~all intron retention,
-  so the exon-skipping arm (M1-S 2/7, M2-S 1/7 in the v4 run) is statistically meaningless.
+  and the current table has no second class of effect at all, so nothing can be said about exon skipping.
 - **OOD genes.** Variants in genes thinly represented in MANE produce little signal — PYGB (paper
   Δ=0.77, ours 0.096), CDC25B (paper Δ=0.82, ours **0.005**).
 - **No isoform fraction.** Δ says *whether* splicing changes, never *how much* — a Δ of 0.9 does not
   distinguish 10% from 90% of transcripts.
 - **Reading-frame analysis is stubbed** — CDS extraction works, frame-preservation logic does not.
 - **Calibration trade-off.** M2-S's softer temperature costs it at strict thresholds (detection @
-  |Δ|≥0.8: M2-S 0.48 vs M1-S 0.75 vs base 0.76) → for strict-threshold confirmation, prefer the base model.
+  |Δ|≥0.8: M2-S 0.47 vs M1-S 0.73 vs base 0.74) → for strict-threshold confirmation, prefer the base model.
 - **The meta layer cannot override a confident base "no splice" call**, which caps the OOD cases above.
 
 ---
@@ -243,7 +226,7 @@ still needing liftover.
 |-------|------|--------|
 | 8.1A | Variant Δ scoring | ✅ Done |
 | 8.1B | Splice-consequence classification | ✅ Done (reading-frame stubbed) |
-| 8.2 | ClinVar + MutSpliceDB benchmarks + radius sweep | ✅ Done — **but ClinVar was never re-run on v4** (all ClinVar numbers are v2-era) |
+| 8.2 | ClinVar + MutSpliceDB benchmarks + radius sweep | ✅ Done; re-run on the promoted models 2026-12-30 (splice-filtered ClinVar and MutSpliceDB) |
 | 8.3 | Clinical pathogenicity head | ⬜ Design-only, never implemented |
 | 8.4 | Saturation mutagenesis / SpliceVarDB | ⬜ Planned |
 | 8.5 | Agentic clinical interpretation | ⬜ Planned |

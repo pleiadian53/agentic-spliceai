@@ -10,7 +10,7 @@ Notes and results for **M1**, which asks where the splice sites are that a curat
 
 | Page | What it records |
 |---|---|
-| [`m1p_fullgenome_results.md`](m1p_fullgenome_results.md) | M1-P, the position-level XGBoost baseline on all 24 chromosomes, with feature attribution |
+| [`m1p_fullgenome_results.md`](m1p_fullgenome_results.md) | M1-P, the position-level XGBoost baseline: scripts and outputs. The results are on the [documentation site](../../../../docs/results/meta_layer/m1p_tabular_baseline.md) |
 | [`m1s_v2_logit_blend_results.md`](m1s_v2_logit_blend_results.md) | The decision to blend base and meta scores in logit space. Superseded as a result; kept as the record of that architecture choice |
 | [`m1s_ablation_study.md`](m1s_ablation_study.md) | Which evidence channels the M1-S sequence model relies on, by zeroing each at inference |
 
