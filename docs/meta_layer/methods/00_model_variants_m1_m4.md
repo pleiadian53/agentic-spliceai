@@ -175,7 +175,7 @@ The original design predicted that multimodal evidence would matter more at ever
 That is not what happened.
 
 - For **M2** it holds emphatically. Blanking the evidence channels removes the entire lift over the base model.
-- For **M3** it fails. The same channels add about 0.016 to within-gene novel-site ranking, and a candidate refiner built on them trained to AUC 0.90 and then tied the base model outright.
+- For **M3** it fails. The same channels add about 0.016 to within-gene novel-site ranking, and a candidate refiner built on them trained to AUC 0.88 and then tied the base model outright.
 
 The reason is that conservation, chromatin and binding tracks are measured over windows far wider than the spacing between candidate positions inside a gene, so they barely vary across them. They carry **locus-level** information, which helps answer "is this the kind of place a site occurs" and cannot answer "which base is the site".
 

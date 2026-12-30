@@ -46,7 +46,7 @@ first gives us the catalog the conditional models select over. See
 | C | Architecture + training | **Done** (2026-05-30) — `output/meta_layer/m3_v1`; the M2-S backbone (`concat_fusion` architecture) with `mm_channels=7`, annotated sites masked, confirmed positives 2×. |
 | D | Anti-circular evaluation (Tier 0) | **Done** (2026-07-26) — **M3-v1 is the best novel-site ranker**: D1 P@5 0.335 vs base 0.277; D2 R@20 0.791 vs 0.506. [`m3_eval_D_results.md`](m3_eval_D_results.md) |
 | Tier 1 | Confirmed-only retrain — is label noise the ceiling? | **Done — no.** `m3s_v1_1_confirmed` marginally worse everywhere. |
-| Tier 2 | M3-R candidate refiner — is the task framing the ceiling? | **Done — honest negative.** Trains to AUC 0.90 but ties base; its edge is between-gene, not within-gene. [`m3r_candidate_refiner_results.md`](m3r_candidate_refiner_results.md) |
+| Tier 2 | M3-R candidate refiner — is the task framing the ceiling? | **Done — honest negative.** Trains to AUC 0.88 but ties base; its edge is between-gene, not within-gene. [`m3r_candidate_refiner_results.md`](m3r_candidate_refiner_results.md) |
 | A2 | M1-S zero-shot probe on TDP-43 cryptic catalog | Superseded by Tier 0 (M1-S evaluated head-to-head on D1/D2; it underperforms base) |
 | UI | Novel Site Explorer (`/novel/{gene}`) | **Done** — per-gene ranked candidates in the Bio Lab UI, held-out chromosomes only. |
 

@@ -204,15 +204,15 @@ Before ranking, annotated positions are set-subtracted (their score is set to $-
 
 ### Within-gene vs between-gene: the decomposition that explains M3-R
 
-M3-R trains to an AUC of 0.90, yet it only **ties the base model** on per-gene precision@k. Both facts are true, and a decomposition of the AUC shows how. AUC is the probability that a randomly chosen real site is scored above a randomly chosen artifact, so 0.5 is chance and 1.0 is perfect. It can be computed two ways:
+M3-R trains to an AUC of 0.88, yet it only **ties the base model** on per-gene precision@k. Both facts are true, and a decomposition of the AUC shows how. AUC is the probability that a randomly chosen real site is scored above a randomly chosen artifact, so 0.5 is chance and 1.0 is perfect. It can be computed two ways:
 
 - **Global AUC** pools all candidates from all genes into one ranking.
 - **Within-gene AUC** computes an AUC inside each gene and averages them.
 
 | AUC | Base | M3-R |
 |-----|------|------|
-| Global (pooled across all candidates) | 0.585 | 0.675 (+0.09) |
-| Within-gene (mean of per-gene AUCs) | 0.602 | 0.592 (−0.01) |
+| Global (pooled across all candidates) | 0.578 | 0.677 (+0.10) |
+| Within-gene (mean of per-gene AUCs) | 0.595 | 0.582 (−0.01) |
 
 ![Two genes, each with five candidate positions. The model correctly ranks the gene that contains a real site above the one that does not, but inside that gene the five candidates all carry nearly the same evidence values, so it cannot pick the real position](../../images/m3-within-vs-between-gene.svg)
 
@@ -241,7 +241,7 @@ The value of the ladder is that each negative result is **precisely characterize
 - **M3-v1 (the recognizer) is the best novel-site ranker** and the current within-gene deliverable.
 - **Neither cleaner labels (Tier 1) nor the candidate-refinement reframe (Tier 2) improves within-gene ranking.** This is a fully characterized, reusable negative.
 - **Genome-averaged multimodal tracks are locus-level evidence.** They lift canonical (M1) and alternative (M2) recognition, where part of the question is "what kind of locus is this?". Novel-site *discovery* needs position-level signal that they do not provide.
-- **A repurposable byproduct:** M3-R's global AUC (0.675) is a **gene/locus-triage** signal. It says which genes to search, not which base.
+- **A repurposable byproduct:** M3-R's global AUC (0.677) is a **gene/locus-triage** signal. It says which genes to search, not which base.
 
 ## Further reading
 

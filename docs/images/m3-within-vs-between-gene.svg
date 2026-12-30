@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 354" width="860" height="354" role="img" aria-labelledby="t d">
 <title id="t">Between-gene ranking and within-gene ranking are different skills, and only one of them finds a splice site</title>
-<desc id="d">Two genes are drawn, each with five candidate positions of which one is the real novel splice site. On the left, the model ranks gene A above gene B, correctly identifying which locus is worth searching: that is between-gene skill and it is what the evidence channels provide. On the right, inside gene A the model must pick the real position out of five, and here it fails, because conservation, chromatin and binding tracks hold nearly the same value across every candidate in the gene. The per-gene precision metric only rewards the second skill, which is why a model with a training AUC of 0.90 can tie the base model on the real test.</desc>
+<desc id="d">Two genes are drawn, each with five candidate positions of which one is the real novel splice site. On the left, the model ranks gene A above gene B, correctly identifying which locus is worth searching: that is between-gene skill and it is what the evidence channels provide. On the right, inside gene A the model must pick the real position out of five, and here it fails, because conservation, chromatin and binding tracks hold nearly the same value across every candidate in the gene. The per-gene precision metric only rewards the second skill, which is why a model with a training AUC of 0.88 can tie the base model on the real test.</desc>
 <rect width="860" height="354" fill="#ffffff"/>
 <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
 
-<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" letter-spacing="1.1">WHY A TRAINING AUC OF 0.90 CAN TIE THE BASE MODEL</text>
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" letter-spacing="1.1">WHY A TRAINING AUC OF 0.88 CAN TIE THE BASE MODEL</text>
 <line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4"/>
 
 <!-- LEFT -->
@@ -22,7 +22,7 @@
 <text x="40" y="258" font-size="10.5" fill="#64748b">model score 0.22 &#183; contains none</text>
 
 <rect x="24" y="292" width="380" height="54" rx="4" fill="#f0f7f3"/>
-<text x="40" y="313" font-size="11" fill="#1e7e45" font-weight="700">Pooled AUC 0.675, against the base model's 0.585</text>
+<text x="40" y="313" font-size="11" fill="#1e7e45" font-weight="700">Pooled AUC 0.677, against the base model's 0.578</text>
 <text x="40" y="332" font-size="10.5" fill="#475569">Useful: it says which genes to search.</text>
 
 <line x1="430" y1="60" x2="430" y2="344" stroke="#e2e8f0" stroke-width="1.4"/>
@@ -53,7 +53,7 @@
 <text x="472" y="276" font-size="10.5" fill="#475569">so every position in the gene carries nearly the same value.</text>
 
 <rect x="456" y="292" width="380" height="54" rx="4" fill="#fef9f8"/>
-<text x="472" y="313" font-size="11" fill="#b3291b" font-weight="700">Within-gene AUC 0.592, against the base model's 0.602</text>
+<text x="472" y="313" font-size="11" fill="#b3291b" font-weight="700">Within-gene AUC 0.582, against the base model's 0.595</text>
 <text x="472" y="332" font-size="10.5" fill="#475569">No better than base. This is the skill discovery needs.</text>
 
 </g>

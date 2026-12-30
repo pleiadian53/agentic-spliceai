@@ -112,7 +112,7 @@ receives gradients during training (was stuck at 0.5 in v1).
 the meta-CNN is uncertain, the base model signal dominates. v2 now exceeds the
 base model on alternative sites (0.775 > 0.749).
 
-**Key Insight**: Junction support is the #2 feature by SHAP (31.3%), reducing false negatives by 60-70%.
+**Key Insight**: Junction support is the most informative evidence after the base scores (10.7% of SHAP importance in the M1-P baseline); adding it removes 54% of the remaining false negatives.
 
 **See**:
 - `docs/meta_layer/methods/00_model_variants_m1_m4.md` for the full M1-M4 framework

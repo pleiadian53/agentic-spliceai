@@ -132,7 +132,7 @@ multimodal stack is architecturally dead weight.
 
     | | Signal they carry | Signal the task needs | Outcome |
     |-|-------------------|----------------------|---------|
-    | **M3-R** (novel sites) | between-gene (AUC 0.675) | within-gene ranking | ties base |
+    | **M3-R** (novel sites) | between-gene (AUC 0.677) | within-gene ranking | ties base |
     | **Variants** (this arm) | locus-constant | ref-vs-alt difference | cancels to ~0 |
 
     One root cause, two arms. It also predicts where multimodal *does* pay: tasks scored **at a locus**

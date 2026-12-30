@@ -14,7 +14,7 @@ consume input and produce output:
 pre-sampled positions (~1% of the genome). They require base model scores
 to decide which positions to evaluate, and they output a single 3-class
 prediction per position. These are useful for proving that multimodality
-helps (e.g., M1-P showed 62% FN reduction, 68% FP reduction) but are not
+helps (e.g., M1-P showed 64% FN reduction, 64% FP reduction) but are not
 practical splice predictors.
 
 **Sequence-level models (M1-S, M2-S, M3-S, M4-S)** follow the same
@@ -138,19 +138,19 @@ The XGBoost baseline on chr19-22 (466K positions) showed:
 
 | Model | Accuracy | PR-AUC (donor) | PR-AUC (acceptor) |
 |-------|----------|----------------|-------------------|
-| Base scores only | 99.62% | 0.996 | 0.995 |
-| Full-stack (M1) | **99.78%** | **0.999** | **0.998** |
+| Base scores only | 99.55% | 0.996 | 0.992 |
+| Full-stack (M1) | **99.71%** | **0.999** | **0.996** |
 
 The improvement is real but modest — because the canonical task is nearly
 saturated. The more telling result came from SHAP analysis: conservation
-and genomic context contribute 6-7% of the model's decision-making (by
+and genomic context each contribute about 5% of the model's decision-making (by
 SHAP), despite appearing to contribute <1% by XGBoost's gain metric.
 This hidden importance becomes critical in M2-M4 where base scores are
 no longer sufficient.
 
 ### Limitations
 
-M1 optimizes for the wrong question. 99.78% accuracy on canonical sites
+M1 optimizes for the wrong question. 99.71% accuracy on canonical sites
 doesn't help when the goal is discovering sites the annotation doesn't
 contain. The next three variants ask different questions about a site, not harder
 versions of M1's question.
@@ -528,8 +528,8 @@ ref_probs, alt_probs, delta = model.predict_with_delta(
 
 | Variant | Status | Key results |
 |---------|--------|-------------|
-| M1-P | **Done** (full-genome, SpliceAI split) | 99.74% acc, 103 features, 6.27M positions |
-| M1-P ablation | **Done** | Multimodal reduces FN -62%, FP -68% vs base-only |
+| M1-P | **Done** (full-genome, SpliceAI split) | 99.69% acc, 103 features, 6.27M positions |
+| M1-P ablation | **Done** | Multimodal reduces FN -64%, FP -64% vs base-only |
 | M2-P | Planned | `04_m2a_ensembl_vs_mane.py` |
 | M3-P | Planned | `05_m3_novel_prediction.py` |
 

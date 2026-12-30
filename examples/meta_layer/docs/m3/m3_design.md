@@ -305,7 +305,7 @@ together they are more informative than either would be alone.
 |---|---|---|
 | **0** | Does M3 beat base on independent novel truth? | **Yes** — D1 P@5 0.335 vs 0.277; D2 R@20 0.791 vs 0.506. **M3-v1 is the deliverable.** |
 | **1** | Is *label noise* the ceiling? (§3) | **No** — confirmed-only retrain is marginally worse everywhere. |
-| **2** | Is the *task framing* the ceiling? | **No** — M3-R trains to AUC 0.90 but **ties base** on the anti-circular test. |
+| **2** | Is the *task framing* the ceiling? | **No** — M3-R trains to AUC 0.88 but **ties base** on the anti-circular test. |
 
 ### Tier 2 — M3-R, and the finding that unifies the M3 line
 
@@ -315,15 +315,15 @@ from the multimodal evidence. Its load-bearing design choice is
 **base-score-matched hard negatives** — negatives are stratified to the positives'
 base-score histogram, so the base score *cannot* be the discriminator and the
 multimodal channels must earn their keep. By every training signal it worked:
-held-out **AUC 0.903**, PR-AUC 0.73, and **56% of SHAP importance non-base**.
+held-out **AUC 0.881**, PR-AUC 0.69, and **82% of SHAP importance non-base**.
 
-Yet on the same anti-circular D1/D2 test it **matches base to within ±0.002
-everywhere**. Decomposing the AUC resolves the contradiction:
+Yet on the same anti-circular D1/D2 test it **matches base to within about ±0.002
+in precision@k everywhere**. Decomposing the AUC resolves the contradiction:
 
 | AUC | Base | M3-R |
 |---|---|---|
-| Global (pooled across all candidates) | 0.585 | **0.675** (+0.09) |
-| Within-gene (mean of per-gene AUCs) | 0.602 | 0.592 (−0.010) |
+| Global (pooled across all candidates) | 0.578 | **0.677** (+0.10) |
+| Within-gene (mean of per-gene AUCs) | 0.595 | 0.582 (−0.013) |
 
 **M3-R's entire advantage is between-gene.** It learned *"this is the kind of
 locus where cryptic sites occur"* — not *"this is the base within the locus that
@@ -337,7 +337,7 @@ not position-level*, information.
 This single finding **unifies every earlier "multimodal barely helps M3"
 observation**: M3-v1's +0.016 genome-wide gain over its multimodal-zeroed variant,
 the fact that zeroing multimodal is *slightly better* on D2 (R@20 0.844), and
-Tier 2's train-0.90/eval-tie. All the same phenomenon. It also explains why the
+Tier 2's train-0.88/eval-tie. All the same phenomenon. It also explains why the
 same tracks *do* lift M1/M2 — canonical and alternative recognition is partly a
 "what kind of locus" question; novel-site discovery is not.
 
@@ -352,7 +352,7 @@ The architecture half was right. The labels half was wrong. Revised:
 > tracks — and **perturbation conditioning** ([M4](../m4/)), where the input
 > genuinely differs per condition.
 
-M3-R is not promoted, but it is not wasted: its global AUC 0.675 is repurposable
+M3-R is not promoted, but it is not wasted: its global AUC 0.677 is repurposable
 as **gene/locus-level triage** — ranking *which genes* to search, which is exactly
 what it is good at. **M3-v1 remains the within-gene deliverable.**
 

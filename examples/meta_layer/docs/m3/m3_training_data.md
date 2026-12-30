@@ -302,9 +302,9 @@ held-out AUC and the Phase 2 precision@k eval are anti-circular and comparable t
 the recognizer's numbers.
 
 ### Phase 0 diagnostic (go/no-go, done)
-Logistic AUC(base, 43 feats) **0.811** → base+all-multimodal **0.879 (+0.068)**;
-XGBoost **AUC 0.90**, **~57% of SHAP importance is non-base** (epigenetic biggest;
-RBP weak — cell-type mismatch). The reframe works. ⚠️ This is on the *training
+Logistic AUC(base, 43 feats) **0.537** → base+all-multimodal **0.855 (+0.318)**;
+XGBoost **AUC 0.88**, **82% of SHAP importance is non-base** (genomic and
+conservation biggest; RBP weak — cell-type mismatch). The reframe works. ⚠️ This is on the *training
 label distribution* (PU noise: some "artifacts" may be unlabeled reals) — **Phase 2
 (base-vs-M3-R precision@k on D1/D2) is the real, anti-circular test.**
 

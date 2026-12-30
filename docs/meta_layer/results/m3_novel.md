@@ -79,16 +79,16 @@ Slightly worse everywhere, so the hypothesis is refuted. Dropping the unconfirme
 
 M3-R reframed discovery as **candidate refinement**: let the base model propose candidates, then train a classifier to rerank each one as real site or artifact from the evidence channels. Negatives were sampled to match the positives' base-score distribution, so the base score could not be the discriminator and the evidence had to earn its keep.
 
-**It trained beautifully.** AUC 0.903, and 56% of the feature importance came from non-base channels. By every training-time signal, the reframe worked.
+**It trained beautifully.** AUC 0.88 on held-out chromosomes. The base scores alone separated real sites from artifacts at only 0.54, as the matching intended, and 82% of the feature importance came from the evidence channels. By every training-time signal, the reframe worked.
 
-**On the anti-circular test it tied the base model**, to within 0.002 on every truth set and every k.
+**On the anti-circular test it tied the base model**, to within about 0.002 in precision@k on every truth set and every k.
 
 Decomposing the AUC resolves the contradiction:
 
 | AUC | Base | M3-R |
 |---|---:|---:|
-| Pooled across all candidates | 0.585 | **0.675** |
-| Within-gene, averaged per gene | 0.602 | 0.592 |
+| Pooled across all candidates | 0.578 | **0.677** |
+| Within-gene, averaged per gene | 0.595 | 0.582 |
 
 ![Two genes, each with five candidate positions. The model correctly ranks the gene that contains a real site above the one that does not, but inside that gene the five candidates all carry nearly the same evidence values, so it cannot pick the real position](../../images/m3-within-vs-between-gene.svg)
 
@@ -98,7 +98,7 @@ Decomposing the AUC resolves the contradiction:
 
 The cause is physical rather than statistical. Conservation, chromatin, accessibility and binding tracks are measured over windows far wider than the spacing between candidate positions in a gene, so they are nearly constant across all of them. They carry locus-level information. Discovery needs position-level information.
 
-This single finding unifies three earlier observations that had looked unrelated: M3-v1's tiny multimodal gain, the evidence channels slightly *hurting* on D2, and M3-R's train-0.90 to eval-tie gap. All three are the same phenomenon.
+This single finding unifies three earlier observations that had looked unrelated: M3-v1's tiny multimodal gain, the evidence channels slightly *hurting* on D2, and M3-R's train-0.88 to eval-tie gap. All three are the same phenomenon.
 
 It also explains why the same channels are load-bearing for [M2](m2_ablation.md) and nearly useless here. Recognising an annotated alternative site is partly a question about what kind of locus this is. Finding an unannotated one is not.
 
