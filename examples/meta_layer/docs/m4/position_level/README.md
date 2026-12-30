@@ -1,6 +1,8 @@
 # Position-level M4 (current direction)
 
-Predict, for any position in a region and any perturbed regulator, the change in that position's splice-site usage. No candidate list is supplied, so a site that is silent in control cells and switches on after the perturbation can be found rather than only scored.
+M4 is the family of models that predict how splicing changes when a cell is disturbed. The disturbance can come from the loss of a splicing regulator, a genetic variant, a drug, or a stress on the cell. There is one member for each kind of cause, and one design shared by all of them. These pages follow the first member, **M4K-S**, which covers the knockdown of a regulator.
+
+M4K-S predicts, for any position in a region and any regulator that has been knocked down, the change in that position's splice-site usage. No candidate list is supplied, so a site that is silent in control cells and switches on after the knockdown can be found rather than only scored.
 
 ## Pages
 
