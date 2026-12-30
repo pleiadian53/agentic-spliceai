@@ -249,7 +249,7 @@ class FeatureWorkflow:
                     continue
 
                 # Lazy filter + collect: only this chromosome is materialized
-                chrom_df = lazy.filter(pl.col("chrom") == chrom).collect()
+                chrom_df = self._scan_chromosome(lazy, chrom).collect()
                 logger.info(
                     "Processing %s: %d positions...", chrom, chrom_df.height
                 )
@@ -459,25 +459,36 @@ class FeatureWorkflow:
                 f"in {self.input_dir}. These modalities read neighbouring positions "
                 "and cannot be recomputed from a sampled artifact."
             )
-        dense = lazy.filter(pl.col("chrom") == chrom).select(needed).collect()
+        dense = self._scan_chromosome(lazy, chrom).select(needed).collect()
 
-        # An artifact can hold a position more than once (a later modality's
-        # join may repeat it), so compare distinct positions.
-        keys = existing.select(
-            "gene_id", pl.col("position").cast(dense.schema["position"])
-        ).unique()
-        dense = dense.with_row_index("_row")
-        kept_rows = dense.join(keys, on=["gene_id", "position"], how="semi")["_row"]
-        if kept_rows.len() != keys.height:
+        # Mark the rows of the predictions that the artifact holds. A gene and
+        # a position are packed into one integer so that a table of a hundred
+        # million rows is matched without a join on strings. An artifact can
+        # hold a position more than once (a later modality's join may repeat
+        # it), so distinct positions are compared.
+        genes = pl.Enum(dense["gene_id"].unique(maintain_order=True))
+
+        def packed(df: pl.DataFrame) -> pl.Series:
+            return (
+                df["gene_id"].cast(genes, strict=False).to_physical().cast(pl.Int64)
+                * (1 << 32)
+                + df["position"].cast(pl.Int64)
+            )
+
+        wanted = packed(existing).unique()
+        mask = (
+            np.isin(packed(dense).to_numpy(), wanted.drop_nulls().to_numpy())
+            if wanted.len() > wanted.null_count()
+            else np.zeros(dense.height, dtype=bool)
+        )
+        if wanted.null_count() > 0 or int(mask.sum()) != wanted.len():
             raise ValueError(
-                f"Predictions in {self.input_dir} cover {kept_rows.len():,} of the "
-                f"{keys.height:,} positions of the {chrom} artifact. Refreshing {names} "
+                f"Predictions in {self.input_dir} cover {int(mask.sum()):,} of the "
+                f"{wanted.len():,} positions of the {chrom} artifact. Refreshing {names} "
                 "needs the predictions the artifact was built from."
             )
-        mask = np.zeros(dense.height, dtype=bool)
-        mask[kept_rows.to_numpy()] = True
         keep = pl.Series("_keep", mask)
-        context = self._dense_stage(pipeline, dense.drop("_row"), keep).select(
+        context = self._dense_stage(pipeline, dense, keep).select(
             ["gene_id", "position"] + new_cols
         )
         del dense
@@ -858,6 +869,19 @@ class FeatureWorkflow:
         logger.info("Lazy-scanning %d prediction chunk files...", len(chunks))
         lazy = pl.concat([pl.scan_csv(f, separator="\t") for f in chunks])
         return self._ensure_chrom_lazy(lazy)
+
+    def _scan_chromosome(self, lazy: pl.LazyFrame, chrom: str) -> pl.LazyFrame:
+        """Restrict the predictions to one chromosome.
+
+        When the predictions are stored one parquet file per chromosome, only
+        that chromosome's file is scanned. Filtering the concatenation of all
+        files relies on the filter being pushed down to the readers, which not
+        every Polars version does; without it the whole genome is read.
+        """
+        path = self.input_dir / f"predictions_{chrom}.parquet"
+        if path.exists():
+            lazy = self._ensure_chrom_lazy(pl.scan_parquet(path))
+        return lazy.filter(pl.col("chrom") == chrom)
 
     def _ensure_chrom_lazy(self, lazy: pl.LazyFrame) -> pl.LazyFrame:
         """Ensure the LazyFrame has a ``chrom`` column (may be ``seqname``).
