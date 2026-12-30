@@ -41,7 +41,6 @@ from agentic_spliceai.splice_engine.meta_models.workflows.data_preparation impor
     prepare_splice_site_annotations,
     prepare_genomic_sequences,
     handle_overlapping_genes,
-    load_spliceai_models
 )
 
 from agentic_spliceai.splice_engine.meta_models.utils.chrom_utils import (
@@ -124,7 +123,7 @@ def run_enhanced_splice_prediction_workflow(
     os.makedirs(eval_dir, exist_ok=True)
     
     # Initialize result containers
-    gene_manifest = GeneManifest()
+    gene_manifest = GeneManifest(base_model=base_model, genomic_build=config.genomic_build)
     full_positions_df = None
     full_error_df = None
     full_nucleotide_scores_df = None
@@ -206,7 +205,27 @@ def run_enhanced_splice_prediction_workflow(
     if verbosity >= 1:
         print_emphasized("[phase 2] Model Loading")
     
-    model_result = load_spliceai_models(verbosity=verbosity)
+    # Load the weights of the base model that was asked for. The loader in
+    # data_preparation only knows SpliceAI, so it must not be used here: with it,
+    # an OpenSpliceAI run was scored with SpliceAI weights.
+    from agentic_spliceai.splice_engine.base_layer.prediction.core import (
+        load_spliceai_models as load_base_model_weights,
+    )
+    from agentic_spliceai.splice_engine.resources import get_model_resources
+
+    try:
+        loaded = load_base_model_weights(
+            model_type=base_model,
+            build=get_model_resources(base_model).build,
+            verbosity=verbosity,
+        )
+        model_result = {
+            'success': bool(loaded),
+            'models': loaded or None,
+            'error': None if loaded else f"no {base_model} weights found",
+        }
+    except Exception as exc:  # weights missing or unreadable: report and continue as before
+        model_result = {'success': False, 'models': None, 'error': str(exc)}
     
     if not model_result['success']:
         if verbosity >= 1:
