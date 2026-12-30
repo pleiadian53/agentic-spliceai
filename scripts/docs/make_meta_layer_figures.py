@@ -1397,3 +1397,92 @@ svg("score-features-three-probabilities.svg", 306,
     "five-position example: acceptor 0.80, neither 0.18, donor 0.02, entropy 0.57, log-odds plus 1.5. A three-way tie: "
     "entropy 1.10, the largest possible, log-odds plus 0.7.",
     "AT THE POSITION: HOW THE THREE PROBABILITIES ARE SHARED", b)
+
+# ───────────────────────── 38. the quick start at a glance ─────────────────────────
+QS_TEAL, QS_TEAL_BG = "#0f766e", "#f0fdfa"
+QS_STEPS = [
+    ("1", "Predict one gene", "agentic-spliceai-predict --genes TP53", "three scores for every position", "base layer", BASE_C, BASE_BG),
+    ("2", "The same from Python", 'quick_predict(genes=["TP53"])', "a DataFrame to filter and join", "base layer", BASE_C, BASE_BG),
+    ("3", "Score it against the annotation", "… --genes BRCA1 TP53 --evaluate", "precision and recall per site type", "base layer", BASE_C, BASE_BG),
+    ("4", "A whole chromosome", "… --chromosomes 21 --chunk-size 500", "saved in chunks, resumes if stopped", "base layer", BASE_C, BASE_BG),
+    ("5", "Look at a gene in the browser", "python -m server.bio.app", "scores drawn along the gene", "Lab UI", QS_TEAL, QS_TEAL_BG),
+    ("6", "A literature report", 'nexus "…" --length brief', "a cited report on a splicing question", "research agent", AG_C, AG_BG),
+]
+b = []
+for k, (num, title, cmd, gets, tag, colour, bg) in enumerate(QS_STEPS):
+    x, y = 24 + (k % 3) * 274, 62 + (k // 3) * 132
+    b += [rect(x, y, 264, 116, bg, colour, 1.3, 8),
+          f'<circle cx="{x + 22}" cy="{y + 24}" r="12" fill="{colour}"/>',
+          t(x + 22, y + 28.5, num, 12, "#ffffff", 700, "middle"),
+          t(x + 42, y + 28.5, title, 12, INK, 700),
+          rect(x + 12, y + 44, 240, 24, "#ffffff", "#e2e8f0", 1, 4),
+          t(x + 20, y + 60, cmd, 9.6, INK, 400, "start", MONO),
+          t(x + 12, y + 88, "you get", 9.5, MUTE),
+          t(x + 12, y + 103, gets, 10.5, MID, 600),
+          t(x + 252, y + 88, tag, 9.5, colour, 700, "end")]
+svg("quickstart-path.svg", 330,
+    "The quick start at a glance",
+    "Six numbered steps, each with the command to type and what comes back. Steps 1 to 4 use the base layer: predict one "
+    "gene, do the same from Python, score the predictions against the annotation, and run a whole chromosome in chunks. "
+    "Step 5 starts the Lab UI and draws the scores along a gene. Step 6 asks the research agent for a cited literature report.",
+    "THE QUICK START AT A GLANCE", b)
+
+# ───────────────────────── 39. TP53: what step 1 writes ─────────────────────────
+# Output of `agentic-spliceai-predict --genes TP53` (OpenSpliceAI, GRCh38): position, donor score, acceptor score.
+# All twenty rows are annotated sites; the table keeps positions that score above 0.1.
+TP53_START, TP53_END = 7668421, 7687490
+TP53_EXONS = [(7668421, 7669690), (7670609, 7670715), (7673535, 7673608), (7673701, 7673837), (7674181, 7674290),
+              (7674859, 7674971), (7675053, 7675236), (7675994, 7676272), (7676382, 7676403), (7676521, 7676622),
+              (7687377, 7687490)]
+TP53_ROWS = [(7669690, 0.0, 0.9023), (7670609, 0.8497, 0.0), (7670715, 0.0, 0.9979), (7673535, 0.9931, 0.0),
+             (7673608, 0.0, 0.9987), (7673701, 0.9992, 0.0), (7673837, 0.0, 0.9781), (7674181, 0.997, 0.0),
+             (7674290, 0.0, 0.9977), (7674859, 0.989, 0.0), (7674971, 0.0, 0.9866), (7675053, 0.9977, 0.0),
+             (7675236, 0.0, 0.9953), (7675994, 0.892, 0.0), (7676272, 0.0, 0.9811), (7676382, 0.9974, 0.0),
+             (7676403, 0.0, 0.9965), (7676521, 0.9956, 0.0), (7676622, 0.0, 0.989), (7687377, 0.72, 0.0)]
+TP53_ANNOTATED = {p for e in TP53_EXONS for p in e} - {TP53_START, TP53_END}
+X0, X1, MID_Y, BAR = 60, 820, 176, 84
+
+
+def tp53_x(pos):
+    return X0 + (pos - TP53_START) / (TP53_END - TP53_START) * (X1 - X0)
+
+
+b = [t(24, 68, "donor score", 10.5, BLUE_D, 700), t(24, MID_Y + BAR + 22, "acceptor score", 10.5, RED_D, 700)]
+for frac, lab in ((1.0, "1.0"), (0.5, "0.5")):
+    for sign in (-1, 1):
+        y = MID_Y + sign * (8 + BAR * frac)
+        b += [line(X0, y, X1, y, RULE, 1, 'stroke-dasharray="3 4"'), t(X0 - 6, y + 3.5, lab, 9, MUTE, 400, "end")]
+b.append(line(X0, MID_Y, X1, MID_Y, LINE, 1.4))
+for k, (s, e) in enumerate(TP53_EXONS):
+    w = max(tp53_x(e) - tp53_x(s), 2.4)
+    b.append(rect(round(tp53_x(s), 1), MID_Y - 7, round(w, 1), 14, "#334155", None, 0, 1.5))
+for pos, donor, acc in TP53_ROWS:
+    x = round(tp53_x(pos), 1)
+    known = pos in TP53_ANNOTATED
+    if donor >= 0.02:
+        b.append(line(x, MID_Y - 8, x, round(MID_Y - 8 - BAR * donor, 1), BLUE, 2.2 if known else 2, "" if known else 'opacity="0.42"'))
+    if acc >= 0.02:
+        b.append(line(x, MID_Y + 8, x, round(MID_Y + 8 + BAR * acc, 1), RED, 2.2 if known else 2, "" if known else 'opacity="0.42"'))
+# two rows of the table, pointed out
+b += [t(tp53_x(7687377) - 8, MID_Y - 8 - BAR * 0.72 + 4, "0.72", 10, BLUE_D, 700, "end"),
+      t(tp53_x(7669690) - 8, MID_Y + 8 + BAR * 0.9023 + 2, "0.90", 10, RED_D, 700, "end"),
+      t(tp53_x(7687433), MID_Y + 22, "exon 1", 9.5, MUTE, 400, "middle"), t(tp53_x(7669055), MID_Y - 13, "exon 11", 9.5, MUTE, 400, "middle"),
+      t(tp53_x(7681900), MID_Y - 12, "intron 1", 9.5, MUTE, 400, "middle"),
+      arrow([(tp53_x(7684300), MID_Y + 22), (tp53_x(7679500), MID_Y + 22)]),
+      t(tp53_x(7681900), MID_Y + 38, "transcribed right to left (minus strand)", 9.5, MUTE, 400, "middle")]
+for pos in (7670000, 7675000, 7680000, 7685000):
+    x = round(tp53_x(pos), 1)
+    b += [line(x, 300, x, 305, LINE, 1), t(x, 318, f"{pos:,}", 9.5, MUTE, 400, "middle")]
+b += [line(X0, 300, X1, 300, RULE, 1), t(X1, 334, "position on chr17 (GRCh38)", 9.5, MUTE, 400, "end"),
+      # legend
+      rect(430, 79, 16, 10, "#334155", None, 0, 1.5), t(456, 88, "exon", 10, MID),
+      line(438, 97, 438, 109, BLUE, 2.2), t(456, 107, "donor score at a position", 10, MID),
+      line(438, 116, 438, 128, RED, 2.2), t(456, 126, "acceptor score at a position", 10, MID)]
+svg("quickstart-tp53-scores.svg", 346,
+    "TP53: the scores the first prediction writes, drawn along the gene",
+    "The 19 kilobases of TP53 on chromosome 17, with its eleven exons as dark boxes on a line. Donor scores rise above the "
+    "line as blue bars and acceptor scores hang below it as red bars, one bar for each of the twenty positions in the "
+    "output table. Every bar stands at the edge of an exon, and these twenty positions are exactly the twenty splice sites "
+    "of the annotated transcript. Most score above 0.97. The lowest is the donor of the first exon, at 0.72, and the "
+    "acceptor of the last exon scores 0.90. The gene is on the minus strand, so it is transcribed from right to left.",
+    "TP53: WHAT THE FIRST PREDICTION WRITES, DRAWN ALONG THE GENE", b)

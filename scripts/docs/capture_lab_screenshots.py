@@ -17,6 +17,7 @@ SHOTS = [
     ("gene-browser", "/", 760, 3, None, 0),
     ("gene-browser-search", "/", 560, 3, f"({SET})('search-input','TDP-43')", 4),
     ("genome-view-base", "/genome/TARDBP", 1250, 9, None, 0),
+    ("genome-view-tp53", "/genome/TP53", 1250, 9, None, 0),  # used by the quick start
     ("genome-view-overlay", "/genome/TARDBP", 1330, 9,
      f"({SET})('meta-select','m2s.concat_fusion.cleanannot'); ({SET})('threshold-range','0.9');", 12),
     ("novel-sites", "/novel/DHX29", 1010, 8, None, 0),
