@@ -8,7 +8,7 @@ A first splice-site prediction, a look at it in the browser, and a research repo
 agentic-spliceai-predict --genes TP53 --output-dir output/quickstart
 ```
 
-One gene takes about a minute on an Apple Silicon laptop, most of it loading the model. The default base model is OpenSpliceAI on GRCh38 with the MANE annotation; add `--base-model spliceai` for the original SpliceAI.
+One gene takes about a minute on an Apple Silicon laptop, most of it loading the model. The base model is a choice, not a fixed part of the system. The default is OpenSpliceAI on GRCh38 with the MANE annotation; `--base-model spliceai` selects the original SpliceAI on GRCh37. A third registered model, a classifier built on SpliceBERT embeddings, runs through `agentic-spliceai-base predict --predictor splicebert_classifier`, and `agentic-spliceai-base list-predictors` shows everything that is registered.
 
 The run writes several tables to the output directory. The one to open first is `full_splice_positions_enhanced.tsv`, with one row per scored position:
 
@@ -58,7 +58,7 @@ agentic-spliceai-predict --chromosomes 21 --chunk-size 500 --output-dir output/c
 python -m server.bio.app
 ```
 
-Open <http://localhost:8005>. The gene browser lists and filters genes; clicking one opens the genome view, which runs a prediction on demand and draws the donor and acceptor scores along the gene against its annotated sites. The pages are described in the [Bioinformatics Lab UI guide](bio_lab/README.md).
+Open <http://localhost:8005>. The gene browser lists and filters genes; clicking one opens the genome view, which runs a prediction on demand and draws the donor and acceptor scores along the gene against its annotated sites. Three more pages build on it: a novel site explorer, a variant effect page and a metrics dashboard. Once a trained meta model is in place, the genome view also draws its scores beside the base model's. The pages are described in the [Bioinformatics Lab UI guide](bio_lab/README.md).
 
 ## 6. A literature report on a splicing question
 
@@ -77,9 +77,11 @@ The research agent plans the report, searches the literature, drafts and edits. 
 |---|---|
 | Understand the prediction options in full | [Running a base model](base_layer/01_running_a_base_model.md) |
 | Prepare data for your own genes or build | [Data preparation CLI](base_layer/06_data_preparation_cli.md) |
+| See the evidence that is combined with these base scores | [Multimodal evidence](multimodal_feature_engineering/README.md) |
 | See what the meta layer adds to these base scores | [Results and findings](meta_layer/results/README.md) |
 | Train and evaluate a meta model end to end | [Meta-layer workflow](workflows/meta_layer/README.md) |
-| Work through the numbered example scripts | [`examples/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples) |
+| Find the script behind a step or a result | [`examples/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples) |
+| See what is done and what comes next | [Roadmap](ROADMAP.md) |
 
 ## If something fails
 

@@ -1,238 +1,174 @@
-# Agentic-SpliceAI — Development Roadmap
+# Development roadmap
 
-**North Star**: Enable novel isoform discovery for drug target identification by building a multi-layer pipeline that goes beyond canonical splice annotations to uncover disease-specific, tissue-specific, and variant-induced RNA isoforms with therapeutic potential.
+**Where this is going:** novel isoform discovery for drug target identification. The system is built in layers so that it can go beyond the splice sites an annotation lists and bring up the isoforms that are specific to a disease, a tissue or a variant.
 
----
+This page says what each phase delivers and where it stands. It does not repeat measurements, which change as models are re-run. Those are kept in one place each:
 
-## Phase Overview
+- [Results and findings](meta_layer/results/README.md) for the meta layer
+- [Application ledger](applications/README.md) for what runs today and how mature it is
+- [Capabilities](capabilities.md) for a component-by-component summary
+
+## Phase overview
 
 | Phase | Description | Status |
 |-------|-------------|--------|
-| 1 | Base Layer | Done |
-| 2 | Data Preparation | Done |
+| 1 | Base layer | Done |
+| 2 | Data preparation | Done |
 | 2.5 | Bioinformatics Lab UI | Done |
-| 3 | Workflow Orchestration | Done |
-| 4 | Feature Engineering & Multimodal Evidence | Done |
-| 5 | Foundation Models | Experimental |
-| 6 | Meta Layer Training | Active Research |
-| 7 | Agentic Validation Layer | Planned |
-| 8 | Variant Analysis | **Phase 2 Done, Phase 3 Next** |
-| 9 | Isoform Discovery | Ultimate Goal |
-| 10+ | Drug Target Validation & Deployment | Future |
+| 3 | Workflow orchestration | Done |
+| 4 | Feature engineering and multimodal evidence | Done |
+| 5 | Foundation models | Experimental |
+| 6 | Meta layer | Active research |
+| 7 | Agentic validation layer | Planned |
+| 8 | Variant analysis | Scoring and benchmarks done; paused |
+| 9 | Isoform discovery | Ultimate goal |
+| 10+ | Drug target validation and deployment | Future |
 
----
+The roadmap answers "what comes next". The [application ledger](applications/README.md) answers a different question: which user-facing applications exist, how mature each one is, and which `examples/` scripts drive it.
 
-## Related views
+## Phase details
 
-The roadmap above is the phase-level view of project progress. For a
-complementary **functionality-level** view — which user-facing
-applications exist, what maturity tier they're in, and which
-`examples/` scripts drive them — see the
-[Application Ledger](applications/README.md).
+### Phase 1: Base layer (done)
 
-The two views answer different questions: the roadmap answers "what
-comes next"; the ledger answers "what currently runs and how mature is
-it". Applications are curated bundles of example milestones; products
-(not yet any) are applications graduated to deployable commitments.
+- A base model is any predictor that returns a donor, acceptor and neither probability for every nucleotide. Three are registered: OpenSpliceAI, SpliceAI and a classifier built on SpliceBERT embeddings.
+- A new model is added by registering it; nothing downstream changes.
+- Genomic resources (reference genome, annotation, model weights) are resolved through one registry, per model and genome build.
+- **Delivers:** per-nucleotide splice-site scores from the chosen base model.
+- **Read:** [Base layer](base_layer/README.md)
 
----
+### Phase 2: Data preparation (done)
 
-## Phase Details
+- A data preparation module with a command line (`agentic-spliceai-prepare`) and an ingest application for new genome builds.
+- Annotation sources: MANE, Ensembl and GENCODE.
+- **Delivers:** gene sequences, annotated splice sites and ground truth for any gene set.
+- **Read:** [Data preparation CLI](base_layer/06_data_preparation_cli.md)
 
-### Phase 1: Base Layer — COMPLETE
+### Phase 2.5: Bioinformatics Lab UI (done)
 
-- Port SpliceAI and OpenSpliceAI prediction engines
-- Set up genomic resources (GTF, FASTA, annotations)
-- Build BaseModelRunner with data preparation
-- **Deliverable**: Canonical splice site predictions (MANE baseline)
+- Five pages: a gene browser, a genome view that compares a meta model with its base model, a novel site explorer, a variant effect page and a metrics dashboard.
+- Predictions run on demand and are cached; long genes are drawn with peak-preserving downsampling.
+- **Delivers:** a FastAPI, Jinja2 and Plotly.js web service at `server/bio/` (port 8005).
+- **Read:** [Bioinformatics Lab](bio_lab/README.md)
 
-### Phase 2: Data Preparation — COMPLETE
+### Phase 3: Workflow orchestration (done)
 
-- Data preparation module with CLI (`agentic-spliceai-prepare`)
-- MANE annotation support for OpenSpliceAI consistency
-- **Deliverable**: Production-ready data pipeline
+- Chunking and checkpointing for genome-scale runs (`PredictionWorkflow`), so an interrupted run resumes where it stopped.
+- Artifact management with atomic writes (`ArtifactManager`) and a registry of what each output folder holds.
+- **Delivers:** genome-wide base-model scores, saved per nucleotide for the meta layer.
+- **Read:** [How a prediction is computed](base_layer/02_how_a_prediction_is_computed.md), [output management](system_design/output_management.md)
 
-### Phase 2.5: Bioinformatics Lab UI — COMPLETE
+### Phase 4: Feature engineering and multimodal evidence (done)
 
-- Gene Browser (browse, search, filter ~19K genes)
-- Metrics Dashboard (evaluation results, model comparison)
-- Genome View (on-demand prediction, 3-track Plotly visualization)
-- LRU prediction cache + peak-preserving downsampling
-- **Deliverable**: FastAPI + Jinja2 + Plotly.js web service at `server/bio/` (port 8005)
+- Nine evidence modalities behind one protocol: the base scores and columns derived from them, annotation, sequence, genomic position, conservation, histone marks, junction reads, RBP binding and chromatin accessibility. A tenth, foundation-model embeddings, is implemented and switched off.
+- The same evidence in two forms: per-position feature tables for tabular models, and dense channels along a sequence window for the sequence models.
+- A feature workflow for the whole genome that can build tables, add a modality to existing tables, or recompute one.
+- Settings in YAML profiles, and a check that every column lines up with its position.
+- **Delivers:** feature tables for all 24 chromosomes, and the evidence channels the meta models read.
+- **Read:** [Multimodal evidence](multimodal_feature_engineering/README.md), [feature catalog](multimodal_feature_engineering/feature_catalog.md)
 
-### Phase 3: Workflow Orchestration — COMPLETE
+### Phase 5: Foundation models (experimental)
 
-- Chunking and checkpointing for genome-scale processing (PredictionWorkflow)
-- Artifact management (ArtifactManager with atomic writes)
-- Mode-aware output paths, evaluation metrics
-- **Deliverable**: Production base layer with full workflows
-- **Verified**: chr22 -- 423 genes, 17.6M positions, 5 chunks, 12.4 min
+- An independent sub-project at `foundation_models/`: embedding extraction from genomic foundation models (Evo2, SpliceBERT and others), with classifiers for exons and splice sites trained on the embeddings.
+- One of its models, the SpliceBERT-derived splice-site classifier, is registered as a base model.
+- Remote GPU workflows through SkyPilot and RunPod.
+- **Read:** [Foundation models](foundation_models/README.md)
 
-### Phase 4: Feature Engineering & Multimodal Evidence — COMPLETE
+### Phase 6: Meta layer (active research)
 
-- Modality protocol with auto-registration (FeaturePipeline)
-- 9 active modalities, 106 feature columns (114 with foundation-model embeddings):
-  - base_scores (43), annotation (3), sequence (3), genomic (4)
-  - conservation (9), epigenetic (12), junction (12), rbp_eclip (8), chrom_access (12)
-- Genome-scale FeatureWorkflow with `--augment` for incremental modality addition
-- YAML-driven config system with 4 profiles
-- Position alignment verification (`features/verification.py`)
-- **Deliverable**: 9-modality feature pipeline, 106 feature columns (the models consume the 100-column numeric subset)
-- **Verified**: Full-genome feature generation across 17 chromosomes
-- **See**: `examples/features/docs/` for per-modality tutorials
+The meta layer refines the base model's scores with measured evidence. It holds four model families, one for each question asked about a site, and they share the same evidence channels.
 
-### Phase 5: Foundation Models — EXPERIMENTAL
+| Model | Question | Status |
+|-------|----------|--------|
+| M1-S | Is this a splice site of the reference transcript? | Trained and evaluated |
+| M2-S | Is this a splice site of any annotated transcript, including the alternative ones a base model was not trained on? | Trained and evaluated; evidence channels ablated one group at a time |
+| M3-S | Is this a splice site that no annotation lists? | Trained and evaluated against independent long-read and disease truth. Two follow-up studies (cleaner labels, a candidate refiner) are recorded as negative results |
+| M4 | How does the use of a site change when something disturbs the cell? | In development. The first member, M4K-S, predicts the response to the loss of a splicing regulator at each position: labels are built and the model is designed |
+| M1-P | The M1 question, per position, with a tabular model | Done; used to study which evidence matters |
 
-- Evo2-based exon classifier, HDF5 embedding cache
-- Device-aware quantization routing, 4 classifier architectures
-- SkyPilot + RunPod cloud workflows
-- **Deliverable**: Independent sub-project at `foundation_models/`
+What the work so far has established, and how it shapes the next steps:
 
-### Phase 6: Meta Layer Training — ACTIVE RESEARCH
+- **Evidence helps most where the question is about the locus.** The evidence channels are what let M2-S recognise alternative sites that the base model scores low.
+- **Evidence does not rank positions inside a gene.** Conservation, chromatin and binding tracks vary slowly compared with the spacing of candidate sites, so they say which locus is worth searching and not which nucleotide is the site. This is why M3 gains little from them, and it is the reason M4 is built on measured change and not on static tracks alone.
+- **A meta model blends with its base model in logit space.** Where the meta model is unsure, the base model's score dominates, so the base model's signal is kept wherever the evidence has nothing to add.
 
-Hierarchical multi-task prediction framework: a shared 9-modality feature
-infrastructure with one model head per question asked about a site.
+Next: train M4K-S, then extend the M4 design to other causes of splicing change (variants, treatments, cell state).
 
-| Variant | Purpose | Status |
-|---------|---------|--------|
-| M1-S v2 | Canonical Classification | **Done** — logit-space blend, PR-AUC 0.9954, FPs -15.5% |
-| Eval-Ensembl-Alt | Ensembl alternative sites evaluation | **Done** — M2-S PR-AUC 0.965 |
-| Eval-GENCODE-Alt | GENCODE alternative sites evaluation | **Done** — M2-S PR-AUC 0.907 |
-| M2-S | Ensembl-trained model | **Done** — 59% recall on alternative sites |
-| M3 | Novel Site Discovery (junction as held-out target) | Planned |
-| M4 | Perturbation-Induced (variant/disease/treatment effects) | **Phase 1A+1B Done** |
+- **Read:** [what each model asks](meta_layer/methods/00_model_variants_m1_m4.md), [results and findings](meta_layer/results/README.md), [M4K-S method](meta_layer/methods/07_m4_perturbation_response.md), [meta-layer workflow](workflows/meta_layer/README.md)
 
-**Logit-space blend (v2)**: Replaced the probability-space residual blend with
-a product-of-experts formulation: `softmax((alpha * meta_logits + (1-alpha) * log(base_probs)) / T)`.
-Per-class learned temperature subsumes post-hoc calibration.  blend_alpha now
-receives gradients during training (was stuck at 0.5 in v1).
+### Phase 7: Agentic validation layer (planned)
 
-**OOD generalization fixed**: v1 meta model hurt on alternative sites (PR-AUC
-0.704 < base 0.749). v2 logit-space blend enables graceful degradation — when
-the meta-CNN is uncertain, the base model signal dominates. v2 now exceeds the
-base model on alternative sites (0.775 > 0.749).
+- Literature agent (PubMed, arXiv, splice databases)
+- Expression agent (GTEx, TCGA, ENCODE)
+- Clinical agent (ClinVar, COSMIC, disease associations)
+- Conservation agent (cross-species comparison)
+- Orchestration by the Nexus research agent, which exists today as a literature research and report-writing tool
+- A feedback loop in which validation results and new experimental data are used to retrain the meta layer
+- **Delivers:** predictions checked against published and measured evidence, with the reasoning attached.
+- **Read:** [agentic layer status](applications/agentic_validation/README.md)
 
-**Key Insight**: Junction support is the most informative evidence after the base scores (10.7% of SHAP importance in the M1-P baseline); adding it removes 54% of the remaining false negatives.
+### Phase 8: Variant analysis (scoring and benchmarks done; paused)
 
-**See**:
-- `docs/meta_layer/methods/00_model_variants_m1_m4.md` for the full M1-M4 framework
-- `examples/meta_layer/docs/m1/` and `docs/m2/` for M1-S v2, M2, and ablation results
-- `examples/meta_layer/docs/m2/ood_generalization.md` for OOD analysis
-
-### Phase 7: Agentic Validation Layer — PLANNED
-
-- Literature Agent (PubMed, arXiv, splice databases)
-- Expression Agent (GTEx, TCGA, ENCODE)
-- Clinical Agent (ClinVar, COSMIC, disease associations)
-- Conservation Agent (cross-species PhyloP)
-- Nexus Research Agent orchestration
-- Self-improvement feedback loop (validation results refine meta layer)
-- **Deliverable**: AI-validated predictions with biological context
-
-### Phase 8: Variant Analysis — PHASE 2 DONE
-
-Use-case-driven R&D for M4 variant effect prediction.
-
-| Sub-phase | Description | Status |
-|-----------|-------------|--------|
-| **1A** | VariantRunner — ref/alt delta computation | **Done** |
-| **1B** | SpliceEventDetector — consequence classification | **Done** |
-| **2** | ClinVar + MutSpliceDB benchmarking, radius sweep | **Done** |
-| 3 | Clinical pathogenicity head (stack variant-level features) | **Next** |
-| 4 | Saturation mutagenesis & SpliceVarDB validation | Planned |
+| Step | Description | Status |
+|------|-------------|--------|
+| 1A | `VariantRunner`: score a variant as reference against alternate | Done |
+| 1B | `SpliceEventDetector`: name the splicing consequence | Done |
+| 2 | Benchmarks on ClinVar and MutSpliceDB | Done |
+| 3 | Clinical pathogenicity head | Designed, not started |
+| 4 | Saturation mutagenesis and SpliceVarDB validation | Planned |
 | 5 | Agentic variant interpretation | Planned |
 
-**Validated**: 13 disease-gene variants (10 genes, both strands), 4 SpliceAI
-paper cases with RNA-seq confirmed cryptic site positions (MYBPC3 and FAM229B
-match within 2bp of RNA-seq ground truth).
+Variant scoring works and is used by the Lab UI's variant effect page. Two findings from the benchmarks decide what comes next:
 
-**Variant delta recovery**: v2 logit-space blend preserves 45-95% of base model
-signal (v1: 20-71%). Cryptic donor gains amplified beyond base model.
+- **Locus-level evidence cancels for a single-nucleotide variant.** Conservation, chromatin and binding are the same for the reference and the alternate allele, so they drop out of the difference. The meta layer's advantage shows in naming the kind of splicing change, not in ranking variants by pathogenicity.
+- **The limit is labels.** Almost no variants come with a measured, per-position change in splicing, which is what a position-level model needs to learn from. The variant arm is paused for that reason, and M4 development moved to regulator knockdowns, where splicing has been measured at scale in both states.
 
-**Phase 2 benchmark findings** (2026-04-15):
+The planned clinical pathogenicity head (step 3) sits downstream of the splice scores. It is a small classifier that combines the splice difference with information that does differ between variants:
 
-- On splice-filtered ClinVar (N=2,059; 77% pathogenic prevalence), base model,
-  M1-S v2, and M2-S v2 all reach PR-AUC ≈ 0.92 / ROC-AUC ≈ 0.75 — a
-  statistical tie. Unfiltered ClinVar (N=11,310) floors at PR-AUC ≈ 0.72
-  because ~89% of pathogenic variants there are non-splicing mechanisms.
-- On MutSpliceDB (N=434), M2-S v2 wins consequence concordance by **+23 pts**
-  (68% vs 45%) — the clinically meaningful metric for "what type of splice
-  defect".
-- **Key architectural insight**: M2-S v2 is a strict feature-set superset of
-  base but doesn't outperform base on ClinVar Δ-based ranking. Reason:
-  multimodal features (conservation, junction, RBP, chromatin, epigenetic)
-  are *locus-level* and identical between ref and alt at SNV positions — so
-  they cancel in the Δ computation and carry no variant-specific signal.
-  Meta-layer value is in **locus classification** (alt-site recall,
-  consequence type), not pathogenicity ranking.
+| Feature | Source | Why |
+|---|---|---|
+| Allele frequency | gnomAD | The strongest single non-splice signal for pathogenicity |
+| Gene constraint (LOEUF, pLI) | gnomAD constraint | Adjusts the prior by how essential the gene is |
+| Motif disruption, variant-aware | Splicing enhancer and silencer motif sets | Captures regulatory disruption the splice difference misses |
+| Protein-level effect | Missense effect predictors | For splice-proximal variants that also change the coding sequence |
+| Splice difference and consequence type | This pipeline | The splice-specific signal |
 
-### Phase 8 — Sub-phase 3: Clinical Pathogenicity Head
+- **Read:** [variant arm status](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/variant_analysis/results/m4_variant_arm_status.md), [why a yes-or-no label cannot teach where splicing changes](meta_layer/discussion/01_variant_effects_and_the_label_gap.md), [variant effect analysis](applications/variant_analysis/README.md), [saturation mutagenesis plan](applications/variant_analysis/saturation_mutagenesis_and_validation.md)
 
-To move PR-AUC meaningfully above the base-model ceiling on ClinVar, the
-next phase stacks **variant-level features** with the splice-Δ score in a
-downstream classifier — mirroring CADD, REVEL, ClinPred, and SpliceAI's
-own pipeline convention.
+### Phase 9: Isoform discovery (ultimate goal)
 
-Architecture: small lightweight classifier (logistic regression or
-gradient-boosted trees) on top of features that genuinely differentiate
-pathogenic from benign *at the variant level* (not just locus level):
+- Novel splice site detection beyond the annotation
+- Isoform reconstruction: candidate transcripts assembled from predicted sites
+- Validation against RNA-seq junctions across tissues
+- Confidence scoring from several sources of evidence
+- A path from isoform to drug target: druggability assessment, then lead candidates
+- **Read:** [isoform discovery](isoform_discovery/README.md), [vision](vision.md)
 
-| Feature | Source | Expected contribution |
-|---|---|---:|
-| `log(gnomAD_AF + ε)` | gnomAD v4 | Single strongest non-splice feature; typically +0.05 to +0.15 PR-AUC on ClinVar |
-| Gene constraint (LOEUF, pLI) | gnomAD v4 constraint | Refines prior by gene essentiality |
-| Variant-differential motif disruption | ESEfinder / RESCUE-ESE + variant-aware scoring | Captures ESE/ISE/branchpoint disruption that splice-Δ alone misses |
-| Protein-level deleteriousness | AlphaMissense / ESM-variant | For the ~40% of splice-proximal variants that also affect coding sequence |
-| Splice-Δ score (from M1-S v2 or M2-S v2) | This pipeline | The current splice-specific signal |
-| Splice consequence type (from M2-S v2) | This pipeline | Classification-level evidence |
-
-This clinical head is **not a replacement** for the meta-layer — it sits
-downstream and composes the splice-delta signal with orthogonal variant-
-level information. M1-S v2 (or base model directly) can feed the Δ input;
-M2-S v2 feeds the consequence-type feature. The head is trained on
-ClinVar Pathogenic/Benign with a held-out test split, and evaluated on
-SpliceVarDB and HGMD (if licensed) for out-of-distribution validation.
-
-**See**:
-- `examples/variant_analysis/` for scripts and results
-- `examples/variant_analysis/results/m4_benchmark_sweep.md` for the Phase 2 benchmark report
-- `docs/applications/variant_analysis/` for Phase 3+ application plan
-
-### Phase 9: Isoform Discovery — ULTIMATE GOAL
-
-- Novel splice site detector (high-delta-score sites beyond MANE)
-- Isoform reconstruction (virtual transcripts from predicted splice sites)
-- RNA-seq junction validation across GTEx tissues
-- Confidence scoring with multi-source evidence
-- Drug target pipeline: isoform -> druggability assessment -> lead candidates
-
-### Phase 10+: Drug Target Validation & Deployment — FUTURE
+### Phase 10+: Drug target validation and deployment (future)
 
 - Druggability assessment for novel isoform targets
 - Biomarker development (liquid biopsy, companion diagnostics)
-- Production platform deployment
-- Cloud-native scaling and API services
+- Production deployment, cloud scaling and API services
+
+## Targets
+
+These are goals to be measured against, not results.
+
+**Discovery (phase 9)**
+
+- 100 or more novel isoforms discovered with high confidence
+- More than 70% of them validated by RNA-seq junctions across GTEx tissues
+- More than 50% of the top candidates confirmed in the literature
+
+**Clinical (phases 8 and 9)**
+
+- More than 30% of variants of uncertain significance reclassified through splice impact analysis
+- More than 90% diagnostic accuracy for splice-affecting variants
+
+**Foundation models (phase 5)**
+
+- AUROC above 0.9 for exon boundary classification
+- 10,000 or more base pairs per second at inference on a single GPU
 
 ---
 
-## Success Metrics
-
-### Discovery Metrics (Phase 9)
-
-- 100+ novel isoforms discovered with high confidence
-- >70% RNA-seq junction validation rate across GTEx tissues
-- >50% literature confirmation for top candidates
-
-### Clinical Metrics (Phases 8-9)
-
-- >30% of VUS variants reclassified through splice impact analysis
-- >90% diagnostic accuracy for splice-affecting variants
-
-### Foundation Model Metrics (Phase 5)
-
-- >0.9 AUROC for exon boundary classification
-- 10K+ base pairs per second inference on A40 GPU
-
----
-
-Last Updated: April 2026
+Last updated: December 2026

@@ -59,6 +59,7 @@ Agentic-SpliceAI finds RNA isoforms that gene annotations do not contain. The sp
 | [base_layer/README.md](base_layer/README.md) | What the base layer is, the three registered base models, and a reading guide |
 | [base_layer/01_running_a_base_model.md](base_layer/01_running_a_base_model.md) | Commands and Python calls, with one gene worked through |
 | [base_layer/02_how_a_prediction_is_computed.md](base_layer/02_how_a_prediction_is_computed.md) | From a gene name to per-nucleotide scores, and how it scales to a genome |
+| [base_layer/02a_gene_span_and_transcript_span.md](base_layer/02a_gene_span_and_transcript_span.md) | Which stretch of DNA a model is given: one transcript, or the whole gene |
 | [base_layer/03_adding_a_base_model.md](base_layer/03_adding_a_base_model.md) | The contract a base model must meet, and how to register one |
 | [base_layer/04_positions_and_coordinates.md](base_layer/04_positions_and_coordinates.md) | What a position means, strand handling, and how to check alignment |
 | [base_layer/05_when_recall_is_low.md](base_layer/05_when_recall_is_low.md) | Telling a broader answer key apart from a coordinate shift |
@@ -68,10 +69,16 @@ Agentic-SpliceAI finds RNA isoforms that gene annotations do not contain. The sp
 
 | Document | Description |
 | --- | --- |
+| [multimodal_feature_engineering/README.md](multimodal_feature_engineering/README.md) | What the evidence is, why it is needed, and a reading guide |
+| [multimodal_feature_engineering/01_evidence_around_one_gene.md](multimodal_feature_engineering/01_evidence_around_one_gene.md) | Every kind of evidence drawn along one gene |
+| [multimodal_feature_engineering/02_the_nine_modalities.md](multimodal_feature_engineering/02_the_nine_modalities.md) | The nine modalities one by one, and the optional tenth |
+| [multimodal_feature_engineering/02a_score_derived_columns.md](multimodal_feature_engineering/02a_score_derived_columns.md) | How to read the columns computed from the base model's scores |
+| [multimodal_feature_engineering/03_building_feature_tables.md](multimodal_feature_engineering/03_building_feature_tables.md) | From raw scores and tracks to per-position feature tables |
+| [multimodal_feature_engineering/04_evidence_for_sequence_models.md](multimodal_feature_engineering/04_evidence_for_sequence_models.md) | The same evidence as channels along a sequence window |
 | [multimodal_feature_engineering/feature_catalog.md](multimodal_feature_engineering/feature_catalog.md) | Complete multimodal feature reference (9 active modalities, 106 feature columns, 114 with foundation-model embeddings) |
-| [Epigenetic marks tutorial](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/epigenetic_marks/epigenetic-marks-tutorial.md) | H3K36me3/H3K4me3 ChIP-seq modality |
-| [RBP eCLIP tutorial](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/rbp_eclip/rbp-eclip-tutorial.md) | ENCODE RBP binding modality |
-| [Chromatin accessibility tutorial](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/chromatin_accessibility/chromatin-accessibility-tutorial.md) | ENCODE ATAC-seq modality |
+| [Epigenetic marks notes](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/epigenetic_marks/epigenetic-marks-tutorial.md) | H3K36me3/H3K4me3 ChIP-seq modality |
+| [RBP eCLIP notes](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/rbp_eclip/rbp-eclip-tutorial.md) | ENCODE RBP binding modality |
+| [Chromatin accessibility notes](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/chromatin_accessibility/chromatin-accessibility-tutorial.md) | ENCODE ATAC-seq modality |
 
 ### Meta Layer
 
@@ -119,15 +126,20 @@ M4 covers splicing changes induced by a perturbation. Work started with sequence
 | [Variant scoring scripts](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/variant_analysis/README.md) | Delta scores, splice consequences, ClinVar and MutSpliceDB benchmarks |
 | [Earlier validation results (M1-S v2)](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/variant_analysis/results/variant_effect_validation.md) | 13 disease-gene variants + RNA-seq validated cases |
 | [Saturation mutagenesis plan](applications/variant_analysis/saturation_mutagenesis_and_validation.md) | Planned: gene-wide vulnerability mapping + SpliceVarDB validation |
-| [variant_analysis/README.md](variant_analysis/README.md) | Variant analysis tutorials |
+| [variant_analysis/README.md](variant_analysis/README.md) | Variant analysis notes |
 | [variant_analysis/negative_strand_and_variant_effects.md](variant_analysis/negative_strand_and_variant_effects.md) | Negative strand handling, delta scores, compensatory signals |
 
 ### Bioinformatics Lab UI
 
 | Document | Description |
 | --- | --- |
-| [bio_lab/README.md](bio_lab/README.md) | User guide: gene browser, genome view, novel-site explorer, metrics |
+| [bio_lab/README.md](bio_lab/README.md) | User guide: five pages and the question each one answers |
 | [bio_lab/00_getting_started.md](bio_lab/00_getting_started.md) | Start the server and open the first page |
+| [bio_lab/01_gene_browser.md](bio_lab/01_gene_browser.md) | Find a gene and see which annotation you are looking at |
+| [bio_lab/02_genome_view.md](bio_lab/02_genome_view.md) | A model's scores along a gene, meta model beside base model |
+| [bio_lab/03_novel_sites.md](bio_lab/03_novel_sites.md) | Rank the positions that no annotation lists |
+| [bio_lab/06_variant_effect.md](bio_lab/06_variant_effect.md) | What one changed nucleotide does to the scores around it |
+| [bio_lab/04_metrics.md](bio_lab/04_metrics.md) | Compare models over all held-out genes |
 | [bio_lab/05_reading_the_numbers.md](bio_lab/05_reading_the_numbers.md) | Which truth set each number is measured against |
 
 ### Applications & Use Cases
@@ -185,15 +197,16 @@ M4 covers splicing changes induced by a perturbation. Work started with sequence
 
 | Document | Description |
 | --- | --- |
-| [ROADMAP.md](ROADMAP.md) | Development roadmap (Phases 1-10+) |
+| [ROADMAP.md](ROADMAP.md) | What each phase delivers and where it stands |
+| [`examples/`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/README.md) | The working scripts behind the data, models and results, by topic |
 
 ---
 
 ## Documentation conventions
 
-- **`docs/`** — Official, centralized documentation (mkdocs + Obsidian). All new tutorial and reference notes go here.
-- **Package-level `docs/`** (e.g., `src/agentic_spliceai/docs/`) — Temporary working notes close to the code. Promoted to `docs/<topic>/` when mature.
-- **`dev/`** — Private development notes, session logs, refactoring plans. Not in mkdocs or Obsidian.
+- **`docs/`**: the official documentation (this site). Guides and reference pages that are ready to share go here.
+- **Topic-level `docs/`** (for example `examples/meta_layer/docs/` or `src/agentic_spliceai/docs/`): working notes kept beside the scripts and code they describe. A note is promoted to `docs/<topic>/` when it is mature.
+- **Results** are stated once, on the results pages, and linked from everywhere else.
 
 ---
 
@@ -215,7 +228,7 @@ M4 covers splicing changes induced by a perturbation. Work started with sequence
 | Run a first prediction | [base_layer/01_running_a_base_model.md](base_layer/01_running_a_base_model.md) |
 | Read splice biology | [biology/README.md](biology/README.md) |
 | Use the API | [api/ENDPOINTS.md](api/ENDPOINTS.md) |
-| Explore multimodal features | [multimodal_feature_engineering/feature_catalog.md](multimodal_feature_engineering/feature_catalog.md) |
+| Explore multimodal features | [multimodal_feature_engineering/README.md](multimodal_feature_engineering/README.md) |
 | See the roadmap | [ROADMAP.md](ROADMAP.md) |
 | Find application workflows | [applications/README.md](applications/README.md) |
 

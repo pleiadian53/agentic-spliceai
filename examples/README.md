@@ -1,233 +1,63 @@
-# Examples: Driver Scripts
+# Examples
 
-**Purpose**: Quick-start driver scripts for common workflows and demonstrations
+The scripts in this directory are the project's working scripts: the ones that prepared the data, trained and evaluated the models, and produced the results described in the [documentation](../docs/README.md). They are organised by topic, one folder per layer or line of work.
 
-**Organization**: Topic-specific subdirectories matching the multi-layer architecture
+## How the folders are laid out
 
-## 📖 Important Documentation
+- **Scripts are numbered from 01 inside each folder**, in the order you would normally run them. A letter marks a variation of the step before it (`06a` belongs with `06`). Because every folder starts at 01, a script is always named with its folder: `m3/01_evaluate_m3_novel.py`, never "script 01".
+- **`ops_*.sh` and `ops_*.py`** run a step on a remote GPU machine. Everything else runs locally unless its docstring says otherwise.
+- **Files starting with `_`** are helpers shared by the scripts beside them.
+- **`docs/`** inside a topic folder holds working notes and results for that topic. **`configs/`** holds YAML settings.
 
-- **[README_PATH_RESOLUTION.md](README_PATH_RESOLUTION.md)** - How to properly import from `src/`
-  - No more fragile `parent.parent.parent` patterns!
-  - Uses marker-based root finding via `_example_utils.py`
-  - Roadmap for system-wide path resolution (Phase 3/4)
+## What each folder holds
 
----
+| Folder | What it does | Read alongside |
+|---|---|---|
+| [base_layer/](base_layer/README.md) | Runs a base model on one gene, a chromosome or the whole genome, scores it against the annotation, and writes the per-nucleotide scores the meta layer reads | [Base layer](../docs/base_layer/README.md) |
+| [data_preparation/](data_preparation/README.md) | Extracts gene sequences and annotated splice sites, builds ground truth and annotation tracks. Subfolders: [m3/](data_preparation/m3/README.md) curates labels for novel-site discovery, [m4/](data_preparation/m4/README.md) builds knockdown labels, `variants/` resolves variant notation to genomic coordinates | [Data preparation CLI](../docs/base_layer/06_data_preparation_cli.md) |
+| [features/](features/README.md) | Computes the evidence modalities (conservation, histone marks, accessibility, junction reads, RBP binding and the score-derived columns) and builds the per-position feature tables | [Multimodal evidence](../docs/multimodal_feature_engineering/README.md) |
+| [meta_layer/](meta_layer/README.md) | Trains and evaluates the meta models. `shared/` holds the trainer and evaluator used by several models; `m1/` to `m4/` hold what is specific to each | [Meta layer](../docs/meta_layer/README.md), [workflow](../docs/workflows/meta_layer/README.md) |
+| [variant_analysis/](variant_analysis/README.md) | Scores a variant as reference against alternate, names the splicing consequence, and benchmarks on ClinVar and MutSpliceDB | [Variant analysis](../docs/variant_analysis/README.md) |
+| [foundation_models/](foundation_models/README.md) | Extracts embeddings from genomic foundation models and trains splice and exon classifiers on them. Needs the `foundation_models/` sub-project installed | [Foundation models](../docs/foundation_models/README.md) |
+| [UI_integration/](UI_integration/README.md) | Connects the meta models to the Bioinformatics Lab UI: caches, use cases, attribution | [Bioinformatics Lab](../docs/bio_lab/README.md) |
+| `agentic_layer/` | Language-model analysis of splice-site tables: a dual-API client, a charting pipeline, data loaders | [Agentic layer status](../docs/applications/agentic_validation/README.md) |
+| `nexus/` | Checks of the research agent: a full report run, verification, provenance, tool restrictions | the `nexus` command in the [quick start](../docs/QUICKSTART.md) |
+| [diagnostics/](diagnostics/README.md) | Checks that a model's predicted positions line up with the annotation's coordinates | [Positions and coordinates](../docs/base_layer/04_positions_and_coordinates.md) |
 
-## 📁 Directory Structure
+## Running a script
 
-```
-examples/
-├── README.md                          ← This file
-│
-├── base_layer/                        ← Base model prediction examples
-│   ├── 01_phase1_prediction.py       ← Phase 1: Single gene prediction
-│   ├── 02_chromosome_prediction.py   ← Phase 1: Chromosome-wide prediction
-│   ├── 03_prediction_with_evaluation.py  ← Phase 1: Prediction + Evaluation
-│   └── README.md
-│
-├── data_preparation/                  ← Data prep workflows
-│   ├── 01_prepare_gene_data.py       ← Phase 2: Gene data extraction
-│   ├── 02_prepare_splice_sites.py    ← Phase 2: Splice site annotation
-│   ├── 03_full_data_pipeline.py      ← Phase 2: Complete pipeline
-│   ├── validate_mane_metadata.py     ← Validation: MANE vs Ensembl
-│   └── README.md
-│
-├── diagnostics/                       ← Diagnostic & troubleshooting tools
-│   ├── check_coordinate_consistency.py  ← Detect position offset issues
-│   └── README.md
-│
-├── meta_layer/                        ← Meta-layer examples (Phase 5)
-│   └── README.md
-│
-└── variant_analysis/                  ← Variant analysis (Phase 6)
-    └── README.md
-```
+Activate the environment and run from the repository root. Every script prints its options with `--help`.
 
----
-
-## 🚀 Quick Start Examples
-
-### Base Layer Prediction
-
-**Phase 1: Single Gene Prediction**
 ```bash
-cd examples/base_layer
-python 01_phase1_prediction.py --gene BRCA1
+mamba activate agentic-spliceai
+
+# One gene through the default base model
+python examples/base_layer/01_phase1_prediction.py --gene BRCA1
+
+# Is a model's output aligned with the annotation?
+python examples/diagnostics/check_coordinate_consistency.py --model openspliceai --sample 20
+
+# What building feature tables for two chromosomes with the full evidence profile would do
+python examples/features/06_multimodal_genome_workflow.py --config-name full_stack --chromosomes chr21 chr22 --dry-run
 ```
 
-**Phase 1: Chromosome Prediction**
-```bash
-cd examples/base_layer
-python 02_chromosome_prediction.py --chromosome chr21 --genes 10
-```
+A first run needs the reference genome, an annotation and the model weights in place; the [setup page](../docs/SETUP.md) lists them. Steps that take hours or a GPU (genome-wide scoring, training, genome-wide evaluation) have an `ops_` runner; [ops/README.md](../ops/README.md) describes how a remote machine is provisioned.
 
----
+## Importing from `src/`
 
-### Data Preparation
+Scripts call `setup_example_environment()` from [_example_utils.py](_example_utils.py) before importing the package. It finds the repository root from marker files and puts `src/` on the import path, so a script keeps working when it is moved to another folder. [README_PATH_RESOLUTION.md](README_PATH_RESOLUTION.md) explains the mechanism.
 
-**Phase 2: Gene Data Extraction**
-```bash
-cd examples/data_preparation
-python 01_prepare_gene_data.py --genes BRCA1 TP53 --output /tmp/gene_data/
-```
+## Adding a script
 
-**Phase 2: Splice Site Annotation**
-```bash
-cd examples/data_preparation
-python 02_prepare_splice_sites.py --genes BRCA1 --annotation-source mane
-```
+1. Put it in the folder of its topic and give it the next number in that folder.
+2. Start it with a docstring that says what it does, what it reads and writes, and one or two real command lines.
+3. Take inputs and outputs as arguments. Resolve data paths through the resource registry (`get_model_resources()`), not hardcoded paths, and never hardcode a genome build.
+4. Write results to a new folder under `output/<topic>/` and give it a `MANIFEST.yaml` ([output management](../docs/system_design/output_management.md)). Do not write into a folder that holds earlier results.
+5. Add a row for the script to the folder's README.
 
-**Phase 2: Complete Pipeline**
-```bash
-cd examples/data_preparation
-python 03_full_data_pipeline.py --genes BRCA1 TP53 EGFR --output /tmp/full_pipeline/
-```
+## Related directories
 
-**Validation: MANE Metadata**
-```bash
-cd examples/data_preparation
-python validate_mane_metadata.py
-```
-
----
-
-### Diagnostics
-
-**Check Coordinate Consistency**
-```bash
-cd examples/diagnostics
-
-# Check specific genes
-python check_coordinate_consistency.py --model spliceai --genes TP53 BRCA1
-
-# Quick check with sample
-python check_coordinate_consistency.py --model openspliceai --sample 20
-```
-
----
-
-## 📊 What vs Where
-
-### "I want to predict splice sites for a gene"
-→ `base_layer/01_phase1_prediction.py`
-
-### "I want to prepare data for meta-layer training"
-→ `data_preparation/03_full_data_pipeline.py`
-
-### "I want to validate MANE metadata inference"
-→ `data_preparation/validate_mane_metadata.py`
-
-### "I want to test the complete Phase 1 workflow"
-→ `base_layer/01_phase1_prediction.py` (single gene)  
-→ `base_layer/02_chromosome_prediction.py` (multiple genes)
-
-### "I want to test the complete Phase 2 workflow"
-→ `data_preparation/03_full_data_pipeline.py`
-
-### "My model shows poor performance - is it a coordinate issue?"
-→ `diagnostics/check_coordinate_consistency.py`
-
-### "I'm adding a new base model - how do I validate it?"
-→ `diagnostics/check_coordinate_consistency.py`
-
----
-
-## 🎯 Organization Philosophy
-
-### Examples (This Directory)
-
-**Purpose**: Driver scripts for quick iteration and testing
-
-**Characteristics**:
-- Standalone Python scripts
-- Command-line arguments
-- Fast execution
-- Print results to console
-- Useful for development and testing
-
-**Target Audience**: Developers, contributors, researchers
-
----
-
-### Notebooks (`notebooks/`)
-
-**Purpose**: Illustrative, educational, step-by-step explanations
-
-**Characteristics**:
-- Jupyter notebooks (.ipynb)
-- Detailed explanations
-- Visualizations
-- Step-by-step walkthrough
-- Useful for learning and documentation
-
-**Target Audience**: New users, students, documentation
-
----
-
-### Scripts (`scripts/`)
-
-**Purpose**: Production utilities and batch processing
-
-**Characteristics**:
-- Complex pipelines
-- Batch processing
-- Production-ready
-- Error handling
-- Logging
-
-**Target Audience**: Production users, automation
-
----
-
-## 📝 Adding New Examples
-
-### Guidelines
-
-1. **Name**: Use numbered prefixes for ordering (e.g., `01_`, `02_`)
-2. **Topic**: Place in appropriate subdirectory
-3. **Documentation**: Add docstring and usage examples
-4. **README**: Update topic README with new example
-5. **Test**: Ensure example runs successfully
-
-### Template
-
-```python
-#!/usr/bin/env python
-"""Brief description of what this example does.
-
-Usage:
-    python example_script.py --arg1 value1 --arg2 value2
-
-Example:
-    python example_script.py --gene BRCA1 --output /tmp/results/
-"""
-
-import argparse
-from pathlib import Path
-
-def main():
-    parser = argparse.ArgumentParser(description="Example script")
-    parser.add_argument("--gene", required=True, help="Gene symbol")
-    parser.add_argument("--output", required=True, help="Output directory")
-    args = parser.parse_args()
-    
-    # Your code here
-    print(f"Processing {args.gene}...")
-
-if __name__ == "__main__":
-    main()
-```
-
----
-
-## 🔗 Related Directories
-
-- **`notebooks/`**: Jupyter notebooks with detailed explanations
-- **`scripts/`**: Production utilities and batch processing
-- **`tests/`**: Unit and integration tests
-- **`docs/`**: User-facing documentation
-
----
-
-**Last Updated**: January 30, 2026  
-**Status**: Phase 1-2 examples available, Phase 3+ coming soon
+- [docs/](../docs/README.md): the documentation site
+- `notebooks/`: worked analyses with figures
+- `scripts/`: utilities (data downloads, documentation figures, validation tools)
+- `ops/`: provisioning and running jobs on remote GPU machines

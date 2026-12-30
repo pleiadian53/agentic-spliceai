@@ -25,7 +25,7 @@ pip install -e ".[dev]"
 
 The environment file installs both deep-learning frameworks, because the base models use both: SpliceAI runs on TensorFlow and OpenSpliceAI on PyTorch. PyTorch comes from pip, not conda-forge, whose builds are broken on Apple Silicon.
 
-The package also defines optional extras for installs that do not use the environment file: `spliceai`, `openspliceai`, `bio`, `conservation`, `docs`, and `all`.
+The package also defines optional extras for installs that do not use the environment file: `spliceai`, `openspliceai`, `bio`, `conservation`, `docs`, `test`, and `all`.
 
 ## Check the install
 
@@ -53,14 +53,17 @@ curl -O https://ftp.ncbi.nlm.nih.gov/refseq/MANE/MANE_human/release_1.3/MANE.GRC
 gunzip *.gz
 ```
 
+SpliceAI follows the same layout under `data/ensembl/GRCh37/`, with `Homo_sapiens.GRCh37.dna.primary_assembly.fa` and `Homo_sapiens.GRCh37.87.gtf` from Ensembl release 87.
+
 Always pair a base model with the genome build and annotation it was trained on. SpliceAI was trained on GRCh37 and is evaluated against GRCh37 Ensembl annotation; OpenSpliceAI was trained on GRCh38 with MANE. Mixing them gives misleading scores, not an error.
 
-**Model weights.** Weights are looked up in `data/models/<base model>/`.
+**Model weights.** Weights are looked up in `data/models/<base model>/`. `agentic-spliceai-base list-predictors` shows the registered base models with the build and annotation each one expects.
 
 | Base model | Expected files | Source |
 |---|---|---|
 | OpenSpliceAI | `data/models/openspliceai/model_10000nt_rs10.pt` to `rs14.pt` (an ensemble of five) | the [OpenSpliceAI](https://github.com/Kuanhao-Chao/OpenSpliceAI) project |
 | SpliceAI | `data/models/spliceai/spliceai1.h5` to `spliceai5.h5` | bundled with the `spliceai` pip package, which the environment installs |
+| SpliceBERT-derived classifier | `data/models/splicebert_classifier/model/best_model.pt` and `temperature.pt` | trained with the `foundation_models/` sub-project, which must be installed to run it |
 
 **Derived tables.** Splice-site tables, gene features and per-gene sequences are built from the genome and annotation by the preparation command:
 
@@ -68,7 +71,9 @@ Always pair a base model with the genome build and annotation it was trained on.
 agentic-spliceai-prepare --genes BRCA1 TP53 --annotation-source mane --output data/prepared/
 ```
 
-Evidence tracks for the meta layer (conservation, chromatin, RNA-seq junctions, RBP binding) are larger and are handled by the feature pipeline; see the [feature catalog](multimodal_feature_engineering/feature_catalog.md).
+Evidence tracks for the meta layer (conservation, chromatin, RNA-seq junctions, RBP binding) are larger and are handled by the feature pipeline. [Building feature tables](multimodal_feature_engineering/03_building_feature_tables.md) describes what is fetched and where it is kept.
+
+**Meta models.** Trained meta models are not part of the repository. They are produced by the [meta-layer workflow](workflows/meta_layer/README.md), stored under `output/meta_layer/`, and found through the `meta_models:` block of `src/agentic_spliceai/splice_engine/config/settings.yaml`. Everything in the quick start runs without them.
 
 ## API keys
 
@@ -100,7 +105,7 @@ Three local services can be started once the package is installed. All bind to `
 
 | For | See |
 |---|---|
-| Training and full-genome runs on a rented GPU | [RunPods setup](getting_started/RUNPODS_SETUP.md) |
+| Training and full-genome runs on a rented GPU | [RunPods setup](getting_started/RUNPODS_SETUP.md), the [`ops/` tools](https://github.com/pleiadian53/agentic-spliceai/blob/main/ops/README.md) and the [GPU pods workflow](workflows/meta_layer/08_gpu_pods.md) |
 | PDF research reports with equations | [LaTeX setup](getting_started/LATEX_SETUP.md) |
 | Building this documentation site | `pip install -r requirements-docs.txt`, then `mkdocs serve` |
 
