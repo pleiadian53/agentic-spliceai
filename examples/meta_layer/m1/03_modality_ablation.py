@@ -153,16 +153,34 @@ def prepare_xy(
     return X, y
 
 
+def split_off_validation(
+    df: pl.DataFrame, fraction: float = 0.1, seed: int = 42,
+) -> Tuple[pl.DataFrame, pl.DataFrame]:
+    """Set aside a share of the training genes for early stopping.
+
+    Whole genes are moved, so no gene has positions on both sides. The test
+    chromosomes are never used to decide when training stops.
+    """
+    genes = sorted(df["gene_id"].unique().to_list())
+    rng = np.random.default_rng(seed)
+    held = set(rng.choice(genes, size=max(1, int(round(len(genes) * fraction))), replace=False).tolist())
+    is_val = df["gene_id"].is_in(list(held))
+    return df.filter(~is_val), df.filter(is_val)
+
+
 def train_and_evaluate(
     X_train: np.ndarray,
     y_train: np.ndarray,
+    X_val: np.ndarray,
+    y_val: np.ndarray,
     X_test: np.ndarray,
     y_test: np.ndarray,
     feature_names: List[str],
     max_rounds: int = 500,
 ) -> Dict:
-    """Train XGBoost and return evaluation metrics + feature importances."""
+    """Train XGBoost, stopping on the validation genes, and score it on the test set."""
     dtrain = xgb.DMatrix(X_train, label=y_train, feature_names=feature_names)
+    dval = xgb.DMatrix(X_val, label=y_val, feature_names=feature_names)
     dtest = xgb.DMatrix(X_test, label=y_test, feature_names=feature_names)
 
     params = {
@@ -181,7 +199,7 @@ def train_and_evaluate(
         params,
         dtrain,
         num_boost_round=max_rounds,
-        evals=[(dtest, "test")],
+        evals=[(dval, "validation")],
         early_stopping_rounds=50,
         verbose_eval=False,
     )
@@ -222,6 +240,7 @@ def train_and_evaluate(
 
 def run_ablation(
     train_df: pl.DataFrame,
+    val_df: pl.DataFrame,
     test_df: pl.DataFrame,
     all_features: List[str],
     output_dir: Path,
@@ -232,8 +251,9 @@ def run_ablation(
     # Full model
     logger.info("Training FULL model (%d features)...", len(all_features))
     X_train, y_train = prepare_xy(train_df, all_features)
+    X_val, y_val = prepare_xy(val_df, all_features)
     X_test, y_test = prepare_xy(test_df, all_features)
-    full_result = train_and_evaluate(X_train, y_train, X_test, y_test, all_features)
+    full_result = train_and_evaluate(X_train, y_train, X_val, y_val, X_test, y_test, all_features)
     results["full_stack"] = {
         "accuracy": full_result["accuracy"],
         "pr_auc": full_result["pr_auc"],
@@ -250,9 +270,10 @@ def run_ablation(
     ]
     logger.info("Training BASE-ONLY model (%d features)...", len(base_features))
     X_train_base, _ = prepare_xy(train_df, base_features)
+    X_val_base, _ = prepare_xy(val_df, base_features)
     X_test_base, _ = prepare_xy(test_df, base_features)
     base_result = train_and_evaluate(
-        X_train_base, y_train, X_test_base, y_test, base_features
+        X_train_base, y_train, X_val_base, y_val, X_test_base, y_test, base_features
     )
     results["base_only"] = {
         "accuracy": base_result["accuracy"],
@@ -277,9 +298,10 @@ def run_ablation(
             modality, n_removed, len(ablated_features),
         )
         X_train_abl, _ = prepare_xy(train_df, ablated_features)
+        X_val_abl, _ = prepare_xy(val_df, ablated_features)
         X_test_abl, _ = prepare_xy(test_df, ablated_features)
         abl_result = train_and_evaluate(
-            X_train_abl, y_train, X_test_abl, y_test, ablated_features
+            X_train_abl, y_train, X_val_abl, y_val, X_test_abl, y_test, ablated_features
         )
         results[f"without_{modality}"] = {
             "accuracy": abl_result["accuracy"],
@@ -713,7 +735,9 @@ def main() -> None:
     t0 = time.time()
 
     # Load data
-    train_df = load_data(args.input_dir, args.train_chroms)
+    train_df, val_df = split_off_validation(load_data(args.input_dir, args.train_chroms))
+    logger.info("Training genes: %d positions; validation genes (early stopping): %d positions",
+                train_df.height, val_df.height)
     test_df = load_data(args.input_dir, args.test_chroms)
 
     all_features = get_feature_columns(train_df)
@@ -721,7 +745,7 @@ def main() -> None:
 
     # Run ablation
     ablation_results, full_importance, full_result, base_result = run_ablation(
-        train_df, test_df, all_features, args.output_dir
+        train_df, val_df, test_df, all_features, args.output_dir
     )
 
     # Compute modality-level importance

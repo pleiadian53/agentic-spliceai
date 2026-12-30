@@ -112,10 +112,15 @@ def prepare_xy(df: pl.DataFrame) -> tuple[np.ndarray, np.ndarray, list[str]]:
 def train_meta_model(
     X_train: np.ndarray,
     y_train: np.ndarray,
-    X_test: np.ndarray,
-    y_test: np.ndarray,
+    X_val: np.ndarray,
+    y_val: np.ndarray,
 ) -> "xgboost.XGBClassifier":
-    """Train XGBoost meta-layer model."""
+    """Train the XGBoost model, stopping on validation genes held out of training.
+
+    The test chromosomes must not decide when training stops: the stopping rule
+    watches log-loss, which is itself a calibration measure, so stopping on the
+    test set would flatter the calibration reported for it.
+    """
     classes, counts = np.unique(y_train, return_counts=True)
     total = len(y_train)
     weight_map = {c: total / (len(classes) * cnt) for c, cnt in zip(classes, counts)}
@@ -129,7 +134,7 @@ def train_meta_model(
     )
     model.fit(
         X_train, y_train, sample_weight=sample_weights,
-        eval_set=[(X_test, y_test)], verbose=False,
+        eval_set=[(X_val, y_val)], verbose=False,
     )
     return model
 
@@ -245,6 +250,15 @@ def main() -> int:
         X_test = X_test[:, [test_feat_names.index(f) for f in common]]
         feat_names = common
 
+    # Hold one tenth of the training genes out, to decide when training stops.
+    train_genes = sorted(df_train["gene_id"].unique().to_list())
+    rng = np.random.default_rng(42)
+    held = set(rng.choice(train_genes, size=max(1, round(len(train_genes) * 0.1)), replace=False).tolist())
+    is_val = df_train["gene_id"].is_in(list(held)).to_numpy()
+    X_val, y_val = X_train[is_val], y_train[is_val]
+    X_train, y_train = X_train[~is_val], y_train[~is_val]
+    print(f"  Early stopping on {int(is_val.sum()):,} positions of {len(held)} held-out training genes")
+
     print(f"  Features: {len(feat_names)}")
 
     # Base model probabilities
@@ -256,7 +270,7 @@ def main() -> int:
 
     # Train meta-layer
     print(f"\n  Training XGBoost meta-layer...")
-    model = train_meta_model(X_train, y_train, X_test, y_test)
+    model = train_meta_model(X_train, y_train, X_val, y_val)
     meta_proba = model.predict_proba(X_test)
     print(f"  Best iteration: {model.best_iteration}/500")
 
