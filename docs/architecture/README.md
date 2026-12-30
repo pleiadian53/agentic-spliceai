@@ -1,285 +1,74 @@
-# Architecture — Multi-Layer Pipeline to Novel Isoforms
+# Architecture
 
-!!! warning "The agentic layer in the diagrams is the target design"
-    Nexus and shared LLM infrastructure exist; the literature, expression and clinical evidence agents feeding candidates through it are planned. See [Agentic Layer Architecture](../system_design/agentic_layer_architecture.md).
+Agentic-SpliceAI is built in layers. A base model scores every nucleotide of a sequence. A meta layer refines those scores with measured evidence. An agentic layer checks the resulting candidates against what has been published and measured. This page shows how the layers fit together and where to read about each one.
 
-Three-layer architecture enabling progression from canonical prediction to novel isoform discovery:
+!!! warning "The agentic layer is drawn as designed, not as built"
+    The Nexus research agent and the shared language-model infrastructure exist. The literature, expression and clinical agents that would check candidates are planned. See [agentic layer architecture](../system_design/agentic_layer_architecture.md).
 
-```mermaid
-%%{init: {'theme':'base', 'themeVariables': { 'fontSize':'15px','fontFamily':'ui-sans-serif, system-ui, sans-serif'}}}%%
+![A five-band architecture stack read bottom to top: RNA sequence and evidence tracks, a pluggable base layer of splice-site predictors, a shared multimodal representation carrying four heads (M1 canonical, M2 alternative, M3 novel, M4 perturbation-induced), an agentic layer of literature, expression, clinical and structure agents that sends evidence back down, and validated novel isoforms as the output.](../images/agentic-spliceai-architecture.svg)
 
-graph TB
-    subgraph AGENTIC["<b>🤖 AGENTIC LAYER</b> - Clinical Translation & Validation"]
-        direction TB
-        LIT["<b>📚 Literature Mining</b><br/>PubMed • arXiv<br/>Splice Databases"]:::agent
-        EXP["<b>🧬 Expression Evidence</b><br/>GTEx • TCGA<br/>RNA-seq Junctions"]:::agent
-        CLIN["<b>🏥 Clinical Integration</b><br/>ClinVar • COSMIC<br/>Disease Associations"]:::agent
+***Figure 1.** The system, read from the bottom up. A base model scores the sequence; one shared representation combines those scores with conservation, chromatin and RNA-seq evidence; four heads sit on it, one per question asked about a site; and agents check each candidate against evidence published and measured since the model was trained.*
 
-        NEXUS["<b>🎯 Nexus Research Agent</b><br/>(Orchestrator)<br/>━━━━━━━━━━━━━━━<br/>• Evidence Aggregation<br/>• Validation Workflows<br/>• Drug Target Assessment<br/>• Report Generation"]:::orchestrator
+## The layers
 
-        LIT --> NEXUS
-        EXP --> NEXUS
-        CLIN --> NEXUS
+| Layer | What it does | What it hands on | Status | Read |
+|-------|--------------|------------------|--------|------|
+| **Base layer** | Scores every nucleotide as donor, acceptor or neither, from the DNA sequence alone, with whichever registered model fills the slot | Per-nucleotide scores | Done | [Base layer](../base_layer/README.md), [design](../system_design/base_layer_architecture.md) |
+| **Multimodal evidence** | Gathers what has been measured at each position: conservation, histone marks, chromatin accessibility, junction reads, RBP binding, and columns computed from the base scores | Feature tables per position, and channels along a sequence window | Done | [Multimodal evidence](../multimodal_feature_engineering/README.md) |
+| **Meta layer** | Refines the base scores with the evidence. Four model families, one for each question about a site: canonical, alternative, novel, and changed by a disturbance | Refined scores and ranked candidates | Active research | [Meta layer](../meta_layer/README.md), [system view](../meta_layer/ARCHITECTURE.md), [design](../system_design/meta_layer_architecture.md) |
+| **Agentic layer** | Checks candidates against literature, expression and clinical data, and reports the reasoning | Validated candidates with their evidence | Planned | [Design and status](../system_design/agentic_layer_architecture.md) |
 
-        OUTPUT1["<b>✅ OUTPUT</b><br/>Validated Novel Isoforms<br/>Drug Target Reports"]:::output
-        NEXUS --> OUTPUT1
-    end
+Beside the layers sits the **foundation models** sub-project, which is experimental. It extracts embeddings from genomic foundation models and trains classifiers on them, and one of those classifiers is registered as a base model. See [foundation models](../foundation_models/README.md).
 
-    subgraph META["<b>🧠 META LAYER</b> - Adaptive Context-Aware Prediction"]
-        direction TB
+Where each layer stands in the plan is on the [roadmap](../ROADMAP.md).
 
-        MULTIMODAL["<b>🎨 Multimodal Evidence Fusion</b><br/>9 Modalities • 100 Features"]:::metalayer
+## How data moves
 
-        BASE["<b>📊 Base Scores</b><br/>Foundation Model<br/>Predictions (43)"]:::input
-        SEQ["<b>🧬 Sequence + Genomic</b><br/>DNA Context • GC<br/>Conservation (19)"]:::input
-        EPI["<b>🧪 Epigenetic + Chromatin</b><br/>H3K36me3 • H3K4me3<br/>ATAC-seq (18)"]:::input
-        RNA["<b>🔬 RNA Evidence</b><br/>Junction Reads • RBP<br/>eCLIP Binding (20)"]:::input
+![Genomic resources feed the base layer, where one registered model scores every nucleotide as donor, acceptor or neither. Those scores go two ways: straight to the meta layer, and into the evidence step, which combines them with measured tracks and produces feature tables and channels. The meta layer refines the scores with that evidence. Its refined scores are read directly by the Lab UI, variant analysis and novel site ranking, and are passed to the agentic layer, which is planned and drawn dashed, with a dashed arrow back to the meta layer for new evidence and retraining.](../images/architecture-data-flow.svg)
 
-        BASE --> MULTIMODAL
-        SEQ --> MULTIMODAL
-        EPI --> MULTIMODAL
-        RNA --> MULTIMODAL
+***Figure 2.** What each layer reads and what it passes on. Solid boxes and arrows exist today. The dashed box and the dashed arrow are the planned agentic layer and its feedback to the meta layer.*
 
-        FUSION["<b>⚡ Fusion Predictor</b><br/>+ Delta Scorer<br/>━━━━━━━━━━━━━━━<br/>Δ = Meta - Base<br/>High Δ → Novel Site!"]:::fusion
+1. **Genomic resources are resolved once, per model.** A reference genome, an annotation and model weights are looked up through a registry, so that each base model is always paired with the genome build and annotation it was trained on. See [resource management](../system_design/resource_management.md).
+2. **The base model scores the sequence.** A gene is cut into blocks, each block is shown to the model with its surroundings, and three probabilities come back for every nucleotide. Genome-wide runs are chunked, checkpointed and saved per chromosome. See [how a prediction is computed](../base_layer/02_how_a_prediction_is_computed.md).
+3. **Evidence is built in two forms.** The same measurements become per-position feature tables for tabular models and channels aligned with a sequence window for the sequence models. See [evidence for the sequence models](../multimodal_feature_engineering/04_evidence_for_sequence_models.md).
+4. **A meta model reads all three inputs:** the sequence window, the base scores and the evidence channels. It blends its own output with the base model's in logit space, so the base model's signal is kept wherever the evidence has nothing to add. See [the meta layer as a system](../meta_layer/ARCHITECTURE.md).
+5. **Refined scores are used directly.** The Lab UI draws them along a gene, variant analysis compares them between the reference and the alternate allele, and novel site ranking orders the positions that no annotation lists.
+6. **Agents are meant to close the loop.** In the design, candidates go to agents that look for supporting literature and data, and what they find, together with new experimental data, returns to the meta layer as labels and evidence for retraining.
 
-        MULTIMODAL --> FUSION
+## Design decisions that shape the code
 
-        DETECTOR["<b>🔍 Novel Site Detector</b><br/>━━━━━━━━━━━━━━━<br/>• High-confidence Filtering<br/>• Context Clustering<br/>• Multi-factor Scoring"]:::discovery
+- **The base model is a slot.** Any model that returns a donor, acceptor and neither probability for every nucleotide can be registered, and nothing downstream changes. See [adding a base model](../base_layer/03_adding_a_base_model.md).
+- **Evidence enters as modalities behind one protocol.** A new kind of evidence is a new modality: it declares its columns and its inputs, and the pipeline places it. See [the nine modalities](../multimodal_feature_engineering/02_the_nine_modalities.md).
+- **Four questions, four purposes.** M1 to M4 share one network design and one set of evidence channels, and differ in their labels and in what they are allowed to see. See [what each model asks](../meta_layer/methods/00_model_variants_m1_m4.md).
+- **Models and outputs are registered, not hardcoded.** Active models are named in one settings file, and every output folder carries a manifest that says what produced it. See [output management](../system_design/output_management.md) and [the configuration system](../system_design/configuration_system.md).
+- **Results are judged on every position.** Splice sites are rare, so models are compared by precision and recall over all positions of held-out genes, background included. See [results and findings](../meta_layer/results/README.md).
 
-        RECON["<b>🧩 Isoform Reconstruction</b><br/>━━━━━━━━━━━━━━━<br/>• Transcript Assembly<br/>• ORF Validation<br/>• Functional Annotation"]:::discovery
+## Where the code lives
 
-        FUSION --> DETECTOR
-        DETECTOR --> RECON
+| Path | Holds |
+|------|-------|
+| `src/agentic_spliceai/splice_engine/base_layer/` | Base model loading, prediction, the chunked genome workflow, artifacts |
+| `src/agentic_spliceai/splice_engine/features/` | The modality protocol, the feature pipeline and the genome-scale feature workflow |
+| `src/agentic_spliceai/splice_engine/meta_layer/` | The meta models, their training and inference, variant scoring |
+| `src/agentic_spliceai/splice_engine/eval/` | Metrics, gene splits and novel-site ranking shared by the layers |
+| `src/agentic_spliceai/splice_engine/resources/` and `config/` | The resource registry and the settings file |
+| `src/agentic_spliceai/applications/` | The packaged command-line applications |
+| `src/agentic_spliceai/registry/` | Manifests and the registry of output folders |
+| `src/nexus/` | The research agent |
+| `server/bio/` | The Bioinformatics Lab UI |
+| `foundation_models/` | The foundation-models sub-project, with its own package and environment |
+| `examples/` | The working scripts behind the data, models and results, by topic |
+| `ops/` | Provisioning and running jobs on remote GPU machines |
 
-        OUTPUT2["<b>✅ OUTPUT</b><br/>Novel Splice Sites<br/>Reconstructed Isoforms"]:::output
-        RECON --> OUTPUT2
-    end
+The full directory tree is in the [structure guide](STRUCTURE.md), and the reasoning behind the package layout in [package organization](PACKAGE_ORGANIZATION.md).
 
-    subgraph BASE_LAYER["<b>🔬 BASE LAYER</b> - Foundation Models (Extensible)"]
-        direction TB
+## Related
 
-        RUNNER["<b>⚙️ Base Model Runner</b><br/>Standardized I/O Protocol"]:::baselayer
-
-        SA["<b>SpliceAI</b><br/>GRCh37<br/>Pre-trained"]:::foundation
-        OSA["<b>OpenSpliceAI</b><br/>GRCh38/MANE<br/>Pre-trained"]:::foundation
-        EXT["<b>Extensible</b><br/>Evo • GPT-based<br/>Any New Model"]:::foundation
-
-        RUNNER --> SA
-        RUNNER --> OSA
-        RUNNER --> EXT
-
-        RESOURCES["<b>📂 Genomic Resources</b><br/>━━━━━━━━━━━━━━━<br/>• GTF/FASTA Loading<br/>• Sequence Extraction<br/>• Splice Annotation<br/>• Resource Registry"]:::resources
-
-        RESOURCES --> RUNNER
-
-        OUTPUT3["<b>✅ OUTPUT</b><br/>Per-Nucleotide Scores<br/>Canonical Baseline"]:::output
-        SA --> OUTPUT3
-        OSA --> OUTPUT3
-        EXT --> OUTPUT3
-    end
-
-    FINAL["<b>🎉 NOVEL ISOFORM CATALOG</b><br/>━━━━━━━━━━━━━━━━━━━━━<br/>✓ Disease-Specific Isoforms<br/>✓ Variant-Induced Splicing<br/>✓ Tissue-Specific Transcripts<br/>✓ Druggable Targets + Evidence<br/>✓ Biomarker Candidates"]:::final
-
-    OUTPUT3 --> META
-    OUTPUT2 --> AGENTIC
-    OUTPUT1 --> FINAL
-
-    classDef agent fill:#0891b2,stroke:#0e7490,stroke-width:3px,color:#ffffff,font-weight:bold
-    classDef orchestrator fill:#7c3aed,stroke:#6d28d9,stroke-width:4px,color:#ffffff,font-weight:bold
-    classDef metalayer fill:#8b5cf6,stroke:#7c3aed,stroke-width:3px,color:#ffffff,font-weight:bold
-    classDef input fill:#06b6d4,stroke:#0891b2,stroke-width:2px,color:#ffffff
-    classDef fusion fill:#d946ef,stroke:#c026d3,stroke-width:3px,color:#ffffff,font-weight:bold
-    classDef discovery fill:#059669,stroke:#047857,stroke-width:3px,color:#ffffff,font-weight:bold
-    classDef baselayer fill:#1e40af,stroke:#1e3a8a,stroke-width:3px,color:#ffffff,font-weight:bold
-    classDef foundation fill:#3b82f6,stroke:#2563eb,stroke-width:2px,color:#ffffff
-    classDef resources fill:#475569,stroke:#334155,stroke-width:2px,color:#ffffff
-    classDef output fill:#ea580c,stroke:#c2410c,stroke-width:3px,color:#ffffff,font-weight:bold
-    classDef final fill:#d97706,stroke:#b45309,stroke-width:4px,color:#ffffff,font-weight:bold,font-size:16px
-```
+- [The five-band workflow](workflow.md): the same system as a path from genomic resources to validated output
+- [System design](../system_design/README.md): one page per layer, plus resources, configuration and outputs
+- [Capabilities](../capabilities.md): what runs today, component by component
+- [Roadmap](../ROADMAP.md): what each phase delivers and where it stands
 
 ---
 
-## Layer Responsibilities
-
-| Layer | Purpose | Output | Status |
-|-------|---------|--------|--------|
-| **Base Layer** | Canonical splice prediction (MANE) | Baseline per-nucleotide scores | Done |
-| **Feature Engineering** | Multimodal evidence fusion | 9-modality, 100-column enriched features | Done |
-| **Foundation Models** | Evo2/SpliceBERT splice classification | Per-nucleotide embeddings + classifiers | Experimental |
-| **Meta Layer** | Context-aware adaptive prediction (M1-M4) | Novel sites (90% beyond MANE) | Active |
-| **Agentic Layer** | Multi-source validation + reports | Validated isoforms + drug targets | Planned |
-
----
-
-## Feature Engineering
-
-The multimodal pipeline fuses 9 active modalities into a 106-column feature catalog per genomic position via a YAML-driven workflow (the models consume the 100-column numeric subset):
-
-| Modality | Columns | Source |
-|----------|---------|--------|
-| base_scores | 43 | Foundation model predictions (SpliceAI/OpenSpliceAI) |
-| annotation | 3 | Ground truth splice labels |
-| sequence | 3 | DNA context via pyfaidx |
-| genomic | 4 | GC content, CpG density, dinucleotides |
-| conservation | 9 | PhyloP/PhastCons (UCSC bigWig) |
-| epigenetic | 12 | H3K36me3/H3K4me3 ChIP-seq (ENCODE) |
-| junction | 12 | GTEx RNA-seq junction evidence |
-| rbp_eclip | 8 | ENCODE RBP eCLIP binding peaks |
-| chrom_access | 6 | ENCODE ATAC-seq chromatin accessibility |
-
-See [`docs/multimodal_feature_engineering/feature_catalog.md`](../multimodal_feature_engineering/feature_catalog.md) for the complete feature reference and [`examples/features/docs/`](../../examples/features/docs/) for per-modality tutorials.
-
----
-
-## Delta Score Analysis
-
-The key innovation for novel isoform discovery is the delta score -- the difference between meta layer and base layer predictions:
-
-```python
-delta_score = meta_prediction - base_prediction
-
-if delta_score > 0.3:  # High confidence
-    # This splice site is context-dependent!
-    # -> Novel isoform candidate
-    # -> Not in MANE canonical set
-    # -> Validate with RNA-seq, literature, conservation
-```
-
-- **Base layer** (SpliceAI/OpenSpliceAI): Trained on canonical annotations, strongest on canonical sites
-- **Meta layer** (Context-aware): Uses sequence and multimodal context to go beyond canonical sites
-- **Delta score** = Confidence that this is a real novel isoform, not noise
-
----
-
-## Project Structure
-
-```text
-agentic-spliceai/
-├── src/
-│   ├── agentic_spliceai/
-│   │   │
-│   │   ├── splice_engine/           # Core splice prediction engine
-│   │   │   │
-│   │   │   ├── config/              # Configuration management
-│   │   │   │   ├── genomic_config.py    # Config dataclass & loader
-│   │   │   │   └── settings.yaml        # Default settings
-│   │   │   │
-│   │   │   ├── resources/           # Genomic resource management
-│   │   │   │   ├── registry.py          # Path resolution for GTF/FASTA/models
-│   │   │   │   └── schema.py            # Column standardization (splice_type, chrom)
-│   │   │   │
-│   │   │   ├── utils/               # Shared utilities
-│   │   │   │   ├── dataframe.py         # DataFrame operations
-│   │   │   │   ├── display.py           # Printing & formatting
-│   │   │   │   └── filesystem.py        # File I/O helpers
-│   │   │   │
-│   │   │   ├── base_layer/          # Base model predictions
-│   │   │   │   ├── models/              # Model configs + runner
-│   │   │   │   │   ├── config.py            # BaseModelConfig, WorkflowConfig
-│   │   │   │   │   └── runner.py            # BaseModelRunner
-│   │   │   │   ├── prediction/          # Core prediction logic
-│   │   │   │   ├── workflows/           # Chunked prediction pipeline
-│   │   │   │   │   └── prediction.py        # PredictionWorkflow (checkpointing, resume)
-│   │   │   │   ├── io/                  # Artifact management
-│   │   │   │   │   └── artifacts.py         # ArtifactManager (atomic writes, mode-aware)
-│   │   │   │   └── data/                # Data types & preparation
-│   │   │   │
-│   │   │   ├── features/            # Multimodal feature engineering
-│   │   │   │   ├── pipeline.py          # FeaturePipeline (dependency resolution)
-│   │   │   │   ├── workflow.py          # FeatureWorkflow (genome-scale)
-│   │   │   │   ├── modality.py          # Modality protocol (ABC)
-│   │   │   │   ├── verification.py      # Position alignment verification
-│   │   │   │   └── modalities/          # 9 modalities:
-│   │   │   │       ├── base_scores.py       # 43 engineered features
-│   │   │   │       ├── annotation.py        # Ground truth labels (3)
-│   │   │   │       ├── sequence.py          # DNA context via pyfaidx (3)
-│   │   │   │       ├── genomic.py           # GC content, CpG, dinucs (4)
-│   │   │   │       ├── conservation.py      # PhyloP/PhastCons bigWig (9)
-│   │   │   │       ├── epigenetic.py        # H3K36me3/H3K4me3 ChIP-seq (12)
-│   │   │   │       ├── junction.py          # GTEx RNA-seq junctions (12)
-│   │   │   │       ├── rbp_eclip.py         # ENCODE RBP eCLIP binding (8)
-│   │   │   │       └── chrom_access.py      # ENCODE ATAC-seq accessibility (6)
-│   │   │   │
-│   │   │   ├── eval/                # Cross-layer evaluation
-│   │   │   │   ├── metrics.py           # TP/FP/FN, sensitivity, specificity
-│   │   │   │   ├── output.py            # EvaluationOutputWriter
-│   │   │   │   └── display.py           # Result visualization
-│   │   │   │
-│   │   │   ├── data/                # Cross-layer data utilities
-│   │   │   │   └── sampling.py          # Balanced train/test sampling
-│   │   │   │
-│   │   │   ├── meta_layer/          # Meta-learning layer
-│   │   │   │   ├── core/                # Configuration & schema
-│   │   │   │   │   ├── config.py            # MetaLayerConfig
-│   │   │   │   │   └── feature_schema.py    # Feature definitions (8 column groups)
-│   │   │   │   ├── models/              # Neural network models
-│   │   │   │   ├── training/            # Training pipeline
-│   │   │   │   └── workflows/           # Meta-layer workflows
-│   │   │   │
-│   │   │   └── cli/                 # CLI entry points
-│   │   │       ├── predict.py           # agentic-spliceai-predict
-│   │   │       └── prepare.py           # agentic-spliceai-prepare
-│   │   │
-│   │   ├── agents/                  # Agentic workflows (WIP)
-│   │   ├── server/                  # FastAPI splice service
-│   │   └── analysis/                # Analysis tools & templates
-│   │
-│   └── nexus/                       # Research agent package
-│       ├── agents/                      # Multi-agent pipeline
-│       │   ├── research/                    # Research orchestrator
-│       │   ├── planner/                     # Research planning
-│       │   ├── researcher/                  # Information gathering
-│       │   ├── writer/                      # Report writing
-│       │   └── editor/                      # Report refinement
-│       ├── core/                        # Core utilities
-│       ├── cli/                         # CLI interface
-│       └── templates/                   # Report templates
-│
-├── foundation_models/               # Experimental sub-project (own pyproject.toml)
-│   ├── foundation_models/
-│   │   ├── evo2/                        # Evo2-based exon classifier
-│   │   │   ├── config.py                    # Evo2Config (device auto-detect)
-│   │   │   ├── model.py                     # HuggingFace wrapper
-│   │   │   ├── embedder.py                  # Chunked extraction + HDF5 cache
-│   │   │   └── classifier.py               # ExonClassifier (linear/MLP/CNN/LSTM)
-│   │   └── utils/                       # Quantization, chunking
-│   ├── configs/skypilot/               # SkyPilot cloud deployment (RunPod)
-│   ├── examples/                        # Learning path (01-05)
-│   └── docs/                            # Sub-project documentation
-│
-├── server/                          # Standalone FastAPI services
-│   └── bio/                             # Bioinformatics Lab UI (port 8005)
-│       ├── app.py                           # FastAPI + Jinja2 entry point
-│       ├── bio_service.py                   # Core service (LRU cache, predictions)
-│       └── templates/                       # HTML templates (Gene Browser, etc.)
-│
-├── examples/                        # Learning path examples
-│   ├── base_layer/                      # 5 scripts: prediction -> precomputation
-│   ├── features/                        # 4 scripts: base scores -> genome-scale
-│   ├── foundation_models/               # 5 scripts: resource check -> orchestrate
-│   └── data_preparation/               # Data prep & ground truth generation
-│
-├── data/                            # Data directory (symlinked)
-│   ├── ensembl/GRCh37/                  # Ensembl annotations
-│   ├── mane/GRCh38/                     # MANE annotations
-│   └── models/                          # Pre-trained model weights
-│
-├── notebooks/                       # Jupyter analysis & demos
-├── docs/                            # Public documentation (MkDocs)
-├── scripts/                         # Utility scripts
-├── tests/                           # Unit tests
-└── pyproject.toml                   # Package configuration
-```
-
----
-
-## Related Documentation
-
-- [Package Organization](PACKAGE_ORGANIZATION.md) -- How the codebase is structured
-- [Structure Guide](STRUCTURE.md) -- Directory structure overview
-- [Processing Architecture](../base_layer/02_how_a_prediction_is_computed.md) -- Base layer architecture
-- [Configuration System](../system_design/configuration_system.md) -- Pydantic-based configuration patterns
-
----
-
-Last Updated: March 2026
+Last updated: December 2026

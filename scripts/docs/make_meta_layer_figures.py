@@ -1486,3 +1486,35 @@ svg("quickstart-tp53-scores.svg", 346,
     "of the annotated transcript. Most score above 0.97. The lowest is the donor of the first exon, at 0.72, and the "
     "acceptor of the last exon scores 0.90. The gene is on the minus strand, so it is transcribed from right to left.",
     "TP53: WHAT THE FIRST PREDICTION WRITES, DRAWN ALONG THE GENE", b)
+
+# ───────────────────────── 40. how data moves between the layers ─────────────────────────
+def flow_box(x, y, w, h, title, lines_, colour, bg, dashed=False):
+    out = [rect(x, y, w, h, bg, colour, 1.4, 8, 'stroke-dasharray="5 4"' if dashed else ""),
+           t(x + 12, y + 22, title, 12, INK, 700)]
+    out += [t(x + 12, y + 40 + 14 * k, s, 10, MID) for k, s in enumerate(lines_)]
+    return out
+
+
+b = []
+b += flow_box(24, 84, 150, 88, "Genomic resources", ["reference genome", "annotation", "model weights"], "#cbd5e1", "#f8fafc")
+b += flow_box(214, 84, 170, 88, "Base layer", ["one registered model scores", "every nucleotide: donor,", "acceptor or neither"], BASE_C, BASE_BG)
+b += flow_box(424, 84, 190, 88, "Meta layer", ["refines the scores with", "evidence; four model families,", "one per question about a site"], BLUE, "#f3f7fb")
+b += flow_box(654, 84, 182, 88, "Agentic layer", ["checks candidates against", "literature and data", "(planned)"], AG_C, AG_BG, True)
+b += flow_box(24, 216, 150, 74, "Measured tracks", ["conservation, chromatin,", "junction reads, RBP binding"], "#cbd5e1", "#f8fafc")
+b += flow_box(214, 216, 170, 74, "Evidence", ["feature tables per position,", "channels along a sequence"], QS_TEAL, QS_TEAL_BG)
+b += flow_box(654, 216, 182, 74, "Read directly by", ["the Lab UI, variant analysis,", "novel site ranking"], "#cbd5e1", "#f8fafc")
+b += [arrow([(174, 128), (212, 128)]), arrow([(384, 128), (422, 128)]), arrow([(614, 128), (652, 128)]),
+      arrow([(174, 253), (212, 253)]), arrow([(299, 172), (299, 214)]),
+      arrow([(384, 253), (500, 253), (500, 174)]), arrow([(560, 172), (560, 253), (652, 253)]),
+      t(305, 198, "scores", 9.5, MUTE), t(392, 246, "evidence", 9.5, MUTE), t(568, 246, "refined scores", 9.5, MUTE),
+      f'<path d="M 745 84 L 745 62 L 519 62 L 519 82" stroke="{AG_C}" stroke-width="1.4" fill="none" stroke-dasharray="5 4" marker-end="url(#a)"/>',
+      t(632, 56, "new evidence and retraining (planned)", 9.5, AG_C, 600, "middle")]
+svg("architecture-data-flow.svg", 312,
+    "How data moves between the layers",
+    "Genomic resources feed the base layer, where one registered model scores every nucleotide as donor, acceptor or "
+    "neither. Those scores go two ways: straight to the meta layer, and into the evidence step, which combines them with "
+    "measured tracks (conservation, chromatin, junction reads, RBP binding) and produces feature tables and channels. The "
+    "meta layer refines the scores with that evidence. Its refined scores are read directly by the Lab UI, variant "
+    "analysis and novel site ranking, and are passed to the agentic layer, which is planned and drawn dashed, with a "
+    "dashed arrow back to the meta layer for new evidence and retraining.",
+    "HOW DATA MOVES BETWEEN THE LAYERS", b)

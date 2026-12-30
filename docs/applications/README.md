@@ -1,132 +1,82 @@
 # Applications
 
-Public ledger of matured application bundles for Agentic-SpliceAI.
+An **application** is something a user can do with Agentic-SpliceAI: predict splice sites with a base model, build evidence tables, score a variant, look at a gene in the browser. This page is the ledger of those applications. For each one it says how mature it is, which scripts drive it, and where its specification is.
 
-An **application** is a refined, packaged bundle of use cases that
-represents a user-facing functionality aligned with project goals. Each
-entry below curates a subset of example scripts under `examples/` into a
-coherent unit, declares the `src/` surface it depends on, and records its
-current maturity.
+The [roadmap](../ROADMAP.md) answers "what comes next". The ledger answers a different question: what runs today, and how far can it be trusted. The biology and the translational motivation behind the applications are in [use cases](use_cases.md).
 
-For the biology and translational-impact narrative (oncology, clinical
-VUS, neurology, drug development, biomarkers), see
-[use_cases.md](use_cases.md).
+## Three goals
 
----
+Every application serves one or more of the project's goals, and its specification says which:
 
-## Project goals
-
-Agentic-SpliceAI's applications serve a hierarchy of goals:
-
-1. **Adaptive splice prediction** — going beyond canonical annotations
-   with context-aware models
-2. **Novel isoform discovery** — identifying splice sites
-   outside MANE/RefSeq
-3. **Drug target identification** — translating isoform discoveries into
-   therapeutically actionable targets
-
-Each application below declares which goal(s) it serves.
-
----
+1. **Adaptive splice prediction**: go beyond the splice sites of the reference transcripts, using context.
+2. **Novel isoform discovery**: find splice sites, and then isoforms, that no annotation lists.
+3. **Drug target identification**: turn those discoveries into targets that can be acted on.
 
 ## Maturity tiers
 
-Applications live in one of four tiers. For the full definitions,
-graduation signals, and demotion triggers, see the methodology doc at
-[`dev/system_design/maturity_lifecycle.md`](https://github.com/pleiadian53/agentic-spliceai/blob/main/dev/system_design/maturity_lifecycle.md).
+| Tier | What it means |
+|------|---------------|
+| **Incubating** | One or two scripts and a proof of concept, or a design with its data in place |
+| **Active** | A workflow of several scripts with results and benchmarks |
+| **Mature** | A stable driver, reproducible benchmarks, and other parts of the system that depend on it |
+| **Experimental** | A sub-project with its own lifecycle, such as the foundation models |
+| **Product** | A deployable commitment with a stable interface. None yet; see [products](../products/README.md) |
 
-| Tier | Meaning |
-|------|---------|
-| **Incubating** | 1-2 scripts, proof of concept; no ledger entry typically |
-| **Active** | Multi-script workflow, results folder, benchmarks; ledger entry exists |
-| **Mature** | Stable driver, reproducible benchmarks, downstream consumers |
-| **Experimental** | Sub-project with its own lifecycle (e.g., foundation models) |
-| **Product** | Deployable commitment (see [../products/](../products/) — empty) |
-
----
+An application moves up a tier when the signals listed in its specification are met, and can move down when a benchmark stops reproducing or its driver falls out of use.
 
 ## Ledger
 
-| # | Application | Goals served | Tier | Driving examples | Spec |
-|---|-------------|--------------|------|------------------|------|
-| 1 | Canonical Splice Prediction | Adaptive prediction | **Mature** | [`examples/base_layer/`](../../examples/base_layer/) | [canonical_splice_prediction/](canonical_splice_prediction/README.md) |
-| 2 | Adaptive Splice Prediction (M1/M2) | Adaptive prediction | **Active** | [`examples/meta_layer/`](../../examples/meta_layer/) | [adaptive_splice_prediction/](adaptive_splice_prediction/README.md) |
-| 3 | Multimodal Feature Engineering | Cross-cutting | **Active** | [`examples/features/`](../../examples/features/) | [multimodal_features/](multimodal_features/README.md) |
-| 4 | Genomic Data Preparation | Cross-cutting | **Active** | [`examples/data_preparation/`](../../examples/data_preparation/) | [genomic_data_preparation/](genomic_data_preparation/README.md) |
-| 5 | Variant Effect Analysis (M4) | Adaptive + drug target | **Active** | [`examples/variant_analysis/`](../../examples/variant_analysis/) | [variant_analysis/](variant_analysis/README.md) |
-| 6 | Bioinformatics Lab UI | All goals | **Mature** | [`server/bio/`](../../server/bio/), [`notebooks/bioinfo_ui/`](../../notebooks/bioinfo_ui/) | [bioinformatics_lab_ui/](bioinformatics_lab_ui/README.md) |
-| 7 | Novel Isoform Discovery (M3) | Isoform discovery | **Incubating** | (planned) | [novel_isoform_discovery/](novel_isoform_discovery/README.md) |
-| 8 | Agentic Validation | All goals | **Incubating** | [`examples/agentic_layer/`](../../examples/agentic_layer/) | [agentic_validation/](agentic_validation/README.md) |
-| 9 | Foundation Model Predictors | Adaptive prediction | **Experimental** | [`examples/foundation_models/`](../../examples/foundation_models/) | [foundation_model_predictors/](foundation_model_predictors/README.md) |
+| # | Application | Goals served | Tier | Driving scripts | Specification |
+|---|-------------|--------------|------|-----------------|---------------|
+| 1 | Canonical splice prediction | Adaptive prediction | **Mature** | [`examples/base_layer/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/base_layer) | [canonical_splice_prediction/](canonical_splice_prediction/README.md) |
+| 2 | Adaptive splice prediction (M1, M2) | Adaptive prediction | **Active** | [`examples/meta_layer/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/meta_layer) (`shared/`, `m1/`, `m2/`) | [adaptive_splice_prediction/](adaptive_splice_prediction/README.md) |
+| 3 | Multimodal feature engineering | All goals | **Active** | [`examples/features/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/features) | [multimodal_features/](multimodal_features/README.md) |
+| 4 | Genomic data preparation | All goals | **Active** | [`examples/data_preparation/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/data_preparation) | [genomic_data_preparation/](genomic_data_preparation/README.md) |
+| 5 | Variant effect analysis | Adaptive prediction, drug targets | **Active**, paused | [`examples/variant_analysis/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/variant_analysis) | [variant_analysis/](variant_analysis/README.md) |
+| 6 | Bioinformatics Lab UI | All goals | **Mature** | [`server/bio/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/server/bio), [`examples/UI_integration/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/UI_integration) | [bioinformatics_lab_ui/](bioinformatics_lab_ui/README.md) |
+| 7 | Novel splice site discovery (M3) | Isoform discovery | **Active** | [`examples/meta_layer/m3/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/meta_layer/m3), [`examples/data_preparation/m3/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/data_preparation/m3) | [novel_isoform_discovery/](novel_isoform_discovery/README.md) |
+| 8 | Perturbation response (M4) | Adaptive prediction, drug targets | **Incubating** | [`examples/data_preparation/m4/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/data_preparation/m4), [`examples/meta_layer/m4/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/meta_layer/m4) | [M4K-S method](../meta_layer/methods/07_m4_perturbation_response.md) |
+| 9 | Agentic validation | All goals | **Incubating** | [`examples/agentic_layer/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/agentic_layer), [`examples/nexus/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/nexus) | [agentic_validation/](agentic_validation/README.md) |
+| 10 | Foundation model predictors | Adaptive prediction | **Experimental** | [`examples/foundation_models/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/foundation_models) | [foundation_model_predictors/](foundation_model_predictors/README.md) |
 
-**Reading the ledger**: applications are named by **user-facing
-functionality**, not by `examples/<topic>/` folder name. One topic can
-seed multiple applications; one application can pull from multiple topics.
+Notes on three rows:
 
----
+- **Variant effect analysis (5)** works and is used by the Lab UI's variant page. Further development is paused because almost no variants come with a measured, per-position change in splicing to learn from. The [status page](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/variant_analysis/results/m4_variant_arm_status.md) gives the full account.
+- **Novel splice site discovery (7)** covers sites, the first half of isoform discovery. Assembling sites into isoforms is [phase 9 of the roadmap](../ROADMAP.md).
+- **Perturbation response (8)** is where M4 development continues: the response of each position to the loss of a splicing regulator. Its labels are built and its model is designed.
 
-## How to read a spec
+An application is named for what it lets a user do, not for a folder. One topic folder under `examples/` can feed several applications, and one application can draw on several folders.
 
-Each application spec (`docs/applications/<name>/README.md`) follows the
-same structure, adapted from the template at
-[_template.md](_template.md):
+## How to read a specification
 
-- **Problem** — what biological or computational question is being
-  answered?
-- **User-facing functionality** — what does this application let a user
-  do?
-- **Goals served** — which of the three project goals does this advance?
-- **Driving examples** — the curated list of `examples/<topic>/*.py`
-  scripts that demonstrate the application
-- **`src/` surface** — the library modules the application relies on
-- **Evaluation** — benchmarks, baselines, metrics; links to results
-  folders
-- **Maturity tier** — current tier with the signals that support it
-- **Graduation signals** — what would move this to the next tier
-- **Known limitations** — scope boundaries, failure modes
+Each specification (`docs/applications/<name>/README.md`) follows the same outline, from the [template](_template.md):
 
----
+- **Problem**: the biological or computational question being answered
+- **User-facing functionality**: what the application lets a user do
+- **Goals served**: which of the three goals it advances
+- **Driving examples**: the scripts under `examples/` that demonstrate it
+- **`src/` surface**: the library modules it relies on
+- **Evaluation**: benchmarks, baselines and metrics, with links to the results
+- **Maturity tier**: the current tier and the signals that support it
+- **Graduation signals**: what would move it to the next tier
+- **Known limitations**: where it stops and how it fails
 
-## Adding a new application
+## Adding an application
 
-An application is created when an `examples/<topic>/` reaches late-Active
-maturity (see
-[`dev/system_design/maturity_lifecycle.md`](https://github.com/pleiadian53/agentic-spliceai/blob/main/dev/system_design/maturity_lifecycle.md)):
-the topic has multiple scripts, reproducible benchmarks, a canonical
-driver, and a clear user-facing functionality.
+An application gets a ledger entry when a topic under `examples/` has several scripts, a driver that others can run, reproducible benchmarks, and a clear statement of what it lets a user do.
 
-Process:
-
-1. Draft an internal harvest note at `dev/applications/<name>-harvest.md`
-   scoping the application
-2. Copy [_template.md](_template.md) to
-   `docs/applications/<name>/README.md`
-3. Fill in each section, linking to driving examples, `src/` modules, and
-   results
-4. Add a row to the ledger table above
-5. Cross-link from any related guide under the matching topic folder in `docs/`
-
----
+1. Copy the [template](_template.md) to `docs/applications/<name>/README.md`.
+2. Fill in each section, linking to the driving scripts, the `src/` modules and the results.
+3. Add a row to the ledger above.
+4. Link to it from the related pages under the matching topic in `docs/`.
 
 ## Promotion to product
 
-No application is currently being promoted. Product promotion requires
-all six criteria under
-[`dev/system_design/maturity_lifecycle.md#tier-4--product`](https://github.com/pleiadian53/agentic-spliceai/blob/main/dev/system_design/maturity_lifecycle.md)
-to be demonstrably met, and a deliberate decision to take on maintenance.
-
-The products catalog lives at [../products/](../products/) and is
-currently empty.
-
----
+No application is being promoted at present. A product is a commitment to users: a stable interface, versioned model files, benchmarked performance, tests on the inference path, and documented limitations. The catalog is at [products](../products/README.md) and is empty.
 
 ## See also
 
-- [use_cases.md](use_cases.md) — biology and translational-impact
-  narrative (oncology, clinical VUS, neurology, drug dev, biomarkers)
-- [`dev/system_design/`](../../dev/system_design/) — portable R&D
-  methodology behind this structure
-- [`dev/applications/`](../../dev/applications/) — internal WIP notes on
-  applications
-- [../products/README.md](../products/README.md) — future product catalog
-- [../ROADMAP.md](../ROADMAP.md) — phase-level project status
+- [Use cases](use_cases.md): the biology and the translational motivation
+- [Capabilities](../capabilities.md): what runs today, component by component
+- [Roadmap](../ROADMAP.md): what each phase delivers and where it stands
+- [`examples/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples): the working scripts, by topic

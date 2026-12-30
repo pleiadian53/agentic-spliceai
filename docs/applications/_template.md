@@ -93,4 +93,4 @@ rather than copying numbers.
 - `Roadmap entry`
 - Related applications: `other app`
 - Guides: `docs/<topic>/<guide>.md`
-- Methodology: [`dev/system_design/maturity_lifecycle.md`](https://github.com/pleiadian53/agentic-spliceai/blob/main/dev/system_design/maturity_lifecycle.md)
+- Maturity tiers: [the application ledger](README.md#maturity-tiers)
