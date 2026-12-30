@@ -25,6 +25,10 @@ Usage:
 
     # With feature importance plot
     python examples/meta_layer/m1/01_xgboost_baseline.py --plot --output-dir output/m1_fullgenome
+
+    # Also train three reduced feature sets on the same gene split
+    # (writes ablation_comparison.json next to metrics.json)
+    python examples/meta_layer/m1/01_xgboost_baseline.py --ablation --output-dir output/m1_fullgenome
 """
 
 import argparse
@@ -171,6 +175,38 @@ def evaluate(
     }
 
 
+# Feature sets compared by --ablation: name -> modalities left out. The full
+# stack is the baseline model itself, so it is not trained a second time.
+ABLATION_CONFIGS: dict[str, tuple[str, ...]] = {
+    "base_scores_only": ("conservation", "epigenetic", "junction", "rbp_eclip", "chrom_access"),
+    "base_scores+conservation": ("epigenetic", "junction", "rbp_eclip", "chrom_access"),
+    "no_junction": ("junction",),
+}
+
+
+def summarize_errors(results: dict, n_features: int, best_iter: int, elapsed: float) -> dict:
+    """Reduce an ``evaluate`` result to the fields of one ablation entry.
+
+    A false negative is a true donor or acceptor called "neither"; a false
+    positive is a true "neither" called donor or acceptor (rows of the
+    confusion matrix are the truth, columns the call).
+    """
+    cm = results["confusion_matrix"]
+    return {
+        "n_features": n_features,
+        "accuracy": results["accuracy"],
+        "pr_aucs": results["pr_aucs"],
+        "donor_fn": int(cm[0][2]),
+        "acceptor_fn": int(cm[1][2]),
+        "total_fn": int(cm[0][2] + cm[1][2]),
+        "donor_fp": int(cm[2][0]),
+        "acceptor_fp": int(cm[2][1]),
+        "total_fp": int(cm[2][0] + cm[2][1]),
+        "best_iter": best_iter,
+        "elapsed": elapsed,
+    }
+
+
 def plot_feature_importance(
     feature_names: list[str],
     importances: np.ndarray,
@@ -254,6 +290,13 @@ def main() -> int:
         help="Generate feature importance plot",
     )
     parser.add_argument(
+        "--ablation",
+        action="store_true",
+        help="Also train reduced feature sets (base scores only, plus conservation, "
+        "everything but junction) on the same gene split and save "
+        "ablation_comparison.json",
+    )
+    parser.add_argument(
         "--output-dir",
         type=Path,
         default=None,
@@ -275,6 +318,7 @@ def main() -> int:
         split_dataframe,
         get_feature_columns,
         prepare_features_and_labels,
+        MODALITY_COLUMNS,
     )
     from agentic_spliceai.splice_engine.eval.splitting import (
         SPLICEAI_TRAIN_CHROMS,
@@ -367,6 +411,7 @@ def main() -> int:
     # ── Train ─────────────────────────��──────────────────────────────
     print(f"\n  Training XGBoost (max {args.n_estimators} rounds, depth={args.max_depth})...")
     print(f"  Early stopping on validation set ({X_val.shape[0]:,} positions)")
+    t_fit = time.time()
     model = train_xgboost(
         X_train, y_train,
         X_val, y_val,
@@ -374,6 +419,7 @@ def main() -> int:
         max_depth=args.max_depth,
         learning_rate=args.learning_rate,
     )
+    fit_elapsed = time.time() - t_fit
 
     # ── Evaluate on held-out test set ───────────────────────────────��
     results = evaluate(model, X_test, y_test, feature_names)
@@ -415,6 +461,39 @@ def main() -> int:
     with open(split_path, "w") as f:
         json.dump(gene_split.to_dict(), f, indent=2)
     print(f"  Gene split saved: {split_path}")
+
+    # ── Reduced feature sets on the same split ─────────────────────────
+    if args.ablation:
+        comparison = {}
+        for name, left_out in ABLATION_CONFIGS.items():
+            dropped = {c for mod in left_out for c in MODALITY_COLUMNS[mod]}
+            keep = [i for i, f in enumerate(feature_names) if f not in dropped]
+            kept_names = [feature_names[i] for i in keep]
+            print(f"\n  Ablation '{name}': {len(keep)} features (without {', '.join(left_out)})")
+            t_cfg = time.time()
+            cfg_model = train_xgboost(
+                X_train[:, keep], y_train,
+                X_val[:, keep], y_val,
+                n_estimators=args.n_estimators,
+                max_depth=args.max_depth,
+                learning_rate=args.learning_rate,
+            )
+            cfg_elapsed = time.time() - t_cfg
+            cfg_results = evaluate(cfg_model, X_test[:, keep], y_test, kept_names)
+            comparison[name] = summarize_errors(
+                cfg_results, len(keep), int(cfg_model.best_iteration), cfg_elapsed,
+            )
+        comparison["full_stack"] = summarize_errors(
+            results, len(feature_names), int(model.best_iteration), fit_elapsed,
+        )
+        ablation_path = output_dir / "ablation_comparison.json"
+        with open(ablation_path, "w") as f:
+            json.dump(comparison, f, indent=2)
+        print(f"\n  Ablation saved: {ablation_path}")
+        print(f"\n  {'configuration':<26s} {'feat':>5s} {'acc':>8s} {'FN':>7s} {'FP':>7s}")
+        for name, row in comparison.items():
+            print(f"  {name:<26s} {row['n_features']:>5d} {row['accuracy']*100:>7.2f}% "
+                  f"{row['total_fn']:>7d} {row['total_fp']:>7d}")
 
     if args.plot:
         plot_path = output_dir / "feature_importance.png"
