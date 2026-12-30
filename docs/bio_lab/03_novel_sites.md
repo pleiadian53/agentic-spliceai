@@ -51,7 +51,7 @@ The first row is an acceptor that appears when the splicing factor SF3B1 is muta
 
 **A low base score is expected.** These are sites the reference annotation does not have, and a base model trained on that annotation has no reason to score them. What the page shows is a change in ranking.
 
-**A top candidate is still a candidate.** In DHX29, ten of the top twenty are confirmed by long reads, and the other ten are not. Treat the list as a way to decide what to look at first. The measured performance over all held-out genes is on the [M3 results page](../meta_layer/results/m3_novel.md).
+**A top candidate is still a candidate.** In DHX29, ten of the top twenty are confirmed by long reads, and the other ten are not. Treat the list as a way to decide what to look at first. The measured performance over all held-out genes is on the [M3 results page](../results/meta_layer/m3_novel.md).
 
 The novel-site model appears only on this page. It is judged by ranking within a gene, which the Genome View and the Metrics Dashboard are not built to show.
 

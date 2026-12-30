@@ -34,7 +34,7 @@ The drop from the first row to the last is not the model getting worse. The deno
 
 To judge the base model itself, score it against the annotation it was trained with. To see what it leaves on the table, score it against a broader one, and read the difference as a measure of what is still to be found, not as an error rate.
 
-That remaining gap is the reason the meta layer exists. M2-S keeps the base model fixed and learns the alternative sites from a broader annotation and from measured evidence. The [M2 results](../meta_layer/results/m2_alternative.md) report how much of the gap it closes.
+That remaining gap is the reason the meta layer exists. M2-S keeps the base model fixed and learns the alternative sites from a broader annotation and from measured evidence. The [M2 results](../results/meta_layer/m2_alternative.md) report how much of the gap it closes.
 
 Two functions and one script help separate the cases:
 

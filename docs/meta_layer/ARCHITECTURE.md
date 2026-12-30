@@ -75,7 +75,7 @@ Four rules apply to every reported number.
 | Operating points | `src/agentic_spliceai/splice_engine/eval/operating_points.py` |
 | Novel-site ranking | `src/agentic_spliceai/splice_engine/eval/novel_site_ranking.py` |
 
-→ [How the numbers are computed](../workflows/meta_layer/06_evaluation.md) · [results](results/README.md)
+→ [How the numbers are computed](../workflows/meta_layer/06_evaluation.md) · [results](../results/meta_layer/README.md)
 
 ## 5. Where it is used
 
@@ -100,6 +100,6 @@ Because layers 3 to 5 all read the same three-score format, none of them needs t
 | To | Read |
 |---|---|
 | understand the network and the blend | [how the meta layer works](../system_design/meta_layer_architecture.md) |
-| see what was measured | [results](results/README.md) |
+| see what was measured | [results](../results/meta_layer/README.md) |
 | train or evaluate a model | [workflow series](../workflows/meta_layer/README.md) |
 | follow the reasoning behind the design | [design discussions](discussion/README.md) |

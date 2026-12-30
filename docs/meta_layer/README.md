@@ -17,18 +17,18 @@ Four models share this design and ask four different questions of a position: is
 | What each model asks, in ten minutes | [the four models](methods/00_model_variants_m1_m4.md) |
 | The whole system on one page | [system architecture](ARCHITECTURE.md) |
 | How the network works | [how the meta layer works](../system_design/meta_layer_architecture.md) |
-| What was measured | [results](results/README.md) |
+| What was measured | [results](../results/meta_layer/README.md) |
 | How to train and evaluate one | [workflow series](../workflows/meta_layer/README.md) |
 
 ## Sections
 
-### [Results](results/README.md)
+### [Results](../results/meta_layer/README.md)
 
 What came out, model by model, with how each number was measured.
 
-- [M1, canonical sites](results/m1_canonical.md)
-- [M2, alternative sites](results/m2_alternative.md), with supplements on [what the annotations cover](results/m2_annotations.md) and [what carries the result](results/m2_ablation.md)
-- [M3, novel sites](results/m3_novel.md)
+- [M1, canonical sites](../results/meta_layer/m1_canonical.md)
+- [M2, alternative sites](../results/meta_layer/m2_alternative.md), with supplements on [what the annotations cover](../results/meta_layer/m2_annotations.md) and [what carries the result](../results/meta_layer/m2_ablation.md)
+- [M3, novel sites](../results/meta_layer/m3_novel.md)
 
 ### Methods
 

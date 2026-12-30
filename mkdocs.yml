@@ -130,6 +130,15 @@ nav:
       - Setup Guide: SETUP.md
       - RunPods Setup: getting_started/RUNPODS_SETUP.md
       - LaTeX Setup: getting_started/LATEX_SETUP.md
+  - Results:
+      - Overview: results/README.md
+      - Meta Layer:
+          - Overview: results/meta_layer/README.md
+          - M1 — Canonical: results/meta_layer/m1_canonical.md
+          - M2 — Alternative: results/meta_layer/m2_alternative.md
+          - "M2 — Which annotations cover what": results/meta_layer/m2_annotations.md
+          - "M2 — What carries the result": results/meta_layer/m2_ablation.md
+          - M3 — Novel: results/meta_layer/m3_novel.md
   - Architecture:
       - Overview: architecture/README.md
       - Workflow: architecture/workflow.md
@@ -163,13 +172,6 @@ nav:
   - Meta Layer:
       - Overview: meta_layer/README.md
       - System Architecture: meta_layer/ARCHITECTURE.md
-      - Results & Findings:
-          - Overview: meta_layer/results/README.md
-          - M1 — Canonical: meta_layer/results/m1_canonical.md
-          - M2 — Alternative: meta_layer/results/m2_alternative.md
-          - "M2 — Which annotations cover what": meta_layer/results/m2_annotations.md
-          - "M2 — What carries the result": meta_layer/results/m2_ablation.md
-          - M3 — Novel: meta_layer/results/m3_novel.md
       - Methods:
           - "The four models: what each asks": meta_layer/methods/00_model_variants_m1_m4.md
           - Annotation-Driven Prediction: meta_layer/methods/02_annotation_driven_splice_prediction.md

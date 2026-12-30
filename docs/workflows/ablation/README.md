@@ -93,7 +93,7 @@ Report the **drop relative to the full model**, not the absolute number, and sta
 | conservation | | |
 | … | | |
 
-Published findings belong in the [results series](../../meta_layer/results/README.md), not here. This page is the method. The worked example is [M2-S Modality Attribution](../../meta_layer/results/m2_ablation.md), which applies this protocol to the promoted alternative-site model.
+Published findings belong in the [results series](../../results/meta_layer/README.md), not here. This page is the method. The worked example is [M2-S Modality Attribution](../../results/meta_layer/m2_ablation.md), which applies this protocol to the promoted alternative-site model.
 
 ---
 
@@ -119,4 +119,4 @@ Published findings belong in the [results series](../../meta_layer/results/READM
 
 - [Stage 6: Evaluation](../meta_layer/06_evaluation.md), the evaluation this builds on
 - [Stage 8: GPU pods](../meta_layer/08_gpu_pods.md), for running the full set
-- [Results](../../meta_layer/results/README.md), where measured outcomes are published
+- [Results](../../results/meta_layer/README.md), where measured outcomes are published

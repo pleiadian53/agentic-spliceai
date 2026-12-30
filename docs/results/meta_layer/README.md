@@ -29,7 +29,7 @@ The four serve different purposes. They also differ in how much has been recorde
 | **[M3-v1](m3_novel.md)** | independent long-read and disease truth, held-out chromosomes | D1 precision@5 **0.335**; D2 recall@20 **0.79** | 0.277; 0.51 |
 | **[M3-anchor](m3_novel.md)** | the same, with disease anchors folded into training | D2 recall@20 **0.86**, D1 unchanged | not promoted |
 | **[M3-R](m3_novel.md)** | the same, as a candidate refiner | **ties the base model**: a reported negative worth reading | not promoted |
-| **M4** | planned: held-out regulators on held-out genes | no model result yet; per-position labels built for a first knockdown dataset ([status](../methods/07_m4_perturbation_response.md)) | no perturbation input |
+| **M4** | planned: held-out regulators on held-out genes | no model result yet; per-position labels built for a first knockdown dataset ([status](../../meta_layer/methods/07_m4_perturbation_response.md)) | no perturbation input |
 
 **The one-line story.** On canonical sites the base model is already strong and the meta layer removes about half its remaining misses. On annotated sites outside the reference transcript, the task where multimodal refinement earns the most, it roughly doubles what the base model finds while still leaving four in ten unfound. On genuinely unannotated sites a learned recognizer helps, but the evidence channels on their own do not, for a reason that turns out to explain several earlier puzzles: they carry [locus-level, not position-level](m3_novel.md) information.
 
@@ -61,7 +61,7 @@ Test genes sit on chromosomes 1, 3, 5, 7 and 9, never trained on. Genes with clo
 | M3-anchor | `m3s_anchorpos` | improves held-out SF3B1; single chromosome split, not promoted |
 | M3-R | `m3r_candidate_refiner` | reported negative; its pooled AUC is reusable as locus triage |
 
-Naming follows `<variant>.<architecture>.<corpus>`, set out in the [naming convention](../methods/naming_convention.md).
+Naming follows `<variant>.<architecture>.<corpus>`, set out in the [naming convention](../../meta_layer/methods/naming_convention.md).
 
 ## Pages
 

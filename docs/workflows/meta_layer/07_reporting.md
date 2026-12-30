@@ -42,7 +42,7 @@ It writes nothing. Its job is to stop a table in a write-up from drifting away f
 
 ## Step 3: write the results up
 
-A results page should let a reader who has never seen the model understand what was measured. The pages under [meta_layer/results/](../../meta_layer/results/README.md) follow one pattern, and a new model's page should too:
+A results page should let a reader who has never seen the model understand what was measured. The pages under [results/meta_layer/](../../results/meta_layer/README.md) follow one pattern, and a new model's page should too:
 
 1. Say what the model predicts, in a sentence or two, before showing any number.
 2. Say what it was scored on: which genes, how many positions, what counts as a positive.

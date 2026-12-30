@@ -55,6 +55,6 @@ The tiles and charts hold two kinds of number, and they are not equally safe to 
 !!! warning "Why the fixed-rule numbers mislead"
     Fewer than one position in two hundred is a splice site, and the base and meta models spread their scores differently. Under one shared rule the meta model finds far more sites and also makes far more false calls, so its recall looks better than it is and its false calls look worse than they are. Each model's own best threshold gives the fair comparison.
 
-For anything that will be cited, use the [results pages](../meta_layer/results/README.md). They state how each number was measured.
+For anything that will be cited, use the [results pages](../results/meta_layer/README.md). They state how each number was measured.
 
 **Next: [Reading the numbers](05_reading_the_numbers.md)**

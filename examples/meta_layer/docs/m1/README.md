@@ -4,7 +4,7 @@ Notes and results for **M1**, which asks where the splice sites are that a curat
 
 > Docs for the [`examples/meta_layer/m1/`](../../m1/) scripts. Training and evaluation of the sequence model are shared across M1 to M3 and live in [`examples/meta_layer/shared/`](../../shared/).
 
-**Current numbers are on the [M1 results page](../../../../docs/meta_layer/results/m1_canonical.md).** The pages below are dated records of individual runs. Their PR-AUC values were computed on a 1% background sample and are higher than the exact values now reported there, so read them for what was tried and what was learned.
+**Current numbers are on the [M1 results page](../../../../docs/results/meta_layer/m1_canonical.md).** The pages below are dated records of individual runs. Their PR-AUC values were computed on a 1% background sample and are higher than the exact values now reported there, so read them for what was tried and what was learned.
 
 ## Pages
 

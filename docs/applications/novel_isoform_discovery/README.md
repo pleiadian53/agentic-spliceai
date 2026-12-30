@@ -44,7 +44,7 @@ The steps are described in order in the meta-layer workflow: [label curation](..
 - **Measure**: precision and recall among the top-ranked novel candidates of each gene.
 - **Baselines**: the base model's own score, and M2-S.
 - **Findings**: M3 ranks novel sites better than both baselines. Two follow-up studies, one with cleaner labels and one that reranks candidates with a second classifier, did not improve on it; both are recorded as negative results and explain why.
-- **Read**: [M3 results](../../meta_layer/results/m3_novel.md), [M3 method](../../meta_layer/methods/06_m3_novel_site_formulation.md)
+- **Read**: [M3 results](../../results/meta_layer/m3_novel.md), [M3 method](../../meta_layer/methods/06_m3_novel_site_formulation.md)
 
 ## Maturity tier and signals
 
@@ -67,7 +67,7 @@ The steps are described in order in the meta-layer workflow: [label curation](..
 
 ## Known limitations
 
-- **The evidence is locus-level.** Conservation, chromatin and binding tracks say which locus is worth searching more than which nucleotide is the site. See the [results page](../../meta_layer/results/m3_novel.md) for the analysis.
+- **The evidence is locus-level.** Conservation, chromatin and binding tracks say which locus is worth searching more than which nucleotide is the site. See the [results page](../../results/meta_layer/m3_novel.md) for the analysis.
 - **Labels are a negative space.** A novel site is one that is absent from an annotation and present in evidence, so label noise is unavoidable, and a site with low expression can be missed.
 - **Tracks are averaged over tissues.** A site used in one tissue only is harder to find than one used widely.
 

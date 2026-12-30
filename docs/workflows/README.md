@@ -1,6 +1,6 @@
 # Workflows
 
-A workflow page is a procedure: the commands to run, in order, with what each one reads and writes and how to check it. The reasoning behind the methods is on the [methods pages](../meta_layer/methods/00_model_variants_m1_m4.md), and the measured outcomes are on the [results pages](../meta_layer/results/README.md).
+A workflow page is a procedure: the commands to run, in order, with what each one reads and writes and how to check it. The reasoning behind the methods is on the [methods pages](../meta_layer/methods/00_model_variants_m1_m4.md), and the measured outcomes are on the [results pages](../results/meta_layer/README.md).
 
 ## Building a meta model
 

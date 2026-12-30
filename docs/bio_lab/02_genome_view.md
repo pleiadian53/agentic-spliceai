@@ -105,6 +105,6 @@ At 0.9 every call the meta model makes beyond MANE is an annotated Ensembl site.
 
 The base model is doing what it was trained to do: find the sites of the reference transcript. The meta model was trained on the broader annotation, and finds 29 of its 32 sites in this gene with no false call.
 
-One gene is an illustration, not a result. The measured comparison over all held-out genes is on the [M2 results page](../meta_layer/results/m2_alternative.md).
+One gene is an illustration, not a result. The measured comparison over all held-out genes is on the [M2 results page](../results/meta_layer/m2_alternative.md).
 
 **Next: [Novel Site Explorer](03_novel_sites.md)**

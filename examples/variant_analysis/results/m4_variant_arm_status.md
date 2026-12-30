@@ -127,7 +127,7 @@ window, but carries **no variant-specific information**. For pathogenicity ranki
 multimodal stack is architecturally dead weight.
 
 !!! abstract "The same finding as the M3-R negative"
-    This is the variant-shaped face of the [M3-R result](../../../docs/meta_layer/results/m3_novel.md#m3-r-the-candidate-refiner-milestone).
+    This is the variant-shaped face of the [M3-R result](../../../docs/results/meta_layer/m3_novel.md#5-the-most-useful-result-on-this-page-is-a-negative).
     Locus-level features can say *what kind of locus* this is, never *which base* matters:
 
     | | Signal they carry | Signal the task needs | Outcome |
@@ -256,7 +256,7 @@ still needing liftover.
 
 ## Related
 
-- [M3 novel-site results](../../../docs/meta_layer/results/m3_novel.md) — the between-gene/within-gene
+- [M3 novel-site results](../../../docs/results/meta_layer/m3_novel.md) — the between-gene/within-gene
   version of the same locus-level finding.
 - [`m4_benchmark_sweep.md`](m4_benchmark_sweep.md) — the 2026-04-15 v2 sweep (source of the ClinVar numbers).
 - [`variant_effect_validation.md`](variant_effect_validation.md) — 13 disease-gene variants + RNA-seq validation.

@@ -16,7 +16,7 @@ This page is the orientation: what each model asks, what distinguishes them, and
 
 | Looking for | Go to |
 |---|---|
-| Measured results and current status | [results index](../results/README.md) |
+| Measured results and current status | [results index](../../results/meta_layer/README.md) |
 | The network, the blend, the nine channels | [meta layer architecture](../../system_design/meta_layer_architecture.md) |
 | Why a model is named what it is | [naming convention](naming_convention.md) |
 
@@ -99,7 +99,7 @@ A tenth group, features from a genomic foundation model, is implemented for the 
 
 M1 changes only the inputs while holding the labels fixed, which makes it the control experiment of the meta layer. It establishes that refinement does not damage what already works before harder tasks are attempted.
 
-→ [M1 results](../results/m1_canonical.md)
+→ [M1 results](../../results/meta_layer/m1_canonical.md)
 
 ### M2, alternative sites
 
@@ -111,7 +111,7 @@ M2 changes the labels as well as the inputs, which is why it is a separate model
 
 M2-S is trained on Ensembl and tested on genes it never saw, so what it shows is that a broader annotation teaches the model to find alternative sites in new genes. GENCODE, which is broader still, has so far been used only as a second evaluation set, not for training.
 
-→ [M2 results](../results/m2_alternative.md) · [which annotations cover what](../results/m2_annotations.md) · [what carries the result](../results/m2_ablation.md) · [variant formulations](05_m2_variant_formulations.md)
+→ [M2 results](../../results/meta_layer/m2_alternative.md) · [which annotations cover what](../../results/meta_layer/m2_annotations.md) · [what carries the result](../../results/meta_layer/m2_ablation.md) · [variant formulations](05_m2_variant_formulations.md)
 
 ### M3, novel sites
 
@@ -121,7 +121,7 @@ M2-S is trained on Ensembl and tested on genes it never saw, so what it shows is
 
 Without that removal the model could copy its own label. Novelty is decided afterwards, by checking predictions against the annotations. Scoring is the hard part, and is done against independently collected truth.
 
-→ [M3 results](../results/m3_novel.md) · [novel-site formulation](06_m3_novel_site_formulation.md)
+→ [M3 results](../../results/meta_layer/m3_novel.md) · [novel-site formulation](06_m3_novel_site_formulation.md)
 
 ### M4, induced splice sites and splicing change
 
@@ -164,7 +164,7 @@ One architecture, one contract, one feature pipeline. What changes is the labels
 | Extra input | none | none | none | which regulator was knocked down |
 | Output per nucleotide | 3 scores | 3 scores | 3 scores | a change in usage, not a probability |
 
-The table lists the sequence-level models, one per question. Other members of each family: M1-P (a tabular baseline, built), M3-R and M3-anchor (research variants on the [M3 page](../results/m3_novel.md)), and M4V and M4D (named, not started).
+The table lists the sequence-level models, one per question. Other members of each family: M1-P (a tabular baseline, built), M3-R and M3-anchor (research variants on the [M3 page](../../results/meta_layer/m3_novel.md)), and M4V and M4D (named, not started).
 
 Switching M3's junction channels from input to target is a configuration change, not a new architecture. The network is described once on the [architecture page](../../system_design/meta_layer_architecture.md).
 
@@ -181,7 +181,7 @@ The reason is that conservation, chromatin and binding tracks are measured over 
 
 Discovery needs position-level evidence. That finding, more than any single score, sets the direction for what comes next.
 
-→ [the decomposition](../results/m3_novel.md) · [the M2 ablation](../results/m2_ablation.md)
+→ [the decomposition](../../results/meta_layer/m3_novel.md) · [the M2 ablation](../../results/meta_layer/m2_ablation.md)
 
 ## 7. Where to read next
 

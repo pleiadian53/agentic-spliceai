@@ -1,6 +1,6 @@
 # Capabilities
 
-> What the system does today, component by component. For the aim see [Vision](vision.md); for measured performance see [Results and findings](meta_layer/results/README.md).
+> What the system does today, component by component. For the aim see [Vision](vision.md); for measured performance see [Results and findings](results/meta_layer/README.md).
 
 ## 1. A pluggable base layer
 **Model-agnostic splice prediction**: any predictor can plug into the
@@ -66,10 +66,10 @@ A candidate's standing is then a function of the evidence available now, re-scor
 | Component | Description |
 |-----------|-------------|
 | **M1-M4 Model Variants** | Four questions about a site, each with its own head on the shared representation: canonical (M1-S), alternative (M2-S), novel discovery (M3-S), perturbation-induced (M4-S). See [Model Variants](meta_layer/methods/00_model_variants_m1_m4.md) and [Naming Convention](meta_layer/methods/naming_convention.md) |
-| **Position-Level (M*-P)** | XGBoost baseline with Tree SHAP with Tree SHAP attribution. See [Results: M1](meta_layer/results/m1_canonical.md) |
-| **Sequence-Level (M*-S)** | Dilated-CNN meta model (~367K params) with logit-space residual blend. The promoted checkpoint is `m1s_v4_cleanannot`; see [Results: M1](meta_layer/results/m1_canonical.md). Same I/O protocol as base models |
-| **M2 Series** | Alternative splice site detection. The promoted checkpoint is `m2s_v4_cleanannot`. See [Results: M2](meta_layer/results/m2_alternative.md) |
-| **M3 Series** | Novel-site discovery (junction-supported). M3-S (`m3_v1`) is the best novel-site ranker — the only meta model to beat base on anti-circular D1/D2 truth; the M3-R candidate refiner is an instructive negative. See [Results: M3](meta_layer/results/m3_novel.md) |
+| **Position-Level (M*-P)** | XGBoost baseline with Tree SHAP with Tree SHAP attribution. See [Results: M1](results/meta_layer/m1_canonical.md) |
+| **Sequence-Level (M*-S)** | Dilated-CNN meta model (~367K params) with logit-space residual blend. The promoted checkpoint is `m1s_v4_cleanannot`; see [Results: M1](results/meta_layer/m1_canonical.md). Same I/O protocol as base models |
+| **M2 Series** | Alternative splice site detection. The promoted checkpoint is `m2s_v4_cleanannot`. See [Results: M2](results/meta_layer/m2_alternative.md) |
+| **M3 Series** | Novel-site discovery (junction-supported). M3-S (`m3_v1`) is the best novel-site ranker — the only meta model to beat base on anti-circular D1/D2 truth; the M3-R candidate refiner is an instructive negative. See [Results: M3](results/meta_layer/m3_novel.md) |
 | **Variant Effect (M4)** | Per-variant delta scoring with splice consequence prediction, validated on 13 disease-gene variants; cryptic site positions match RNA-seq within 2bp. See [`examples/variant_analysis/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples/variant_analysis/) |
 | **Smart Checkpointing** | Per-chromosome parquet saves, disk-backed gene cache, HDF5 shard packing, `--resume` support |
 

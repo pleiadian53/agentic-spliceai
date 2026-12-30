@@ -15,7 +15,7 @@ and the experimental audit ([`label_audit_A1.md`](label_audit_A1.md)).
 > quality is the bottleneck" claim in §3 was refuted. §9 records the final
 > outcomes; the current numbers live in
 > [`m3_eval_D_results.md`](m3_eval_D_results.md) and
-> [`../../../../docs/meta_layer/results/m3_novel.md`](../../../../docs/meta_layer/results/m3_novel.md).
+> [`../../../../docs/results/meta_layer/m3_novel.md`](../../../../docs/results/meta_layer/m3_novel.md).
 
 ---
 
@@ -374,4 +374,4 @@ M3-v1 is inspectable per gene in the Bio Lab UI's **Novel Site Explorer**
 - [`m3_eval_D_results.md`](m3_eval_D_results.md) · [`m3r_candidate_refiner_results.md`](m3r_candidate_refiner_results.md) — the Tier 0 / Tier 2 result tables.
 - [`../shared/meta_model_variants_m1_m4.md`](../shared/meta_model_variants_m1_m4.md) — M1–M4 overview.
 - [`../m4/`](../m4/) — the disease-conditional sibling.
-- Published methods + results: [`docs/meta_layer/methods/06_m3_novel_site_formulation.md`](../../../../docs/meta_layer/methods/06_m3_novel_site_formulation.md) · [`docs/meta_layer/results/m3_novel.md`](../../../../docs/meta_layer/results/m3_novel.md)
+- Published methods + results: [`docs/meta_layer/methods/06_m3_novel_site_formulation.md`](../../../../docs/meta_layer/methods/06_m3_novel_site_formulation.md) · [`docs/results/meta_layer/m3_novel.md`](../../../../docs/results/meta_layer/m3_novel.md)

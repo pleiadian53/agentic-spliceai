@@ -45,7 +45,7 @@ python examples/meta_layer/shared/01_train_sequence_model.py \
 
 `best_metrics.json` will show lower validation numbers for M2-S than for M1-S. That is a property of the labels, not a sign that training went wrong. Ensembl's label set is broader and includes sites that are used rarely or only in some tissues, and these are harder to tell from background than the sites of a gene's main transcript.
 
-As for M1-S, the validation file is for choosing an epoch. M2-S is judged on the alternative sites specifically, against every background position in the held-out genes, and [Stage 6](06_evaluation.md) is where that is measured. The outcome is on the [M2 results page](../../meta_layer/results/m2_alternative.md).
+As for M1-S, the validation file is for choosing an epoch. M2-S is judged on the alternative sites specifically, against every background position in the held-out genes, and [Stage 6](06_evaluation.md) is where that is measured. The outcome is on the [M2 results page](../../results/meta_layer/m2_alternative.md).
 
 ## What the model directory contains
 

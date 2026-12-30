@@ -4,7 +4,7 @@ Notes and results for **M2**, which asks which splice sites are used in one cont
 
 > Docs for the [`examples/meta_layer/m2/`](../../m2/) scripts. Training of the sequence model is shared across M1 to M3 and lives in [`examples/meta_layer/shared/`](../../shared/).
 
-**Current numbers are on the [M2 results page](../../../../docs/meta_layer/results/m2_alternative.md).** They were corrected in December 2026, when the evaluator began scoring alternative sites against every background position. The pages below are dated records; PR-AUC values in them that are not marked as exact are on the earlier metric and are higher than the corrected ones.
+**Current numbers are on the [M2 results page](../../../../docs/results/meta_layer/m2_alternative.md).** They were corrected in December 2026, when the evaluator began scoring alternative sites against every background position. The pages below are dated records; PR-AUC values in them that are not marked as exact are on the earlier metric and are higher than the corrected ones.
 
 ## Pages
 

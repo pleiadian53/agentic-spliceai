@@ -113,7 +113,7 @@ Read the two truth sets together. D2 shows whether adding disease sites helped o
 | D2 | M3-v1 | 0.108 | 0.791 |
 | D2 | M3-anchor | 0.120 | 0.859 |
 
-If your base-model row matches, the truth sets, the mask and the cache are all in order. What these numbers mean, and what follows from them, is on the [M3 results page](../../meta_layer/results/m3_novel.md).
+If your base-model row matches, the truth sets, the mask and the cache are all in order. What these numbers mean, and what follows from them, is on the [M3 results page](../../results/meta_layer/m3_novel.md).
 
 Two more things to confirm in `m3_eval_metrics.json`: the test chromosomes are 1, 3, 5, 7 and 9, and no genes were skipped.
 

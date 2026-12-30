@@ -41,7 +41,7 @@ Where each layer stands in the plan is on the [roadmap](../ROADMAP.md).
 - **Evidence enters as modalities behind one protocol.** A new kind of evidence is a new modality: it declares its columns and its inputs, and the pipeline places it. See [the nine modalities](../multimodal_feature_engineering/02_the_nine_modalities.md).
 - **Four questions, four purposes.** M1 to M4 share one network design and one set of evidence channels, and differ in their labels and in what they are allowed to see. See [what each model asks](../meta_layer/methods/00_model_variants_m1_m4.md).
 - **Models and outputs are registered, not hardcoded.** Active models are named in one settings file, and every output folder carries a manifest that says what produced it. See [output management](../system_design/output_management.md) and [the configuration system](../system_design/configuration_system.md).
-- **Results are judged on every position.** Splice sites are rare, so models are compared by precision and recall over all positions of held-out genes, background included. See [results and findings](../meta_layer/results/README.md).
+- **Results are judged on every position.** Splice sites are rare, so models are compared by precision and recall over all positions of held-out genes, background included. See [results and findings](../results/meta_layer/README.md).
 
 ## Where the code lives
 

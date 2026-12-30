@@ -2,7 +2,7 @@
 
 This series walks through building a meta model end to end. It starts from two files you can download (a gene annotation and a reference genome) and ends with a trained model, its scores on genes it has never seen, and an entry in the registry that lets the rest of the system find it by name.
 
-Each page is one stage. A stage page tells you what the stage is for, the command that runs it, what it reads, what it writes, and how to check the result before moving on. The reasoning behind the design lives on the [methods pages](../../meta_layer/methods/00_model_variants_m1_m4.md), and the measured outcomes live on the [results pages](../../meta_layer/results/README.md). This series is the procedure that connects them.
+Each page is one stage. A stage page tells you what the stage is for, the command that runs it, what it reads, what it writes, and how to check the result before moving on. The reasoning behind the design lives on the [methods pages](../../meta_layer/methods/00_model_variants_m1_m4.md), and the measured outcomes live on the [results pages](../../results/meta_layer/README.md). This series is the procedure that connects them.
 
 ![The workflow as two rows of cards. The main path has six cards: labels, base scores, evidence and features, training, evaluation, and reporting. A branch for novel sites leaves after the third card and has its own label curation, training and evaluation.](../../images/workflow-pipeline.svg)
 
@@ -92,7 +92,7 @@ The three are independent, which is why a model's full name spells out all three
 | What the four models are and why they differ | [M1 to M4: four questions about a splice site](../../meta_layer/methods/00_model_variants_m1_m4.md) |
 | How the network combines sequence, base scores and evidence | [How the meta layer works](../../system_design/meta_layer_architecture.md) |
 | The whole system on one page | [System architecture](../../meta_layer/ARCHITECTURE.md) |
-| What the trained models scored | [Results](../../meta_layer/results/README.md) |
+| What the trained models scored | [Results](../../results/meta_layer/README.md) |
 | How a model, a data set or an evaluation is named | [Naming convention](../../meta_layer/methods/naming_convention.md) |
 | Every feature column, by evidence type | [Feature catalog](../../multimodal_feature_engineering/feature_catalog.md) |
 | How to test which evidence a model relies on | [Ablation workflow](../ablation/README.md) |

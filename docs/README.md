@@ -15,7 +15,7 @@ Agentic-SpliceAI finds RNA isoforms that gene annotations do not contain. The sp
 | [Vision](vision.md) | What novel isoform discovery is for, and why incomplete annotations are a drug-discovery problem |
 | [Capabilities](capabilities.md) | What runs today, component by component |
 | [Architecture](architecture/README.md) | The layers in detail, with the [five-band workflow](architecture/workflow.md) |
-| [Results and findings](meta_layer/results/README.md) | Measured performance for M1 to M3, with evaluation protocols |
+| [Results](results/README.md) | Every measured result, by layer, with what it was measured against |
 | [Quick start](QUICKSTART.md) | First predictions, the Bioinformatics Lab UI, the research agent |
 
 ---
@@ -80,12 +80,19 @@ Agentic-SpliceAI finds RNA isoforms that gene annotations do not contain. The sp
 | [RBP eCLIP notes](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/rbp_eclip/rbp-eclip-tutorial.md) | ENCODE RBP binding modality |
 | [Chromatin accessibility notes](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/features/docs/chromatin_accessibility/chromatin-accessibility-tutorial.md) | ENCODE ATAC-seq modality |
 
+### Results
+
+| Document | Description |
+| --- | --- |
+| [results/README.md](results/README.md) | Index of all measured results, by layer, and how results are reported |
+| [results/meta_layer/README.md](results/meta_layer/README.md) | Meta-layer results: M1 canonical, M2 alternative, M3 novel, against the base model |
+
 ### Meta Layer
 
 | Document | Description |
 | --- | --- |
 | [Model Variants (M1–M4)](meta_layer/methods/00_model_variants_m1_m4.md) | What each model predicts: M1 canonical, M2 alternative, M3 novel, M4 perturbation-induced sites |
-| [Results & Findings](meta_layer/results/README.md) | Evaluated results for M1–M4: [M1](meta_layer/results/m1_canonical.md), [M2](meta_layer/results/m2_alternative.md), [M2 modality attribution](meta_layer/results/m2_ablation.md), [M3](meta_layer/results/m3_novel.md) |
+| [Results & Findings](results/meta_layer/README.md) | Evaluated results for M1–M4: [M1](results/meta_layer/m1_canonical.md), [M2](results/meta_layer/m2_alternative.md), [M2 modality attribution](results/meta_layer/m2_ablation.md), [M3](results/meta_layer/m3_novel.md) |
 | [M4: perturbation response](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/README.md) | M4 research notes (RNA-binding-protein knockdown): the position-level direction, and the parked event-level baseline |
 | [meta_layer/README.md](meta_layer/README.md) | Meta layer overview and reading guide |
 | [MLOps Workflow (M1-S/M2-S)](workflows/meta_layer/README.md) | End-to-end train → eval → report golden path |
@@ -218,7 +225,7 @@ M4 covers splicing changes induced by a perturbation. Work started with sequence
 | Understand the pipeline | [architecture/README.md](architecture/README.md) |
 | Learn about the base layer | [base_layer/README.md](base_layer/README.md) |
 | Understand M1–M4 | [meta_layer/methods/00_model_variants_m1_m4.md](meta_layer/methods/00_model_variants_m1_m4.md) |
-| See the results | [meta_layer/results/README.md](meta_layer/results/README.md) |
+| See the results | [results/README.md](results/README.md) |
 | Work with foundation models | [foundation_models/README.md](foundation_models/README.md) |
 | Analyze variant effects | [variant_analysis/README.md](variant_analysis/README.md) |
 | Discover novel isoforms | [isoform_discovery/README.md](isoform_discovery/README.md) |

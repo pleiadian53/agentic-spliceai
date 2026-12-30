@@ -1,6 +1,6 @@
 # Vision: from splice prediction to drug discovery
 
-> Where the project is heading, and why. For what runs today see [Capabilities](capabilities.md); for measured results see [Results and findings](meta_layer/results/README.md).
+> Where the project is heading, and why. For what runs today see [Capabilities](capabilities.md); for measured results see [Results and findings](results/meta_layer/README.md).
 
 ## The goal: novel isoform discovery
 

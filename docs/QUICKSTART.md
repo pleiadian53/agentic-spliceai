@@ -90,7 +90,7 @@ The research agent plans the report, searches the literature, drafts and edits. 
 | Understand the prediction options in full | [Running a base model](base_layer/01_running_a_base_model.md) |
 | Prepare data for your own genes or build | [Data preparation CLI](base_layer/06_data_preparation_cli.md) |
 | See the evidence that is combined with these base scores | [Multimodal evidence](multimodal_feature_engineering/README.md) |
-| See what the meta layer adds to these base scores | [Results and findings](meta_layer/results/README.md) |
+| See what the meta layer adds to these base scores | [Results and findings](results/meta_layer/README.md) |
 | Train and evaluate a meta model end to end | [Meta-layer workflow](workflows/meta_layer/README.md) |
 | Find the script behind a step or a result | [`examples/`](https://github.com/pleiadian53/agentic-spliceai/tree/main/examples) |
 | See what is done and what comes next | [Roadmap](ROADMAP.md) |

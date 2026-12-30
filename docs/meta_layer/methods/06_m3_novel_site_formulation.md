@@ -2,7 +2,7 @@
 
 This chapter explains how the novel-site model line (M3) is set up, why it is set up that way, and how it is evaluated. It assumes you know what a classifier, a train/test split, and precision/recall are. It does not assume you know anything about splicing databases or about how this project's earlier models work.
 
-The chapter has three jobs. First, it explains how the task is posed and why "novelty" is not something a model can learn (sections 1 and 2). Second, it describes the labels and the two model formulations built on them, a recognizer and a candidate refiner (sections 3 to 5). Third, and most importantly, it describes the **anti-circular evaluation** that turned a hard-to-measure discovery task into a set of honest, reproducible numbers (sections 6 to 8). It is the M3 counterpart to [`05_m2_variant_formulations.md`](05_m2_variant_formulations.md). The *results* live in [results/m3_novel.md](../results/m3_novel.md), and the *ops steps* to reproduce them are the [M3 workflow sub-series](../../workflows/meta_layer/09_m3_label_curation.md).
+The chapter has three jobs. First, it explains how the task is posed and why "novelty" is not something a model can learn (sections 1 and 2). Second, it describes the labels and the two model formulations built on them, a recognizer and a candidate refiner (sections 3 to 5). Third, and most importantly, it describes the **anti-circular evaluation** that turned a hard-to-measure discovery task into a set of honest, reproducible numbers (sections 6 to 8). It is the M3 counterpart to [`05_m2_variant_formulations.md`](05_m2_variant_formulations.md). The *results* live in [results/m3_novel.md](../../results/meta_layer/m3_novel.md), and the *ops steps* to reproduce them are the [M3 workflow sub-series](../../workflows/meta_layer/09_m3_label_curation.md).
 
 **Status:** everything described here is built and evaluated. The recognizer, M3-v1, is the research deliverable; the candidate refiner, M3-R, is a reported negative.
 
@@ -246,6 +246,6 @@ The value of the ladder is that each negative result is **precisely characterize
 ## Further reading
 
 - [The four models](00_model_variants_m1_m4.md#m3-novel-sites): where M3 sits in the family.
-- [M3 novel-site results](../results/m3_novel.md): the evaluated numbers and the version story.
+- [M3 novel-site results](../../results/meta_layer/m3_novel.md): the evaluated numbers and the version story.
 - [M3 workflow sub-series](../../workflows/meta_layer/09_m3_label_curation.md): reproduce it end to end.
 - Local dev write-ups: `examples/meta_layer/docs/m3/` (design, training data, eval results).

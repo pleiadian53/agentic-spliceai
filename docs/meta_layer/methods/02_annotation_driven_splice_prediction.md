@@ -8,7 +8,7 @@ To follow it you need to know what a training label is. The rest is introduced a
 
 **Status:** sections 1 to 4 describe what was built and measured. Section 5 describes ideas for graded labels that were proposed and not built, and says so.
 
-*Related: [what each model asks](00_model_variants_m1_m4.md) · [M2 results](../results/m2_alternative.md) · [which annotations cover what](../results/m2_annotations.md)*
+*Related: [what each model asks](00_model_variants_m1_m4.md) · [M2 results](../../results/meta_layer/m2_alternative.md) · [which annotations cover what](../../results/meta_layer/m2_annotations.md)*
 
 ---
 
@@ -62,7 +62,7 @@ M1-S and M2-S are the same network. The only difference is the row of that table
 
 This is why M2 had to be a separately trained model. Evaluating M1-S on the blind-spot column is informative, but adding evidence to a model cannot teach it a class of site its labels call negative.
 
-→ Measured outcomes for each cell: [M1](../results/m1_canonical.md), [M2](../results/m2_alternative.md).
+→ Measured outcomes for each cell: [M1](../../results/meta_layer/m1_canonical.md), [M2](../../results/meta_layer/m2_alternative.md).
 
 ## 4. Which broader catalogue?
 
@@ -78,7 +78,7 @@ The inclusive catalogue contains more of the hard cases a meta layer exists for.
 
 **What was built:** M2-S trains on **Ensembl**, with every listed site counting the same. The GENCODE route only makes sense together with the graded labels of section 5, because without them its extra sites arrive with no indication of how far to trust them. Neither that route nor an evaluation against GENCODE minus MANE has been run on the current evaluation protocol.
 
-One consequence is worth knowing before reading the M2 numbers. Ensembl's additions are not only extra transcripts of protein-coding genes: about half are genes MANE does not cover at all, mostly long non-coding RNA. The [annotation supplement](../results/m2_annotations.md) works through that.
+One consequence is worth knowing before reading the M2 numbers. Ensembl's additions are not only extra transcripts of protein-coding genes: about half are genes MANE does not cover at all, mostly long non-coding RNA. The [annotation supplement](../../results/meta_layer/m2_annotations.md) works through that.
 
 ## 5. Not every listed site is equally certain
 

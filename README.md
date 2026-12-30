@@ -45,14 +45,14 @@ That the four happen to get harder in that order is a consequence, not the reaso
 
 | | The question it asks | Status | Go deeper |
 |---|---|---|---|
-| **M1** | Where are the sites a curated annotation describes? | built, benchmarked | [notes](examples/meta_layer/docs/m1/README.md) · [code](examples/meta_layer/m1/) · [results](docs/meta_layer/results/m1_canonical.md) |
-| **M2** | Which sites are used in one context and not another? | built, benchmarked | [notes](examples/meta_layer/docs/m2/README.md) · [code](examples/meta_layer/m2/) · [results](docs/meta_layer/results/m2_alternative.md) |
-| **M3** | What is here that nobody has written down? | a first ranker of candidate sites is built; still work in progress, with the current focus on M4 | [notes](examples/meta_layer/docs/m3/README.md) · [code](examples/meta_layer/m3/) · [results](docs/meta_layer/results/m3_novel.md) |
+| **M1** | Where are the sites a curated annotation describes? | built, benchmarked | [notes](examples/meta_layer/docs/m1/README.md) · [code](examples/meta_layer/m1/) · [results](docs/results/meta_layer/m1_canonical.md) |
+| **M2** | Which sites are used in one context and not another? | built, benchmarked | [notes](examples/meta_layer/docs/m2/README.md) · [code](examples/meta_layer/m2/) · [results](docs/results/meta_layer/m2_alternative.md) |
+| **M3** | What is here that nobody has written down? | a first ranker of candidate sites is built; still work in progress, with the current focus on M4 | [notes](examples/meta_layer/docs/m3/README.md) · [code](examples/meta_layer/m3/) · [results](docs/results/meta_layer/m3_novel.md) |
 | **M4** | What changes when the regulatory state changes? | active research | [notes](examples/meta_layer/docs/m4/README.md) · [code](examples/meta_layer/m4/) · [labels](examples/data_preparation/m4/README.md) |
 
 The models share one training script and one architecture, described in [model variants](docs/meta_layer/methods/00_model_variants_m1_m4.md) and under [`examples/meta_layer/shared/`](examples/meta_layer/shared/).
 
-Measured results for all four are on the [results pages](docs/meta_layer/results/README.md), which carry the evaluation protocol alongside each number. The short version: the base and meta layers are built and benchmarked, the agentic layer is the current frontier, and isoform discovery is what the rest is for.
+Measured results for all four are on the [results pages](docs/results/meta_layer/README.md), which carry the evaluation protocol alongside each number. The short version: the base and meta layers are built and benchmarked, the agentic layer is the current frontier, and isoform discovery is what the rest is for.
 
 ## Where to start
 
@@ -61,7 +61,7 @@ Measured results for all four are on the [results pages](docs/meta_layer/results
 | **[Vision](docs/vision.md)** | What novel isoform discovery is for, and why annotations being incomplete is a drug-discovery problem |
 | **[Capabilities](docs/capabilities.md)** | What runs today, component by component |
 | **[Architecture](docs/architecture/README.md)** | The layers in detail, with the [five-band workflow](docs/architecture/workflow.md) and the directory structure |
-| **[Results and findings](docs/meta_layer/results/README.md)** | Measured performance for M1 to M3, with evaluation protocols |
+| **[Results and findings](docs/results/meta_layer/README.md)** | Measured performance for M1 to M3, with evaluation protocols |
 | **[Quick start](docs/QUICKSTART.md)** | First predictions, the Bioinformatics Lab UI, the research agent |
 | **[Roadmap](docs/ROADMAP.md)** | Phases, deliverables and what is planned next |
 

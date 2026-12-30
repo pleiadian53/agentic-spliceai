@@ -55,11 +55,11 @@ annotation sources richer than MANE).
 - **Baselines**: OpenSpliceAI base model, XGBoost M1-P (Tree SHAP), v1 probability-space residual blend
 - **Key metrics**: PR-AUC, ROC-AUC, accuracy, FP/FN per splice type; alternative-site recall
 - **Results**:
-  - [M1-P full-genome results](../../meta_layer/results/m1_canonical.md) — XGBoost baseline
-  - [M1-S ablation study](../../meta_layer/results/m1_canonical.md)
-  - [M1-S v2 logit-blend results](../../meta_layer/results/m1_canonical.md) — PR-AUC 0.9954, FPs -15.5% vs base
-  - [M2-S Ensembl-trained results](../../meta_layer/results/m2_alternative.md) — 59% recall on alternative sites
-  - [Alternative site evaluation](../../meta_layer/results/m2_alternative.md) — M2-S PR-AUC 0.965 vs base 0.749
+  - [M1-P full-genome results](../../results/meta_layer/m1_canonical.md) — XGBoost baseline
+  - [M1-S ablation study](../../results/meta_layer/m1_canonical.md)
+  - [M1-S v2 logit-blend results](../../results/meta_layer/m1_canonical.md) — PR-AUC 0.9954, FPs -15.5% vs base
+  - [M2-S Ensembl-trained results](../../results/meta_layer/m2_alternative.md) — 59% recall on alternative sites
+  - [Alternative site evaluation](../../results/meta_layer/m2_alternative.md) — M2-S PR-AUC 0.965 vs base 0.749
 
 **Key finding**: logit-space residual blend (v2) exceeds base model on
 both canonical (PR-AUC 0.9954 > 0.99) and alternative sites (0.775 > 0.749)

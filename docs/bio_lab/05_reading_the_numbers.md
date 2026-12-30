@@ -38,7 +38,7 @@ The badge reads `base 0/22`, `meta 19/22`: how many of the alternative sites wer
 
 ## 4. One gene is an illustration
 
-Everything on the Genome View is one gene. The threshold that **Find F1-optimal** reports for "this gene" was chosen by looking at that same gene, so it is a help for setting the slider and nothing more. Numbers to cite are on the [results pages](../meta_layer/results/README.md), measured over thousands of held-out genes.
+Everything on the Genome View is one gene. The threshold that **Find F1-optimal** reports for "this gene" was chosen by looking at that same gene, so it is a help for setting the slider and nothing more. Numbers to cite are on the [results pages](../results/meta_layer/README.md), measured over thousands of held-out genes.
 
 ## 5. Not every annotated site can be scored
 

@@ -49,7 +49,7 @@ python examples/meta_layer/shared/01_train_sequence_model.py \
 
 ### A variant: train on confirmed positives only
 
-Adding `--confirmed-only` trains on the 77,879 positives that long reads confirm and drops the other 76,234. It tests whether the less certain positives were holding the model back. The [results page](../../meta_layer/results/m3_novel.md#4-cleaner-labels-did-not-help) reports what it found. The flag is kept so the experiment can be repeated.
+Adding `--confirmed-only` trains on the 77,879 positives that long reads confirm and drops the other 76,234. It tests whether the less certain positives were holding the model back. The [results page](../../results/meta_layer/m3_novel.md#4-cleaner-labels-did-not-help) reports what it found. The flag is kept so the experiment can be repeated.
 
 ## Optional: teach M3-S from disease sites
 

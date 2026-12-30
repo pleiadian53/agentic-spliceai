@@ -5,7 +5,7 @@
 These are real R&D scripts. For the connected walkthrough of how they fit together, and for the evaluated results, see the published series:
 
 - **Workflow (how to run it end to end):** [docs/workflows/meta_layer/](../../docs/workflows/meta_layer/README.md)
-- **Results & findings (what came out):** [docs/meta_layer/results/](../../docs/meta_layer/results/README.md)
+- **Results & findings (what came out):** [docs/results/meta_layer/](../../docs/results/meta_layer/README.md)
 
 ---
 
@@ -107,7 +107,7 @@ Session notes and logs written before 2026-10-20 use the old flat names.
 
 ## Docs
 
-`docs/` mirrors the script folders: the notes for `m3/` scripts are in `docs/m3/`. Each folder holds design notes and the curated result write-ups (also promoted to [docs/meta_layer/results/](../../docs/meta_layer/results/README.md)).
+`docs/` mirrors the script folders: the notes for `m3/` scripts are in `docs/m3/`. Each folder holds design notes and the curated result write-ups (also promoted to [docs/results/meta_layer/](../../docs/results/meta_layer/README.md)).
 
 | Folder | Contents |
 |---|---|

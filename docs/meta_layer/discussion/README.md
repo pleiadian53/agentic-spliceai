@@ -1,6 +1,6 @@
 # Design discussions
 
-Three essays on the thinking behind the meta layer. They are not descriptions of what was built; for that, see the [methods](../methods/00_model_variants_m1_m4.md) and the [results](../results/README.md).
+Three essays on the thinking behind the meta layer. They are not descriptions of what was built; for that, see the [methods](../methods/00_model_variants_m1_m4.md) and the [results](../../results/meta_layer/README.md).
 
 Each one takes a question that had to be answered before a model could be designed, works through it, and then says what happened afterwards. They were first written in March 2026 and rewritten in December 2026 with the outcomes added.
 

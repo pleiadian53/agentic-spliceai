@@ -8,7 +8,7 @@ To follow it you need the idea that the same network can be trained on different
 
 **Status:** two evaluation protocols and one trained model exist. Four formulations were proposed and not built.
 
-*Supplement: [a tissue-conditional M2](05a_conditional_m2.md). Related: [what each model asks](00_model_variants_m1_m4.md) · [M2 results](../results/m2_alternative.md) · [naming convention](naming_convention.md)*
+*Supplement: [a tissue-conditional M2](05a_conditional_m2.md). Related: [what each model asks](00_model_variants_m1_m4.md) · [M2 results](../../results/meta_layer/m2_alternative.md) · [naming convention](naming_convention.md)*
 
 ---
 
@@ -48,7 +48,7 @@ The six formulations were originally labelled M2a to M2f, and older documents us
 
 Score every position in the test genes, then ask how the model did at sites Ensembl lists and MANE does not.
 
-This is the protocol behind the M2 result. Run on the base model it shows the blind spot; run on M2-S it shows how much of it was recovered. On 70,923 such sites in held-out genes, with each model at its own best-F1 threshold, the base model finds 25% and M2-S finds 59%. Details and method are on the [M2 results page](../results/m2_alternative.md).
+This is the protocol behind the M2 result. Run on the base model it shows the blind spot; run on M2-S it shows how much of it was recovered. On 70,923 such sites in held-out genes, with each model at its own best-F1 threshold, the base model finds 25% and M2-S finds 59%. Details and method are on the [M2 results page](../../results/meta_layer/m2_alternative.md).
 
 The same protocol can be run on M1-S, which trains on MANE and so never saw these sites as positives. That comparison is what motivated a separate model. It has not been re-measured on the current evaluation.
 
@@ -76,7 +76,7 @@ This is the formulation that was taken, in its simplest form: Ensembl labels, wi
 What it established:
 
 - **The broader labels are necessary.** A meta layer trained on MANE cannot recover sites its own labels call negative.
-- **The labels are not sufficient.** With the evidence channels blanked at prediction time, M2-S falls to slightly below the base model, so the annotation alone does not produce the result. See [what carries the M2 result](../results/m2_ablation.md).
+- **The labels are not sufficient.** With the evidence channels blanked at prediction time, M2-S falls to slightly below the base model, so the annotation alone does not produce the result. See [what carries the M2 result](../../results/meta_layer/m2_ablation.md).
 - **It is far from solved.** About four alternative sites in ten are still missed at the operating point.
 
 ### GENCODE labels, weighted by tier (M2c) — not built
@@ -155,7 +155,7 @@ If it holds, the base model becomes a stable foundation and each new annotation 
 
 ### The two conditions it depends on
 
-**The evidence has to reach the new sites.** For M2-S, the gain over the base model at prediction time rides on RNA-seq junction reads ([what carries the M2 result](../results/m2_ablation.md)). A new annotation helps most where the evidence tracks have something to say. Where they are silent, the model is left with sequence and base scores, and how much that alone buys for M2 has not been measured.
+**The evidence has to reach the new sites.** For M2-S, the gain over the base model at prediction time rides on RNA-seq junction reads ([what carries the M2 result](../../results/meta_layer/m2_ablation.md)). A new annotation helps most where the evidence tracks have something to say. Where they are silent, the model is left with sequence and base scores, and how much that alone buys for M2 has not been measured.
 
 **The annotation has to add something new.** A broader catalogue on the same assembly adds sites directly. A newer assembly is a different case, for two reasons:
 

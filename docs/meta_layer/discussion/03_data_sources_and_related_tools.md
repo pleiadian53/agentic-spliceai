@@ -111,7 +111,7 @@ The meta layer makes a different trade.
 - Junction reads say what is used, and by which pairs.
 - A small network learns to combine them.
 
-This needs far less data and compute, and each ingredient can be replaced as better data arrives. What it gives up is the ability to learn interactions the separate ingredients do not expose. How the trade has worked out is on the [results pages](../results/README.md): strongly for annotated sites, weakly for sites in no annotation.
+This needs far less data and compute, and each ingredient can be replaced as better data arrives. What it gives up is the ability to learn interactions the separate ingredients do not expose. How the trade has worked out is on the [results pages](../../results/meta_layer/README.md): strongly for annotated sites, weakly for sites in no annotation.
 
 ## References
 

@@ -30,5 +30,5 @@ conda run -n agentic-spliceai python -m server.bio.app
 ## What lives elsewhere
 
 - **Training and evaluation** are in the [meta-layer workflow](../workflows/meta_layer/README.md). The Lab uses trained models; it never trains one.
-- **The numbers to cite** are on the [results pages](../meta_layer/results/README.md). What the per-gene pages show is for exploring.
+- **The numbers to cite** are on the [results pages](../results/meta_layer/README.md). What the per-gene pages show is for exploring.
 - **The scripts that prepare the Lab's data** are in [`examples/UI_integration/`](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/UI_integration/).

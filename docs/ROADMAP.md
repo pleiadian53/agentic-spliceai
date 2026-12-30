@@ -4,7 +4,7 @@
 
 This page says what each phase delivers and where it stands. It does not repeat measurements, which change as models are re-run. Those are kept in one place each:
 
-- [Results and findings](meta_layer/results/README.md) for the meta layer
+- [Results and findings](results/meta_layer/README.md) for the meta layer
 - [Application ledger](applications/README.md) for what runs today and how mature it is
 - [Capabilities](capabilities.md) for a component-by-component summary
 
@@ -93,7 +93,7 @@ What the work so far has established, and how it shapes the next steps:
 
 Next: train M4K-S, then extend the M4 design to other causes of splicing change (variants, treatments, cell state).
 
-- **Read:** [what each model asks](meta_layer/methods/00_model_variants_m1_m4.md), [results and findings](meta_layer/results/README.md), [M4K-S method](meta_layer/methods/07_m4_perturbation_response.md), [meta-layer workflow](workflows/meta_layer/README.md)
+- **Read:** [what each model asks](meta_layer/methods/00_model_variants_m1_m4.md), [results and findings](results/meta_layer/README.md), [M4K-S method](meta_layer/methods/07_m4_perturbation_response.md), [meta-layer workflow](workflows/meta_layer/README.md)
 
 ### Phase 7: Agentic validation layer (planned)
 
