@@ -4,7 +4,7 @@
 
 Part 2 builds a model for one kind of intervention: knocking down a splicing regulator. That is where the data are today. It is not where the interest ends. A drug that alters splicing, or a stress the cell is put under, can matter more in the clinic than the loss of a single protein.
 
-This page asks what it would take for the same model to cover those cases. The short answer is that the model is already shaped for it, and that being shaped for it is a long way from having shown it works. Both halves are spelled out below. Nothing here is built.
+M4 is a family with one member for each kind of cause, and part 2 describes the first, M4K-S. This page asks what it would take for the same design to cover the other cases. The short answer is that the design is already shaped for it, and that being shaped for it is a long way from having shown it works. Both halves are spelled out below. Nothing here is built.
 
 ---
 

@@ -75,7 +75,7 @@ M4K-S keeps that trunk and changes only what happens after it. There are three r
 
 One caution. That search was run for a different job: recognising sites, with no regulator input. Predicting a response is a new problem, because the model has to learn *which contexts respond to which interventions*. So the M2-S result is a reason to start here, not proof that the design is right. In particular it does not show that 32 numbers per position are enough once a description of the regulator has to interact with them. The width and the way the regulator is fed in will both be tested, not inherited.
 
-A note on names. The model's configuration carries a variant name, and `M4-S` is already used there for a different member of the family: scoring a DNA variant by comparing the reference sequence with the altered one. The knockdown model takes the name `M4K-S` so the two cannot be confused.
+A note on names. The code still carries an older name, `M4-S`, from when M4 was thought of as a single sequence model. It refers to scoring a DNA variant by comparing the reference sequence with the altered one, which now belongs to `M4V-S`. The knockdown model is `M4K-S`.
 
 ## 2.3 What to predict: a shift in log-odds
 

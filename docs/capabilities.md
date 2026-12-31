@@ -65,7 +65,7 @@ A candidate's standing is then a function of the evidence available now, re-scor
 
 | Component | Description |
 |-----------|-------------|
-| **M1-M4 Model Variants** | Four questions about a site, each with its own head on the shared representation: canonical (M1-S), alternative (M2-S), novel discovery (M3-S), perturbation-induced (M4-S). See [Model Variants](meta_layer/methods/00_model_variants_m1_m4.md) and [Naming Convention](meta_layer/methods/naming_convention.md) |
+| **M1-M4 Model Variants** | Four questions about a site, each with its own head on the shared representation: canonical (M1-S), alternative (M2-S), novel discovery (M3-S), perturbation-induced (the M4 family, starting with M4K-S). See [Model Variants](meta_layer/methods/00_model_variants_m1_m4.md) and [Naming Convention](meta_layer/methods/naming_convention.md) |
 | **Position-Level (M*-P)** | XGBoost baseline with Tree SHAP with Tree SHAP attribution. See [Results: M1](results/meta_layer/m1_canonical.md) |
 | **Sequence-Level (M*-S)** | Dilated-CNN meta model (~367K params) with logit-space residual blend. The promoted checkpoint is `m1s_v4_cleanannot`; see [Results: M1](results/meta_layer/m1_canonical.md). Same I/O protocol as base models |
 | **M2 Series** | Alternative splice site detection. The promoted checkpoint is `m2s_v4_cleanannot`. See [Results: M2](results/meta_layer/m2_alternative.md) |
