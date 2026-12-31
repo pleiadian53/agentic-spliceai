@@ -85,6 +85,8 @@ The models predict a change at every nucleotide. To train or test that properly 
 
 This is why development of the variant arm is paused, and why the work on splicing change moved to experiments in which a splicing regulator is knocked down, where splicing has been measured at scale in both states. The argument is made in full in [why a yes-or-no label cannot teach where splicing changes](../../meta_layer/discussion/01_variant_effects_and_the_label_gap.md).
 
+The tie on ClinVar also says what kind of model is missing. M1-S and M2-S were trained to recognise splice sites, and scoring a variant with them means running them twice and subtracting; nothing in their training was about change. The model this result calls for is **M4V-S**, the member of the [M4 family](../../meta_layer/methods/07_m4_perturbation_response.md) that takes the variant as the cause and is trained on the change in splicing itself. It is named and not started, because it needs exactly the labels described above. The first member of the family, M4K-S, is being built on knockdown data, and M4V-S is meant to reuse its design.
+
 ## What is open
 
 - **Why the evidence channels change the consequence label**, most of all for M1-S. Until this is understood, treat the consequence comparison as provisional.
