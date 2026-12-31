@@ -138,10 +138,12 @@ def main() -> int:
     seq_start = max(0, out_start - ctx // 2)
     seq_end = min(gene_len, (out_start + W) + (ctx - ctx // 2))
     seq_oh = _one_hot_encode(sequence[seq_start:seq_end])     # [4, sub_len]
-    total_len = W + ctx
+    # The model drops ctx // 2 from each end of whatever it is given beyond the
+    # scored window, so pad on the side the gene boundary cut off.
+    total_len = min(W, gene_len) + ctx
     pad_off = 0
     if seq_oh.shape[1] < total_len:
-        pad_off = (total_len - seq_oh.shape[1]) // 2
+        pad_off = (ctx // 2) - (out_start - seq_start)
         padded = np.zeros((4, total_len), dtype=np.float32)
         padded[:, pad_off:pad_off + seq_oh.shape[1]] = seq_oh
         seq_oh = padded

@@ -606,7 +606,9 @@ class VariantRunner:
         if ref_onehot.shape[1] < total_len:
             pad_ref = np.zeros((4, total_len), dtype=np.float32)
             pad_alt = np.zeros((4, total_len), dtype=np.float32)
-            off = (total_len - ref_onehot.shape[1]) // 2
+            # Pad on the side the chromosome end cut off, so the DNA stays
+            # in step with the base scores and the evidence tracks.
+            off = (ctx // 2) - (window_start - seq_start)
             pad_ref[:, off:off + ref_onehot.shape[1]] = ref_onehot
             pad_alt[:, off:off + alt_onehot.shape[1]] = alt_onehot
             ref_onehot = pad_ref

@@ -9,6 +9,7 @@ identical results to meta-spliceai after porting.
 |--------|---------|-------------|
 | `test_base_layer_comparison.py` | Compare base layer predictions between both systems | After changes to base layer code |
 | `compare_evaluation.py` | Compare evaluation metrics between both systems | After changes to evaluation code |
+| `test_window_alignment.py` | Check that a window's DNA lines up with its labels, in the meta-layer sampler and in `infer_full_gene` | After changes to window slicing or padding |
 
 ## Running Validation
 

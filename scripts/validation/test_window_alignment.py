@@ -1,155 +1,211 @@
 #!/usr/bin/env python
 """Check that a window's DNA lines up with that window's labels.
 
-Both the training sampler and ``infer_full_gene`` read ``ctx`` extra bases of
-sequence around the ``window_size`` positions they are about to label, then
-hand the model ``window_size + ctx`` bases.  The model centre-crops ``ctx // 2``
-off each end, so output position ``i`` is computed from the sequence centred on
-``out_start + i``.
+The training sampler and ``infer_full_gene`` read ``ctx`` extra bases of sequence
+around the ``window_size`` positions they are about to label and hand the model
+``window_size + ctx`` bases. The model drops ``ctx // 2`` from each end, so output
+slot ``i`` must be computed from the DNA at gene position ``out_start + i``.
 
-When the window sits against a gene boundary, part of that flank does not
-exist and has to be padded.  Padding it symmetrically moves every base by half
-the missing amount, which silently mis-registers the sequence against the
-labels, the base-model scores and the feature tracks.  These tests pin the
-alignment down with pure index arithmetic, so they need neither torch nor a
-real gene cache.
+When a window sits against a gene boundary, part of that flank does not exist and
+is padded. The padding has to go on the side that was cut off. Padding both sides
+equally moves every base by half the missing amount, and nothing crashes: the
+labels, the base-model scores and the evidence tracks are sliced exactly, so only
+the DNA ends up in the wrong place.
+
+These tests run the real classes, so they fail if the padding in the package
+changes:
+
+1. ``MetaSpliceModel``: which input slot output slot ``i`` is centred on.
+2. ``SequenceLevelDataset`` and ``ShardedSequenceLevelDataset``: the DNA a sample
+   carries against the positions its labels come from.
+3. ``infer_full_gene``: the DNA each window carries against the positions its
+   base scores come from.
 
 Usage:
     python scripts/validation/test_window_alignment.py        # plain run
     pytest scripts/validation/test_window_alignment.py        # or under pytest
-
-It mirrors the index arithmetic of ``SequenceLevelDataset.__getitem__`` and
-``infer_full_gene`` rather than importing them, because those modules pull in
-torch.  Keep the two in step: if the slicing there changes, change it here.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from pathlib import Path
+
 import numpy as np
+import polars as pl
 import pytest
+import torch
 
-W = 5001          # window_size
-CTX = 400         # context_padding == the sequence encoder's receptive field
+from agentic_spliceai.splice_engine.eval.sequence_inference import infer_full_gene
+from agentic_spliceai.splice_engine.meta_layer.data.sequence_level_dataset import (
+    GeneIndexEntry,
+    SequenceLevelDataset,
+    ShardedSequenceLevelDataset,
+    _one_hot_encode,
+)
+from agentic_spliceai.splice_engine.meta_layer.data.shard_packing import (
+    pack_gene_cache_to_shards,
+)
+from agentic_spliceai.splice_engine.meta_layer.models.meta_splice_model_v3 import (
+    MetaSpliceConfig,
+    MetaSpliceModel,
+)
 
-
-def _sampler_window(gene_len: int, out_start: int) -> tuple[np.ndarray, np.ndarray]:
-    """Mirror the slicing in ``SequenceLevelDataset.__getitem__``.
-
-    The "sequence" is each position's own index, so the caller can check
-    directly which gene position the model would read at each output slot.
-
-    Returns
-    -------
-    (sequence_seen, labelled_positions)
-        Both of length ``W``.  ``sequence_seen`` is NaN where the model would
-        be looking at padding.
-    """
-    gene = np.arange(gene_len, dtype=float)
-
-    out_start = max(0, min(out_start, gene_len - W))
-    out_end = out_start + W
-
-    seq_start = max(0, out_start - CTX // 2)
-    seq_end = min(gene_len, out_end + (CTX - CTX // 2))
-    seq = gene[seq_start:seq_end]
-
-    total_len = W + CTX
-    if seq.shape[0] < total_len:
-        padded = np.full(total_len, np.nan)
-        offset = (CTX // 2) - (out_start - seq_start)
-        padded[offset:offset + seq.shape[0]] = seq
-        seq = padded
-
-    crop = (seq.shape[0] - W) // 2           # MetaSpliceModel's centre crop
-    return seq[crop:crop + W], np.arange(out_start, out_end, dtype=float)
+CFG = MetaSpliceConfig(mm_channels=1)
+W = CFG.window_size
+CTX = CFG.effective_context_padding
+N_DRAWS = 60
 
 
-def _small_gene_window(gene_len: int) -> tuple[np.ndarray, np.ndarray]:
-    """Mirror the ``gene_len <= W`` branch of ``infer_full_gene``."""
-    gene = np.arange(gene_len, dtype=float)
-
-    total_len = W + CTX
-    padded_seq = np.full(total_len, np.nan)
-    offset = CTX // 2
-    padded_seq[offset:offset + gene_len] = gene
-
-    # base_scores / mm_features are written at [0:gene_len] of a W-long buffer
-    padded_base = np.full(W, np.nan)
-    padded_base[:gene_len] = gene
-
-    crop = (total_len - W) // 2
-    return padded_seq[crop:crop + W], padded_base
+def _random_dna(length: int, seed: int) -> str:
+    return "".join(np.random.RandomState(seed).choice(list("ACGT"), size=length))
 
 
+# ---------------------------------------------------------------------------
+# 1. The model: output slot i is centred on input slot i + ctx // 2
+# ---------------------------------------------------------------------------
+
+
+def test_model_centres_output_on_half_the_context() -> None:
+    """Find the inputs one output depends on; their middle is the slot it reads."""
+    torch.manual_seed(0)
+    model = MetaSpliceModel(CFG).double().eval()
+    sequence = torch.zeros(1, 4, W + CTX, dtype=torch.float64, requires_grad=True)
+    base_scores = torch.full((1, W, 3), 1.0 / 3, dtype=torch.float64)
+    mm_features = torch.zeros(1, CFG.mm_channels, W, dtype=torch.float64)
+
+    slot = W // 2
+    logits = model(sequence, base_scores, mm_features, return_logits=True)
+    logits[0, slot].sum().backward()
+
+    touched = torch.nonzero(sequence.grad.abs().sum(dim=1)[0]).flatten()
+    assert len(touched) > 0, "the output does not depend on the sequence at all"
+    assert int(touched.min() + touched.max()) == 2 * (slot + CTX // 2), (
+        "the model no longer reads output slot i from input slot i + ctx // 2; "
+        "the padding in the sampler and in infer_full_gene assumes that it does"
+    )
+
+
+# ---------------------------------------------------------------------------
+# 2. The training sampler
+# ---------------------------------------------------------------------------
+
+
+def _write_gene(tmp_path: Path, length: int, sites: list[int]) -> tuple[GeneIndexEntry, str]:
+    """Cache one synthetic gene whose labels are its own position index."""
+    dna = _random_dna(length, seed=length)
+    path = tmp_path / "gene-TEST.npz"
+    np.savez(
+        path,
+        sequence=dna,
+        base_scores=np.full((length, 3), 1.0 / 3, dtype=np.float32),
+        mm_features=np.zeros((length, CFG.mm_channels), dtype=np.float32),
+        labels=np.arange(length, dtype=np.int64),
+        length=length,
+    )
+    entry = GeneIndexEntry("gene-TEST", path, length, len(sites), np.array(sites, dtype=np.int64))
+    return entry, dna
+
+
+def _npz_dataset(entry: GeneIndexEntry, tmp_path: Path) -> SequenceLevelDataset:
+    return SequenceLevelDataset(
+        [entry], window_size=W, context_padding=CTX, samples_per_epoch=N_DRAWS
+    )
+
+
+def _sharded_dataset(entry: GeneIndexEntry, tmp_path: Path) -> ShardedSequenceLevelDataset:
+    annotations = pl.DataFrame(
+        {"gene_id": [entry.gene_id], "gene_name": [entry.gene_id], "chrom": ["chr1"]}
+    )
+    index_path = pack_gene_cache_to_shards([entry], annotations, tmp_path / "shards")
+    return ShardedSequenceLevelDataset(
+        index_path, window_size=W, context_padding=CTX, samples_per_epoch=N_DRAWS
+    )
+
+
+@pytest.mark.parametrize("make_dataset", [_npz_dataset, _sharded_dataset])
 @pytest.mark.parametrize(
-    "gene_len, out_start",
+    "length, sites",
     [
-        (200_000, 50_000),      # interior: both flanks available
-        (200_000, 0),           # left flank clipped
-        (200_000, 199),         # left flank clipped by one base
-        (200_000, 200),         # left flank exactly available
-        (200_000, 194_999),     # right flank clipped
-        (W + CTX, 0),           # shortest gene the sampler accepts
-        (W + CTX, CTX),         # ... and its last legal window
-        (W + 1, 0),             # shorter than window + context
+        (W + CTX, [2700]),  # shortest gene the sampler accepts: every window is clipped
+        (6000, [100, 5900]),  # clipped on one side or the other
+        (200_000, [150, 100_000, 199_900]),  # both ends and the interior
     ],
 )
-def test_sampler_sequence_lines_up_with_labels(gene_len: int, out_start: int) -> None:
-    seq, labels = _sampler_window(gene_len, out_start)
-    seen = ~np.isnan(seq)
-    assert seen.any(), "the window saw no real sequence at all"
-    np.testing.assert_array_equal(
-        seq[seen], labels[seen],
-        err_msg="sequence is shifted relative to the labels at a gene boundary",
-    )
+def test_sampler_dna_lines_up_with_labels(
+    make_dataset: Callable, length: int, sites: list[int], tmp_path: Path
+) -> None:
+    entry, dna = _write_gene(tmp_path, length, sites)
+    dataset = make_dataset(entry, tmp_path)
+
+    n_clipped = 0
+    for i in range(N_DRAWS):
+        sample = dataset[i]
+        out_start = int(sample["labels"][0])  # labels are position indices
+        clipped = out_start < CTX // 2 or out_start + W + (CTX - CTX // 2) > length
+        n_clipped += clipped
+
+        read_by_model = sample["sequence"].numpy()[:, CTX // 2 : CTX // 2 + W]
+        expected = _one_hot_encode(dna[out_start : out_start + W])
+        assert np.array_equal(read_by_model, expected), (
+            f"window at {out_start} of a {length} nt gene: the DNA is shifted against "
+            f"the labels ({'clipped' if clipped else 'interior'} window)"
+        )
+    assert n_clipped > 0, "no window touched a gene boundary, so nothing was tested"
 
 
-@pytest.mark.parametrize("gene_len", [800, 3000, 4500, W])
-def test_small_gene_inference_lines_up(gene_len: int) -> None:
-    seq, base = _small_gene_window(gene_len)
-    both = ~np.isnan(seq) & ~np.isnan(base)
-    assert both.sum() == gene_len, (
-        "the sequence and the feature tracks do not cover the same positions"
-    )
-    np.testing.assert_array_equal(
-        seq[both], base[both],
-        err_msg="sequence is shifted relative to base_scores for a short gene",
-    )
+# ---------------------------------------------------------------------------
+# 3. Inference
+# ---------------------------------------------------------------------------
 
 
-def test_symmetric_padding_would_fail() -> None:
-    """Guard the guard: the old centred padding really was mis-registered."""
-    gene_len, out_start = 200_000, 0
-    gene = np.arange(gene_len, dtype=float)
-    seq_start = max(0, out_start - CTX // 2)
-    seq_end = min(gene_len, out_start + W + (CTX - CTX // 2))
-    seq = gene[seq_start:seq_end]
+class _Recorder:
+    """Stands in for the model and keeps what ``infer_full_gene`` feeds it."""
 
-    padded = np.full(W + CTX, np.nan)
-    offset = (W + CTX - seq.shape[0]) // 2        # the old, centred pad
-    padded[offset:offset + seq.shape[0]] = seq
+    def __init__(self) -> None:
+        self.calls: list[tuple[np.ndarray, np.ndarray]] = []
 
-    crop = CTX // 2
-    seen_at_output = padded[crop:crop + W]
-    expected = np.arange(out_start, out_start + W, dtype=float)
-    seen = ~np.isnan(seen_at_output)
-    shift = np.unique(seen_at_output[seen] - expected[seen])
-    assert shift.tolist() == [CTX // 4], (
-        "expected the centred pad to shift the sequence by ctx/4"
-    )
+    def __call__(
+        self,
+        sequence: torch.Tensor,
+        base_scores: torch.Tensor,
+        mm_features: torch.Tensor,
+        return_logits: bool = False,
+    ) -> torch.Tensor:
+        self.calls.append((sequence[0].numpy().copy(), base_scores[0].numpy().copy()))
+        return torch.zeros(1, base_scores.shape[1], 3)
+
+
+@pytest.mark.parametrize("length", [800, 3000, 4500, W, W + 1, 5200, W + CTX, 12_000])
+def test_inference_dna_lines_up_with_base_scores(length: int) -> None:
+    dna = _random_dna(length, seed=length)
+    gene_onehot = _one_hot_encode(dna)
+    # Column 0 carries the position index, column 1 marks a real position (the
+    # short-gene branch fills the rest of its window with 1/3).
+    base_scores = np.zeros((length, 3), dtype=np.float32)
+    base_scores[:, 0] = np.arange(length)
+    base_scores[:, 1] = 1.0
+    gene = {
+        "sequence": dna,
+        "base_scores": base_scores,
+        "mm_features": np.zeros((length, CFG.mm_channels), dtype=np.float32),
+    }
+
+    recorder = _Recorder()
+    infer_full_gene(recorder, gene, window_size=W, context_padding=CTX)
+
+    covered = np.zeros(length, dtype=bool)
+    for sequence, base in recorder.calls:
+        slots = np.where(base[:, 1] == 1.0)[0]
+        positions = base[slots, 0].astype(int)
+        read_by_model = sequence[:, CTX // 2 + slots]
+        assert np.array_equal(read_by_model, gene_onehot[:, positions]), (
+            f"{length} nt gene, window starting at {positions[0]}: the DNA is shifted "
+            "against the base scores"
+        )
+        covered[positions] = True
+    assert covered.all(), "some positions of the gene were never scored"
 
 
 if __name__ == "__main__":
-    cases = [
-        (200_000, 50_000), (200_000, 0), (200_000, 199), (200_000, 200),
-        (200_000, 194_999), (W + CTX, 0), (W + CTX, CTX), (W + 1, 0),
-    ]
-    for gene_len, out_start in cases:
-        test_sampler_sequence_lines_up_with_labels(gene_len, out_start)
-        print(f"ok  sampler  gene_len={gene_len:>7}  out_start={out_start:>7}")
-    for gene_len in (800, 3000, 4500, W):
-        test_small_gene_inference_lines_up(gene_len)
-        print(f"ok  short gene inference  gene_len={gene_len:>7}")
-    test_symmetric_padding_would_fail()
-    print("ok  the old centred pad really was shifted by ctx/4")
-    print("\nall alignment checks passed")
+    raise SystemExit(pytest.main([__file__, "-q", "-p", "no:cacheprovider"]))
