@@ -27,11 +27,6 @@ agentic-spliceai/
 │
 ├── tests/                        # Unit & integration tests
 │
-├── dev/                          # Private development docs
-│   ├── sessions/
-│   ├── planning/
-│   └── research/
-│
 ├── docs/                         # Public documentation
 │
 └── (experimental packages)?      # ← WHERE TO PUT EXPERIMENTAL CODE?

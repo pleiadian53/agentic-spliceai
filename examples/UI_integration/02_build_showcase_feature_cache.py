@@ -1,8 +1,7 @@
 #!/usr/bin/env python
 """Phase A (M1-S/M2-S → Bio Lab UI): build per-gene dense feature cache + verify M1-S.
 
-This is the foundation for the UI integration (see
-``dev/meta_layer/UI_integration/m1s_m2s_ui_integration_plan.md``).  It
+This is the foundation for the UI integration.  It
 **reuses the training gene-cache builder** (``build_gene_cache`` in
 ``meta_layer/data/sequence_level_dataset.py``) rather than writing a
 parallel feature provider, so the dense ``[L, 9]`` features fed to the

@@ -110,4 +110,3 @@ When adding new validation scripts:
 - [`docs/BASE_LAYER_VALIDATION_REPORT.md`](docs/BASE_LAYER_VALIDATION_REPORT.md) - Full validation report
 - `src/agentic_spliceai/splice_engine/docs/BASE_LAYER_ENTRY_POINTS.md` - Entry point documentation
 - `src/agentic_spliceai/splice_engine/base_layer/data/position_types.py` - Position coordinate utilities
-- `dev/meta_spliceai/porting_and_refactoring/` - Porting notes and decisions

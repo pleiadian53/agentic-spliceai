@@ -351,7 +351,7 @@ class MetaSpliceXAttnModel(nn.Module):
         # which drives T up — and at v3's placement, that softens the
         # well-calibrated base scores too, washing them out. Here T calibrates
         # only the meta-layer; the base scores pass through with their
-        # original calibration. (See dev/sessions/ M2-S v4_xattn post-mortem.)
+        # original calibration.
         if self.config.use_residual_blend:
             alpha = torch.sigmoid(self.blend_alpha)
 

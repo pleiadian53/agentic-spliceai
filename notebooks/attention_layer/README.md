@@ -22,7 +22,7 @@ The case study is sharp:
 | M2-S v2 (v3) | Alternative splice sites | cat → 1×1 conv | **0.833** |
 | M2-S v4_xattn (H=64) | Alt splice sites + cross-attention fusion | global cross-attention | **0.6649** ← worse than cat-fusion, worse than base model alone |
 
-The v4_xattn post-mortem (`dev/sessions/2026-05-18_*`) taught three things
+The v4_xattn post-mortem taught three things
 attention *isn't*:
 
 1. **Not free capacity.** v4_xattn at H=64 had 1.47M params; the model

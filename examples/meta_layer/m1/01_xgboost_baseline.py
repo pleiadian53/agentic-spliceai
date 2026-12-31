@@ -40,7 +40,8 @@ from pathlib import Path
 from typing import Optional
 
 # Import xgboost BEFORE agentic_spliceai to avoid libomp conflict
-# with PyTorch on macOS. See dev/errors/dyld-library-path-torch-import.md
+# with PyTorch on macOS: if torch's bundled libomp loads first, xgboost fails to
+# resolve an OpenMP symbol.
 import xgboost as xgb  # noqa: E402 (must precede torch-importing packages)
 import numpy as np
 

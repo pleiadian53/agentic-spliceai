@@ -495,8 +495,7 @@ def _assert_channels_live(
             f"gene(s). Likely a stale cache or an unresolved data source (e.g. the "
             f"RBP/eCLIP parquet not found by the resolver). Confirm the modality "
             f"resolves to real data and rebuild the cache (delete the stale .npz) — "
-            f"do not train/infer on a dead channel. See dev/tasks/lessons.md "
-            f"(2026-05-21 / 2026-05-28 dead-channel entries)."
+            f"do not train/infer on a dead channel."
         )
 
 

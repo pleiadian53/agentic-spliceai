@@ -248,8 +248,6 @@ config.max_length = 32768
 ## 📚 Documentation
 
 - **Full guide**: `foundation_models/README.md`
-- **Experiment plan**: `dev/foundation_and_adaptor/logs/evo2_experiment_plan.md`
-- **Session summary**: `dev/foundation_and_adaptor/logs/aspliceai-evo2-session1-summary.md`
 - **Evo2 paper**: https://www.biorxiv.org/content/10.1101/2025.02.18.638918v1
 
 ---
@@ -290,7 +288,6 @@ config.max_length = 32768
 **Still stuck?**
 - Read `foundation_models/README.md`
 - Check example: `examples/01_load_evo2_local.py`
-- See plan: `dev/foundation_and_adaptor/logs/evo2_experiment_plan.md`
 
 ---
 

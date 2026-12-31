@@ -22,7 +22,7 @@ These are **user-facing tools** meant to be run interactively, not automated tes
 
 **Purpose**: Detect position offset issues between model predictions and annotations
 
-**⚠️ KNOWN LIMITATION**: This tool tests POSITION offsets (shifting detected peaks), not SCORE ARRAY adjustments (rolling arrays before peak detection). For SpliceAI specifically, this may not detect known offsets that require array rolling. See warning in tool output and `dev/diagnostics/DIAGNOSTIC_TOOL_BUG_REPORT.md` for details.
+**⚠️ KNOWN LIMITATION**: This tool tests POSITION offsets (shifting detected peaks), not SCORE ARRAY adjustments (rolling arrays before peak detection). For SpliceAI specifically, this may not detect known offsets that require array rolling. See the warning in the tool's output for details.
 
 **When to Use**:
 - ✅ Adding a new base model
@@ -217,7 +217,7 @@ If you see:
 Then: The tool's result may be incorrect!
 ```
 
-**Workaround**: Use MetaSpliceAI's full adjustment system (porting in progress, see `dev/base_layer/SPLICE_COORDINATE_ADJUSTMENT_TODO.md`)
+**Workaround**: Use MetaSpliceAI's full adjustment system (porting in progress)
 
 **Tool Behavior**: The tool now WARNS when it detects this pattern and explicitly tells you not to trust the "0bp offset" result for SpliceAI.
 
@@ -276,7 +276,6 @@ Benchmark prediction performance:
 - `examples/base_layer/` - Full prediction and evaluation examples
 - `examples/data_preparation/` - Data pipeline examples
 - `tests/base_layer/` - Automated unit tests
-- `dev/base_layer/SPLICE_COORDINATE_ADJUSTMENT_TODO.md` - Full implementation plan
 
 ---
 

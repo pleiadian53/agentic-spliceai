@@ -48,7 +48,7 @@ def available_annotations() -> list[dict]:
     """Registered annotations whose GTF is present on disk.
 
     Filtered by existence so the Gene Browser dropdown can only offer something
-    that will actually load (see dev/tasks/lessons.md, 2026-08-02).
+    that will actually load.
     """
     out = []
     for key, spec in config.ANNOTATIONS.items():

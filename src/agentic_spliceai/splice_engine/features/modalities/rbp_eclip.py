@@ -107,7 +107,6 @@ class RBPEclipConfig(ModalityConfig):
     # modality still defaults to the ENCODE K562/HepG2 subset. Deferred: the XGBoost
     # baseline probes subsampled positions (not full sequence-wise scoring), so the
     # subset is acceptable for now; aligning means re-deriving the 116-col parquets.
-    # See dev/planning/meta_layer/BACKLOG.md.
     min_neg_log10_pvalue: float = 2.0
     batch_size: int = 5000
 

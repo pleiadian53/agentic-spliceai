@@ -82,7 +82,7 @@ M4 labels and features are built by [`examples/data_preparation/m4/`](../data_pr
 
 ### Old → new names (reorganised 2026-10-20)
 
-Session notes and logs written before 2026-10-20 use the old flat names.
+Logs written before 2026-10-20 use the old flat names.
 
 | Old | New |
 |---|---|

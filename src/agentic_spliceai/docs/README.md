@@ -192,7 +192,6 @@ For detailed API documentation, see:
 ## 🔗 Related Documentation
 
 - [Global Docs](../../docs/) - High-level documentation
-- [Development Docs](../../dev/) - Private development notes
 - [Main README](../../README.md) - Project overview
 
 ---

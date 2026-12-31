@@ -38,7 +38,6 @@ models behind the Lab UI — so it gets its own topic directory.
 
 ## Plan & current state
 
-- Roadmap: [`dev/meta_layer/UI_integration/m1s_m2s_ui_integration_plan.md`](../../dev/meta_layer/UI_integration/m1s_m2s_ui_integration_plan.md)
 - **Phases A–E DONE (2026-05-23): the genome view is now meta-capable.** The
   genome endpoint takes an optional `meta` param
   (`/api/genome/{gene}/predict?model=openspliceai&meta=m1s.concat_fusion.cleanannot&threshold=T`)

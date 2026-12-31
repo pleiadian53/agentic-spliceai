@@ -332,7 +332,6 @@ def fold_disease_anchors(
     # from a target ``budget_frac`` (the fraction of total positive-loss mass the
     # anchors should occupy). The budget form is the durable policy — it makes the
     # anchors' influence invariant to how many there are and to the corpus size.
-    # See dev/planning/meta_layer/M3S/BACKLOG.md B1/B2.
     base_mass = float(positives_df["weight"].sum())
     n_anchor = int(len(anchor_pos))
     eff_weight = float(weight)

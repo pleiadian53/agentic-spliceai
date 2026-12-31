@@ -86,7 +86,7 @@ via `include_cosine_centroids: true` in config if needed for experimentation.
 ### Tier 2: Full Embedding Vectors (Future)
 
 Raw dense vectors (4096-dim for Evo2) stored in sidecar HDF5 files for deep
-neural meta-models. See `dev/planning/wishlist.md`.
+neural meta-models.
 
 ## Workflow
 

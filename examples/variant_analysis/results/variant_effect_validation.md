@@ -244,7 +244,7 @@ python examples/variant_analysis/01b_splice_consequences.py \
     --json examples/variant_analysis/results/disease_gene_consequences.json
 
 # SpliceAI paper cases (requires pyliftover: pip install liftover)
-# See test script in session notes for GRCh37→GRCh38 coordinate conversion
+# Coordinates in the paper are GRCh37; convert them to GRCh38 before scoring
 ```
 
 ---

@@ -1,127 +1,63 @@
 # Products
 
-Deployable, committed artifacts built on Agentic-SpliceAI.
+A **product** is an application that has become a commitment to users: something that can be installed and run, with a stable interface, versioned model files, measured performance and documented limits.
 
-A **product** is an application that has graduated from
-`docs/applications/<name>/` to this tier. Products are **commitments to
-users**: stable API, versioned checkpoints, benchmarked performance,
-inference-path tests, documented limitations.
+**There are no products yet.** The project's work is at the level of [applications](../applications/README.md), and this page records what it would take for one of them to become a product.
 
-**Current status**: no products yet. Project focus is
-[application maturity](../applications/README.md).
+## Applications and products
 
----
-
-## Applications vs Products
-
-| | [Applications](../applications/) | Products (here) |
+| | [Application](../applications/README.md) | Product |
 |---|---|---|
-| **Claim** | "Here's an approach you could use" | "Here's a thing you can run" |
-| **Code location** | `examples/<topic>/` + curated in `docs/applications/<name>/` | `src/agentic_spliceai/applications/<name>/` |
-| **API** | Whatever fits the exploration | Stable public interface |
-| **Tests** | Informal | Inference path covered |
-| **Artifacts** | Optional | Versioned checkpoints with metadata |
-| **Baseline comparison** | Nice to have | Required |
-| **Deployability** | Not expected | Inference without training infrastructure |
-| **Maintenance** | Best-effort | Ongoing commitment |
+| **What it claims** | "Here is an approach you could use" | "Here is something you can run" |
+| **Where the code lives** | `examples/<topic>/`, with a specification under `docs/applications/<name>/` | `src/agentic_spliceai/applications/<name>/` |
+| **Interface** | whatever suits the exploration | stable and public |
+| **Tests** | informal | the inference path is covered |
+| **Model files** | optional | versioned, with metadata |
+| **Comparison with a baseline** | good to have | required |
+| **Running it** | may need the training setup | inference runs without any training infrastructure |
+| **Maintenance** | best effort | an ongoing commitment |
 
-Applications are a bet on methodology. Products are a commitment to users.
+An application is a bet on a method. A product is a promise to the people who use it.
 
-For the underlying methodology and tier definitions, see
-[`dev/system_design/maturity_lifecycle.md`](https://github.com/pleiadian53/agentic-spliceai/blob/main/dev/system_design/maturity_lifecycle.md).
+## What promotion requires
 
----
+An application becomes a product only when all six of these hold. Each is a yes-or-no gate.
 
-## Promotion criteria
+1. **Code.** The implementation lives under `src/agentic_spliceai/applications/<name>/`, not under `examples/`, and has a stable public interface. Changing a signature is a breaking change.
+2. **Evaluation.** It is benchmarked against at least one published baseline, and the result can be reproduced from a clean environment with a documented command.
+3. **Tests.** The test suite covers the inference path. Covering the training path as well is welcome and not required.
+4. **Deployment.** There is a command-line entry point in `pyproject.toml`, or a public function with a stable signature. Inference does not depend on anything used only for training.
+5. **Model files.** Trained models are versioned with their metadata: random seed, data version, training configuration, and performance on the benchmark. They are stored outside git.
+6. **Documentation.** A page at `docs/products/<name>/README.md` says what the product does and does not do, how to install it and run a first prediction, what performance to expect and how uncertain that figure is, and where it fails. A notebook shows it working end to end on a new input.
 
-To graduate from `docs/applications/<name>/` to `docs/products/<name>/`,
-the work must satisfy **all six** of the following. "Mostly met" is not
-sufficient — each criterion is a binary gate.
+## Closest candidates
 
-1. **Code maturity** — implementation lives under
-   `src/agentic_spliceai/applications/<name>/` (not `examples/`), with a
-   stable public API. Signature changes constitute a breaking change.
-2. **Evaluation** — benchmarked against at least one published baseline
-   (e.g., SpliceAI on ClinVar, MutSpliceDB consequence concordance, GTEx
-   junction recall). Results reproducible from a clean environment with
-   the documented command.
-3. **Testability** — test suite in `tests/` covers the inference path at
-   minimum. Training path coverage is a plus but not required for
-   promotion.
-4. **Deployability** — a CLI entry point via `pyproject.toml
-   [project.scripts]` (e.g., `agentic-spliceai-variant`) or a library-level
-   public function with stable signature. Inference must run without
-   requiring training-time infrastructure (no SkyPilot invocation inside
-   `predict()`; no Evo2 40B dependency for an M1-S product).
-5. **Artifacts** — trained checkpoints versioned with metadata: seed,
-   data version/hash, training config, performance on the benchmark.
-   Artifacts live on a network volume (RunPod volume, HuggingFace Hub)
-   or public host, not in git.
-6. **Documentation** — `docs/products/<name>/README.md` covers:
-   - What the product does and does not do
-   - Installation and inference quickstart
-   - Expected performance on the benchmark, with confidence intervals
-   - Known limitations and failure modes
-   - A runnable notebook under `notebooks/<topic>/` showing end-to-end
-     use on a new input
-
----
-
-## Current products
-
-_(none yet)_
-
-The closest candidates, by current application maturity, are:
-
-| Candidate | Current tier | Gap from product |
+| Candidate | Tier today | What is missing |
 |---|---|---|
-| [Canonical Splice Prediction](../applications/canonical_splice_prediction/README.md) | Mature application | Artifact versioning, inference-path tests, product-level docs |
-| [Bioinformatics Lab UI](../applications/bioinformatics_lab_ui/README.md) | Mature application | Stable API contract, deployment guide, external hosting, inference-path tests |
-| [Variant Effect Analysis](../applications/variant_analysis/README.md) | Active application | Phase 8.3 clinical head, CLI entry point, versioned checkpoints, tests |
+| [Canonical splice prediction](../applications/canonical_splice_prediction/README.md) | Mature application | versioned model files, tests on the inference path, product-level documentation |
+| [Bioinformatics Lab UI](../applications/bioinformatics_lab_ui/README.md) | Mature application | a stable interface contract, a deployment guide, hosting, tests on the inference path |
+| [Variant effect analysis](../applications/variant_analysis/README.md) | Active application, paused | a command-line entry point, versioned model files, tests, and labels to validate against |
 
-None of these are being actively prepared for promotion. Promotion
-requires a deliberate decision and a commitment to ongoing maintenance —
-see [`dev/system_design/maturity_lifecycle.md`](https://github.com/pleiadian53/agentic-spliceai/blob/main/dev/system_design/maturity_lifecycle.md).
-
----
+None of these is being prepared for promotion. Promotion is a deliberate decision, because it brings a maintenance commitment with it.
 
 ## Demotion
 
-Products can be demoted back to applications when they regress — e.g., an
-upstream dataset changes, a baseline comparison becomes invalid, or a
-dependency breaks the inference path. Demotion is healthier than
-silently letting a stale product live in the product tier. See
-[`dev/system_design/maturity_lifecycle.md#demotion`](https://github.com/pleiadian53/agentic-spliceai/blob/main/dev/system_design/maturity_lifecycle.md) for
-the full demotion protocol.
+A product can go back to being an application. That is the right move when a dataset it depends on changes, when its comparison with a baseline no longer holds, or when a dependency breaks its inference path. A product that has quietly gone stale is worse than an honest demotion.
 
----
+## Adding a product
 
-## Adding a new product
+When an application meets all six requirements:
 
-When an application meets all six criteria:
-
-1. Confirm each criterion is met (binary gate, not "mostly").
-2. Draft an internal promotion note at `dev/products/<name>-promotion.md`
-   working through each criterion with evidence.
-3. Move implementation from `examples/<topic>/` and/or library modules
-   into `src/agentic_spliceai/applications/<name>/`. Keep a stable public
-   API.
-4. Add CLI entry point to `pyproject.toml [project.scripts]`.
-5. Add inference-path test coverage under `tests/`.
-6. Version trained checkpoints with a manifest file (seed, data hash,
-   config, metrics).
-7. Create `docs/products/<name>/README.md` using the structure above.
-8. Add a one-line entry to "Current products" in this file.
-9. Update the predecessor application spec to point at the product
-   (`docs/applications/<name>/README.md` → "Graduated to product, see
-   `docs/products/<name>/`").
-10. Announce in a session summary under `dev/sessions/YYYY-MM-DD_<name>-graduated.md`.
-
----
+1. Check each requirement and write down the evidence for it.
+2. Move the implementation into `src/agentic_spliceai/applications/<name>/`, keeping the public interface stable.
+3. Add the command-line entry point to `pyproject.toml`.
+4. Add tests for the inference path.
+5. Version the trained models, each with a manifest of seed, data version, configuration and metrics.
+6. Write `docs/products/<name>/README.md` as described above.
+7. Add the product to this page.
+8. Mark the application's specification as graduated, with a link to the product page.
 
 ## See also
 
-- [../applications/README.md](../applications/README.md) — public application ledger
-- [`dev/products/README.md`](https://github.com/pleiadian53/agentic-spliceai/blob/main/dev/products/README.md) — internal product tracking
-- [`dev/system_design/maturity_lifecycle.md`](https://github.com/pleiadian53/agentic-spliceai/blob/main/dev/system_design/maturity_lifecycle.md) — methodology
-- [../ROADMAP.md](../ROADMAP.md) — phase-level project status
+- [Applications](../applications/README.md): the ledger of applications and their maturity tiers
+- [Roadmap](../ROADMAP.md): what each phase delivers and where it stands

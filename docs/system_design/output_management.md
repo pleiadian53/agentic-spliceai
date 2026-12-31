@@ -121,7 +121,7 @@ No enforced vocabulary, but the conventions in use:
 
 | Namespace | Examples | What it means |
 |---|---|---|
-| `demo:` | `demo:ui_integration`, `demo:interview_2026` | Which presentation/demo this artifact appears in. Critical for multi-purpose presentations — `registry list --tag demo:interview_2026` shows only the rows relevant to that scenario. |
+| `demo:` | `demo:ui_integration`, `demo:seminar_2026` | Which presentation/demo this artifact appears in. Critical for multi-purpose presentations — `registry list --tag demo:seminar_2026` shows only the rows relevant to that scenario. |
 | `arch:` | `arch:concat_fusion`, `arch:xattn_fusion` | Which **neural architecture** the artifact embodies or evaluates. |
 | `corpus:` | `corpus:cleanannot`, `corpus:neuronal_rbp`, `corpus:encode_rbp` | Which **feature/label build** it was trained or evaluated on. |
 | `m3` / `m4` / `data_prep` / `eval` / `explainability` | (single-word) | Workstream or artifact role. |
@@ -162,10 +162,10 @@ python -m agentic_spliceai.registry validate
 python -m agentic_spliceai.registry add output/meta_layer/my_new_run \
     --status active \
     --produced-by "examples/meta_layer/shared/01_train_sequence_model.py --mode m1" \
-    --tag arch:concat_fusion --tag corpus:cleanannot --tag demo:interview_2026
+    --tag arch:concat_fusion --tag corpus:cleanannot --tag demo:seminar_2026
 
 # Filtered listing — the multi-presentation lever
-python -m agentic_spliceai.registry list --tag demo:interview_2026
+python -m agentic_spliceai.registry list --tag demo:seminar_2026
 python -m agentic_spliceai.registry list --status experimental
 python -m agentic_spliceai.registry list --topic m4_benchmarks
 ```
@@ -305,7 +305,7 @@ generated `REGISTRY.md`.
 |---|---|
 | "Where is M1-S?" | `grep m1s output/REGISTRY.md`. In code: `get_meta_model_config('m1s.concat_fusion.cleanannot')`. |
 | "What's the pre-cleanannot baseline for comparison?" | `python -m agentic_spliceai.registry list --status baseline` |
-| "What's in the interview demo?" | `python -m agentic_spliceai.registry list --tag demo:interview_2026` |
+| "What's in the seminar demo?" | `python -m agentic_spliceai.registry list --tag demo:seminar_2026` |
 | "What's running for M3?" | `python -m agentic_spliceai.registry list --tag m3` |
 | "What experiments did we run on MutSpliceDB?" | Registry → rows under `output/m4_benchmarks/` + `examples/variant_analysis/results/`. |
 | "Why does this big `splice_classifier/` dir exist?" | Registry row → tag `experimental`, notes link to a BACKLOG item explaining the integration gap. |
@@ -356,5 +356,4 @@ This doc is about **artifacts**. Adjacent concerns documented elsewhere:
 - **Configuration**: [`configuration_system.md`](configuration_system.md)
 - **Data inputs** — large reference data (FASTA, GTF, bigWigs) lives
   under `data/<source>/<build>/` with its own conventions.
-- **Sessions / tasks** — private development log lives outside the
-  repo's public docs.
+

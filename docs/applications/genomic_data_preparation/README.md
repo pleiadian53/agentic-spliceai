@@ -133,7 +133,7 @@ multimodal_features via
 
 ## Known limitations
 
-- `DYLD_LIBRARY_PATH` in `.zshrc` can cause torch import failures during prep (documented in `dev/errors/`)
+- `DYLD_LIBRARY_PATH` in `.zshrc` can cause torch import failures during prep (see [troubleshooting](../../SETUP.md#troubleshooting))
 - GTF parsing is memory-bound for very large annotations; use streaming mode
 - MANE and Ensembl use different transcript IDs — cross-reference requires explicit mapping
 - Legacy `seqname` alias preserved for backward compatibility — do not remove without a deprecation cycle

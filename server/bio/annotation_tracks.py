@@ -162,7 +162,7 @@ def score_against_truth(
       frequently longer than the base model's, so a wider truth set routinely has
       sites beyond the window. The exclusion is not a judgement about a model's
       scope, and it is not a property of the offline evaluation, which runs on
-      the eval annotation's own spans. See ``dev/planning/UI_layer/BACKLOG.md``.
+      the eval annotation's own spans.
     """
     idx = {p: i for i, p in enumerate(positions)}
     in_win = lambda p: gene_start <= p <= gene_end          # noqa: E731

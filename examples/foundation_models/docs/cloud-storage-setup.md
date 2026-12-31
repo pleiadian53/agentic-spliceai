@@ -128,7 +128,7 @@ First launch: ~5 min upload + normal setup. Subsequent launches: instant mount.
 RunPod's native persistent storage. Faster I/O than cloud buckets but locked
 to a specific datacenter zone. **This is what we use.**
 
-Our volume: **AI lab extension** (150 GB, CA-MTL-1, ID: w92bineh2j)
+Example: a 150 GB volume in one data centre, referred to below by its name and its ID (`<volume-id>`).
 
 ### Import an Existing Volume (if created via RunPod dashboard)
 

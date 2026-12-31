@@ -262,7 +262,6 @@ Edit `foundation_models/configs/gpu_config.yaml` for GPU type, model deps, and v
 - **SpliceClassifier**: `foundation_models/foundation_models/classifiers/splice_classifier.py`
 - **Data pipeline**: `foundation_models/foundation_models/data/` (datasets, sharding)
 - **Model comparison**: `docs/model-comparison.md`
-- **Session logs**: `dev/sessions/` (detailed implementation history)
 
 ---
 

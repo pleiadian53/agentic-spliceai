@@ -1,215 +1,68 @@
 # Contributing to Agentic-SpliceAI
 
-## Documentation Structure
+Thank you for your interest in the project. This page says where things live, what the code and the documentation are expected to look like, and how to propose a change.
 
-We follow a clear convention for organizing documentation:
+## Getting set up
 
-### 1. Internal Development (`dev/`)
+Follow the [setup page](SETUP.md) to create the environment and put the reference data in place, then the [quick start](QUICKSTART.md) to check that a first prediction runs.
 
-**Purpose**: Internal notes, scripts, and development-specific documentation  
-**Visibility**: NOT pushed to GitHub (in `.gitignore`)  
-**Audience**: Project developers only
+## Where things go
 
-**Structure**:
-```
-dev/
-├── data/              # Data setup scripts and notes
-├── experiments/       # Experimental code and results
-├── notes/             # Development notes and ideas
-└── scratch/           # Temporary work
-```
+| Path | What belongs there |
+|---|---|
+| `src/agentic_spliceai/` | The installed package: the splice engine (base layer, features, meta layer, evaluation, resources), the packaged applications and the output registry |
+| `src/nexus/` | The research agent |
+| `server/bio/` | The Bioinformatics Lab UI |
+| `examples/<topic>/` | The working scripts for one topic, numbered from 01 in the order they are run. Notes that belong with the scripts go in `examples/<topic>/docs/` |
+| `docs/` | The documentation site. Results are reported under `docs/results/`, one folder per layer |
+| `scripts/` | Utilities: data downloads, documentation figures, validation tools |
+| `notebooks/` | Worked analyses with figures |
+| `ops/` | Provisioning and running jobs on remote GPU machines |
+| `foundation_models/` | An experimental sub-project with its own package and environment |
 
-**Examples**:
-- `dev/notes/architecture_ideas.md` - Brainstorming notes
-- `dev/experiments/new_feature_test.py` - Experimental code
-- `dev/scratch/temp_analysis.ipynb` - Temporary notebooks
+Two folders are not in git. `data/` holds reference genomes, annotations and model weights, usually as symlinks. `output/` holds run results; each result folder carries a `MANIFEST.yaml` that says what produced it ([output management](system_design/output_management.md)).
 
-### 2. Public Documentation (`docs/`)
+Personal working notes, scratch files and anything with local paths or credentials stay out of the repository.
 
-**Purpose**: Public-facing documentation, tutorials, and guides  
-**Visibility**: Pushed to GitHub  
-**Audience**: External users and contributors
+## Code
 
-**Structure**:
-```
-docs/
-├── guides/            # How-to guides
-├── architecture/      # System architecture docs
-└── api/               # API documentation
-```
+- Python 3.12, type hints on every function signature, Google-style docstrings.
+- `pathlib.Path` for paths and the `logging` module for messages.
+- Line length 100. Format with `black`, lint with `ruff`, type-check with `mypy`; the settings are in `pyproject.toml`.
+- Never hardcode a genome build. Resolve a model's build, annotation and paths through the resource registry (`get_model_resources()`).
+- Be explicit about coordinates: the genome build, 0-based or 1-based, and whether chromosome names carry the `chr` prefix.
+- A new script goes in the folder of its topic with the next number, takes its inputs and outputs as arguments, and starts with a docstring that includes a real command line. [examples/README.md](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/README.md) has the full conventions.
 
-**Examples**:
-- `docs/QUICKSTART.md` - User onboarding
-- `docs/guides/splice_site_analysis.md` - Feature guide
-- `docs/architecture/multi_agent_system.md` - System design
+Before proposing a change, run the checks and make sure the scripts you touched still run:
 
-### 3. Scripts (`scripts/`)
-
-**Purpose**: Public automation scripts and utilities  
-**Visibility**: Pushed to GitHub  
-**Audience**: All users
-
-**Structure**:
-```
-scripts/
-├── deployment/        # Deployment automation
-├── utils/             # Utility scripts
-└── ci/                # CI/CD scripts
+```bash
+ruff check src/ scripts/
+black --check src/ scripts/
+mypy src/
+python examples/<topic>/<script>.py --help
 ```
 
-**Examples**:
-- `scripts/deployment/deploy.sh` - Deployment automation
-- `scripts/utils/format_code.sh` - Code formatting
+## Documentation
 
-### 4. Package Documentation (`<package>/docs/`)
+Pages under `docs/` are written to be read by someone new to the project.
 
-**Purpose**: Package-specific documentation  
-**Visibility**: Pushed to GitHub  
-**Audience**: Users of specific packages/modules
+- **Say what the page is for in its first paragraph**, and introduce a concept before the result that depends on it.
+- **Draw it.** A workflow, a comparison or a result is easier to follow as a figure. Figures are SVG, generated by `scripts/docs/make_meta_layer_figures.py`, and each one has a numbered caption under it.
+- **State a number once.** Measurements live on the results pages. Other pages link to them and do not repeat them.
+- **Check every claim against the code or the data** before writing it down, and make every command on a page one that runs.
+- **File names** are lowercase with underscores, numbered when the pages form a series. One line per paragraph; no hard wrapping.
+- **Add the page** to the index of its section and to the navigation in `mkdocs.yml`.
 
-**Structure**:
-```
-server/docs/           # Server package documentation
-agentic_spliceai/docs/ # Core package documentation
-```
+## What must never be committed
 
-**Examples**:
-- `server/docs/API.md` - REST API documentation
-- `server/docs/QUICKSTART.md` - Server setup guide
+- Patient data, variant files with real patient identifiers, or any protected health information
+- Large files: models, genomes and annotations belong under `data/`, outside git
+- API keys and other credentials. Keep them in `.env`, which git ignores
 
-### 5. Data Documentation (`data/`)
+## Proposing a change
 
-**Purpose**: Dataset descriptions and usage  
-**Visibility**: Pushed to GitHub  
-**Audience**: Users working with datasets
+1. Open an issue that describes the problem or the idea, unless the change is small.
+2. Make the change on a branch, in commits that each do one thing and say what and why.
+3. Open a pull request that links the issue, describes how you checked the change, and notes anything a reviewer should look at closely.
 
-**Examples**:
-- `data/README.md` - Data structure and access guide
-
-## When to Use Each
-
-### Use `dev/` for:
-- ✅ Development notes and brainstorming
-- ✅ Experimental code
-- ✅ Personal notes and TODOs
-- ✅ Temporary files and scratch work
-- ✅ Work-in-progress that's not ready to share
-
-### Use `scripts/` for:
-- ✅ Public automation scripts (deployment, CI/CD)
-- ✅ Utility scripts for all users
-- ✅ Build automation
-- ✅ Code formatting and linting
-
-### Use `tests/` for:
-- ✅ Private development tests
-- ✅ Setup scripts with local paths (e.g., `tests/data/`)
-- ✅ Test data and fixtures
-- ✅ Development-specific scripts
-- ✅ Anything that shouldn't be shared publicly
-
-### Use `docs/` for:
-- ✅ User-facing tutorials
-- ✅ Feature documentation
-- ✅ Architecture and design docs
-- ✅ Contributing guidelines
-- ✅ API references
-
-### Use `<package>/docs/` for:
-- ✅ Package-specific guides
-- ✅ Module API documentation
-- ✅ Package quickstart guides
-
-## File Organization Best Practices
-
-### Naming Conventions
-
-**Development files** (in `dev/`):
-- Use descriptive names: `setup_data_symlinks.sh`
-- Include dates for time-sensitive notes: `2025-11-26_meeting_notes.md`
-- Use prefixes for categories: `exp_new_feature.py`, `note_architecture.md`
-
-**Public documentation** (in `docs/`):
-- Use clear, user-friendly names: `getting_started.md`
-- Follow consistent naming: `tutorial_*.md`, `guide_*.md`
-- Use lowercase with underscores: `api_reference.md`
-
-### Documentation Standards
-
-**All public docs should include**:
-1. Clear title and purpose
-2. Table of contents (for long docs)
-3. Code examples with syntax highlighting
-4. Links to related documentation
-5. Last updated date (optional)
-
-**Internal dev docs can be**:
-- More informal and concise
-- Work-in-progress
-- Personal notes style
-
-## Git Workflow
-
-### What Gets Committed
-
-**Always commit**:
-- Public documentation (`docs/`, `<package>/docs/`)
-- README files
-- Contributing guidelines
-- Data documentation (`data/README.md`)
-
-**Never commit**:
-- Internal development files (`dev/`)
-- Personal notes
-- Experimental code (unless ready for review)
-- Temporary files
-
-### `.gitignore` Configuration
-
-The `dev/` and `tests/` directories are configured in `.gitignore`:
-
-```gitignore
-# Development directory (NOT for public)
-dev/
-dev/**/*
-
-# Tests directory (NOT for public - development only)
-tests/
-tests/**/*
-```
-
-## Examples from This Project
-
-### Private Test Scripts
-- `tests/data/setup_data_symlinks.sh` - Data symlink setup (private paths)
-- `tests/data/README.md` - Private script documentation
-
-### Public Documentation
-- `README.md` - Project overview
-- `QUICKSTART.md` - Quick start guide
-- `SETUP.md` - Environment setup
-- `data/README.md` - Data structure guide
-
-### Package Documentation
-- `server/README.md` - Server package overview
-
-## Contributing Documentation
-
-When adding new documentation:
-
-1. **Determine visibility**: Internal or public?
-2. **Choose location**: `dev/`, `docs/`, or `<package>/docs/`
-3. **Follow conventions**: Use appropriate naming and structure
-4. **Link related docs**: Cross-reference where helpful
-5. **Keep it updated**: Update docs when code changes
-
-## Questions?
-
-If you're unsure where to put something:
-- **Will external users need this?** → `docs/` or `<package>/docs/`
-- **Is this a useful public script?** → `scripts/` or `scripts/<topic>/`
-- **Is this a private script or test?** → `tests/`
-- **Is this internal/temporary?** → `dev/`
-- **Is this about datasets?** → `data/README.md`
-
-When in doubt, start in `dev/` and promote to appropriate location when ready.
+Questions and bug reports go to [GitHub Issues](https://github.com/pleiadian53/agentic-spliceai/issues).

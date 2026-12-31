@@ -285,7 +285,7 @@ def main() -> int:
     # Load MutSpliceDB. If --resolve-hgvs (default), wire HgvsResolver into
     # the loader so each row's (position, strand, ref, alt) come from the
     # gffutils DB rather than the TSV's per-row fields (the TSV's `strand`
-    # is wrong for ~53% of rows; see dev/planning/meta_layer/BACKLOG.md §1).
+    # is wrong for ~53% of rows: the upstream table has no strand column).
     from agentic_spliceai.splice_engine.meta_layer.data.mutsplicedb_loader import (
         MutSpliceDBLoader,
     )

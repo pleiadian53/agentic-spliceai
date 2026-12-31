@@ -5,8 +5,7 @@ Single source of truth for the STMN2 and UNC13A cryptic splicing events used by
 the UI-integration experiments.  Coordinates are GRCh38, verified 2026-05-21 to
 match the Ensembl GRCh38.112 annotation the meta models trained on (canonical
 exons exact; canonical junctions present in GTEx; cryptic junctions absent from
-GTEx — TDP-43-repressed in normal tissue).  See
-``dev/meta_layer/UI_integration/`` and the project memory for the audit.
+GTEx — TDP-43-repressed in normal tissue).
 
 Two distinct mechanisms:
 - **STMN2** (chr8, + strand): a cryptic exon in intron 1 carrying a premature

@@ -81,7 +81,6 @@ Integration with main pipeline (pending):
 - Separate `pyproject.toml` and environment
 - 8 example scripts + 4 ops scripts
 - Multi-model support implemented (SkyPilot + RunPod)
-- Error catalog at `dev/errors/foundation_models/` (6 documented issues)
 
 **Why not Active (in main pipeline sense)**:
 

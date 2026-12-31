@@ -120,11 +120,6 @@ agentic-spliceai/
 │
 ├── notebooks/                       # Jupyter analysis & demos
 ├── docs/                            # Public documentation (MkDocs)
-├── dev/                             # Private development notes
-│   ├── sessions/                        # Date-stamped session logs
-│   ├── planning/                        # Roadmap, wishlist
-│   ├── tasks/                           # todo.md, lessons.md
-│   └── refactoring/                     # Refactoring plans & logs
 ├── tests/                           # Unit & integration tests
 └── pyproject.toml                   # Package configuration
 ```
@@ -154,10 +149,6 @@ Detailed tutorials for each external data modality:
 - `epigenetic-marks-tutorial.md` — H3K36me3/H3K4me3 ChIP-seq
 - `rbp-eclip-tutorial.md` — ENCODE RBP eCLIP binding
 - `chromatin-accessibility-tutorial.md` — ENCODE ATAC-seq
-
-### 3. Private Development Notes (`dev/`)
-
-Session logs, refactoring plans, task tracking. Not published.
 
 ## 🔧 Key Configuration Files
 

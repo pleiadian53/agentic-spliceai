@@ -178,7 +178,6 @@ evo2_embeddings = embedder.encode(sequence)
 **Status**: Week 1 - Package setup  
 **Target**: AUROC 0.82-0.99 across 8 held-out species
 
-**See**: `dev/foundation_and_adaptor/logs/evo2_experiment_plan.md`
 
 ---
 
@@ -406,7 +405,6 @@ This is experimental research code. Contributions welcome!
 
 For questions about this package:
 - Open an issue on GitHub
-- Check `dev/foundation_and_adaptor/logs/` for experiment notes
 - See examples in `examples/` directory
 
 For Evo2 model questions:

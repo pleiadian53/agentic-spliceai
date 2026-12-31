@@ -100,7 +100,7 @@ python scripts/docs/md_to_pdf.py docs/TUTORIAL.md --latex-only
 python scripts/docs/md_to_pdf.py README.md
 
 # Convert research notes with metadata
-python scripts/docs/md_to_pdf.py dev/notes/research_summary.md \
+python scripts/docs/md_to_pdf.py notes/research_summary.md \
     --title "Research Summary" \
     --author "Your Name" \
     -o output/research_summary.pdf
