@@ -17,11 +17,17 @@ prediction per position. These are useful for proving that multimodality
 helps (e.g., M1-P showed 64% FN reduction, 64% FP reduction) but are not
 practical splice predictors.
 
-**Sequence-level models (M1-S, M2-S, M3-S, M4-S)** follow the same
+**Sequence-level models (M1-S, M2-S, M3-S)** follow the same
 input/output protocol as SpliceAI and OpenSpliceAI: given an arbitrary
 DNA sequence, they produce per-nucleotide splice site scores `[L, 3]`.
 This is the practical form used for genome-scale prediction, variant
 analysis, and novel isoform discovery.
+
+**M4 is a family, not a single sequence model.** It has one member for each
+kind of cause: M4K-S for the knockdown of a regulator, M4V-S for a genetic
+variant, M4D-S for a drug. The members also read sequence position by
+position, but they predict a *change in usage* rather than `[L, 3]` scores.
+See the [M4 overview](../m4/README.md).
 
 ### Why the distinction matters
 
@@ -41,7 +47,9 @@ position, rather than as pre-computed tabular features at sampled points.
 | M1 | `m1/01_xgboost_baseline.py` (XGBoost, 103 features) | `meta_splice_model_v3.py` (3-stream CNN) |
 | M2 | `04_m2a_ensembl_vs_mane.py` (planned) | Same architecture, evaluated on alternative sites |
 | M3 | `05_m3_novel_prediction.py` (planned) | Same architecture, junction as target |
-| M4 | — | `predict_with_delta()` on ref/alt sequences |
+| M4K | — | M4K-S: labels built, model designed ([design](../m4/position_level/02_model_architecture.md)) |
+| M4V | — | M4V-S: no trained model yet; `predict_with_delta()` scores ref/alt sequences with an existing model |
+| M4D | — | M4D-S: not started |
 
 ---
 
@@ -303,11 +311,24 @@ virtual transcripts document).
 
 ### What it does
 
-M4 predicts splice sites that are *created or destroyed* by genetic
-variants, drug treatments, or disease states. These are splice sites that
-don't exist in the reference genome — they're induced by perturbations.
+M4 predicts how splicing *changes* when something disturbs the cell: which
+sites are used more or less, and which silent sites switch on. The cause can
+be the loss of a splicing regulator, a genetic variant, a drug treatment, or a
+disease state.
 
-### The setup
+M4 is a family with one member for each kind of cause:
+
+| Member | The cause | State |
+|--------|-----------|-------|
+| **M4K** | a splicing regulator is knocked down | being built first, as M4K-S |
+| **M4V** | a genetic variant is present | named; waits for measured per-position labels |
+| **M4D** | a drug is applied | named; not started |
+
+The [M4 overview](../m4/README.md) covers the family and the current M4K-S
+design. **The rest of this section describes M4V, the variant member**, which
+is where M4 work began.
+
+### The setup (M4V)
 
 ```
 Features:  M1 features + variant context (ref/alt alleles, position
@@ -321,8 +342,8 @@ Config:    Planned (not yet implemented)
 
 ### The key idea: perturbation as input
 
-M4 extends the feature space with perturbation-specific information. For
-genetic variants, this includes:
+Every member of the family takes the cause as an input. For M4V the cause is a
+genetic variant, described by:
 
 - Reference and alternate alleles
 - Distance to nearest canonical splice site
@@ -335,9 +356,9 @@ A variant in highly conserved, open chromatin near an RBP binding site is
 more likely to be splice-altering than the same variant in closed,
 unconserved sequence.
 
-### Data sources
+### Data sources (M4V)
 
-M4's training data comes from databases that link variants to
+M4V's training data would come from databases that link variants to
 experimentally validated splicing effects:
 
 - **SpliceVarDB**: ~50K variants with binary splice-altering labels
@@ -371,7 +392,7 @@ Level 3.5: Junction-level    "Which donor pairs with which acceptor?"   (RNA-seq
 Level 4: Magnitude (PSI)     "How strong is the effect?"                (RNA-seq — quantitative)
 ```
 
-M4 needs Level 3+ labels to train effectively. GTEx sQTLs and junction
+M4V needs Level 3+ labels to train effectively. GTEx sQTLs and junction
 reads can fill this gap, but significant data engineering is required.
 
 ### Cancer cell line bias becomes signal
@@ -397,7 +418,8 @@ role across variants:
 M1:  Junction = (not used)       → canonical sites don't need RNA-seq
 M2:  Junction = FEATURE          → "this site has RNA-seq support in 3 tissues"
 M3:  Junction = TARGET           → "can we predict junction support without RNA-seq?"
-M4:  Junction = VALIDATION       → "does the predicted delta match real junction changes?"
+M4K: Junction = LABEL            → "how did measured usage change after the knockdown?"
+M4V: Junction = VALIDATION       → "does the predicted delta match real junction changes?"
 ```
 
 This is possible because the YAML-driven feature pipeline makes
@@ -425,7 +447,8 @@ M3 (novel)         →  "Is this a completely unannotated splice site?"
                        Room for improvement: maximal
 
 M4 (induced)       →  "Does this perturbation create/destroy a splice site?"
-                       Labels: scarce (SpliceVarDB, sQTLs)
+                       Labels: scarce for variants (SpliceVarDB, sQTLs);
+                       measured at scale for knockdowns (ENCODE)
                        Base model: not designed for perturbations
                        Room for improvement: unknown (label bottleneck)
 ```
@@ -511,7 +534,11 @@ lookups, not at pre-sampled positions:
 For M3-S, channels 6-7 are excluded (junction becomes the prediction
 target), giving C=7.
 
-### Variant support (M4-S)
+### Scoring a genetic variant (toward M4V-S)
+
+An existing sequence-level model scores the reference and the altered
+sequence, and the difference is the predicted effect. This is not a trained
+M4V-S model.
 
 ```python
 ref_probs, alt_probs, delta = model.predict_with_delta(
@@ -540,7 +567,8 @@ ref_probs, alt_probs, delta = model.predict_with_delta(
 | M1-S | Model architecture done | Dense data pipeline → training script |
 | M2-S | Same architecture as M1-S | Evaluate on Ensembl-only alternative sites |
 | M3-S | Config ready (7 channels, binary output) | Train with junction as target |
-| M4-S | Benchmarked on ClinVar + MutSpliceDB (Phase 2 done) | **Phase 3**: clinical pathogenicity head stacking variant-level features (gnomAD AF, gene constraint, ESE/ISE differential disruption, protein deleteriousness) with splice-Δ score. Multimodal features alone are locus-level and carry no variant-specific Δ signal — can't move above base model on pathogenicity ranking without orthogonal variant-level inputs. |
+| M4K-S | Labels built, model designed | Train the model |
+| M4V-S | No trained model. Ref/alt scoring with existing models benchmarked on ClinVar + MutSpliceDB (Phase 2 done); [paused for lack of labels](../../../variant_analysis/results/m4_variant_arm_status.md) | **Phase 3**: clinical pathogenicity head stacking variant-level features (gnomAD AF, gene constraint, ESE/ISE differential disruption, protein deleteriousness) with splice-Δ score. Multimodal features alone are locus-level and carry no variant-specific Δ signal — can't move above base model on pathogenicity ranking without orthogonal variant-level inputs. |
 
 ### Data pipeline
 
