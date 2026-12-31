@@ -1,6 +1,6 @@
-# M4: one conditional model, with the cause of the change as an input
+# M4: a family of models, with the cause of the change as an input
 
-M4 asks what happens to splicing when the cell's regulatory state changes: a splicing regulator is lost, a drug is applied, the cell is put under stress. This page explains the one design decision that everything else in M4 follows from, and the experiment that showed why it was needed.
+M4 asks what happens to splicing when the cell's regulatory state changes: a splicing regulator is lost, a drug is applied, the cell is put under stress. M4 is a family of models, with one member for each kind of cause: **M4K** for the knockdown of a regulator, **M4V** for a genetic variant, **M4D** for a drug. This page explains the one design decision that every member shares, and the experiment that showed why it was needed.
 
 It is the place to start. The pages that build on it are listed at the end.
 
@@ -32,22 +32,24 @@ Any change that alters splicing has two sides, and they behave very differently.
 
 The tempting way to organise the work is by disease: build a model for TDP-43 loss, tune it on the two or three hidden exons everyone knows, then build another for the next disease. That puts the cause inside the model and ties each model to its known targets.
 
-![One model per disease, each tied to its known targets, against one conditional model that takes the cause as an input](figures/one-conditional-model.svg)
+![One model per disease, each tied to its known targets, against one conditional model for a whole kind of cause, here M4K, which takes the lost regulator as an input](figures/one-conditional-model.svg)
 
 M4 does the opposite.
 
-> **The design rule.** Learn the map from "what changed" to "which sites move" once. The cause is an input, never part of the model's structure. The gene whose hidden exon lights up is a prediction, never a setting.
+> **The design rule.** For each kind of cause, learn the map from "what changed" to "which sites move" once. The particular cause is an input, never part of the model's structure. The gene whose hidden exon lights up is a prediction, never a setting.
 
 A dedicated input channel for one protein, or a model variant named after one gene, would break this rule. It would detect one story and tell us nothing about the next.
 
-## 3. Why one model can cover many causes
+The rule does not conflict with M4 being a family. The family is divided by *kind* of cause, because a protein, a base change and a drug need different descriptions and are measured in different experiments. Within a member, every particular cause is an input: losing TDP-43 and losing MBNL are two questions put to the same M4K model.
+
+## 3. Why one member can cover many causes
 
 Splicing regulators do not each follow private rules. A regulator acts by recognising a short sequence pattern, at some position relative to a splice site, in some local context. Those ingredients are shared. A model that has watched many regulators act can learn the common rules, of which TDP-43 repressing a hidden exon by binding nearby is one instance.
 
 Two consequences shape the design.
 
 - **The regulator is described, not named.** If the model were given a regulator's name, it could say nothing about a protein it had not trained on. Described by things that can be computed for any protein (the pattern it binds, a representation of the protein, a summary of where it binds), an unseen regulator still gets a description.
-- **Nothing limits the cause to a regulator.** The same model shape accepts any description of a change. A drug or a stress condition needs a different description, not a different model. [Supplement 2a](position_level/02a_general_conditioning.md) works this out, including what it would take to show that it works.
+- **Nothing limits the design to regulators.** The same model shape accepts any description of a change. A drug or a stress needs its own description and its own paired measurements, which is what makes it a separate member of the family. It does not need a new design. Whether several members could later be trained together as one model is left open. [Supplement 2a](position_level/02a_general_conditioning.md) works this out, including what it would take to show that it works.
 
 ## 4. What makes it learnable: both states
 
@@ -57,7 +59,7 @@ A model can only learn the direction of a change if it has seen both ends of it.
 
 Ordinary annotations and ordinary tissue data record the top row: the regulator is present and the hidden exon is off. A model trained on that alone has never seen the exon switch on, and has nothing to learn the direction from.
 
-What supplies the bottom row is a **knockdown experiment**: the same cells measured twice, once untouched and once with a regulator removed. The ENCODE project did this for a large panel of splicing regulators in one cell line, each paired with control samples. That panel is M4's training material.
+What supplies the bottom row is a **knockdown experiment**: the same cells measured twice, once untouched and once with a regulator removed. The ENCODE project did this for a large panel of splicing regulators in one cell line, each paired with control samples. That panel is the training material for M4K, the first member.
 
 One point follows that is easy to get backwards. Binding data from cancer cell lines are a nuisance when the question is where normal splice sites are, because regulators behave abnormally in those cells. For M4 that abnormal behaviour is the subject. Sites that appear because a regulator is misbehaving are the examples M4 wants, so they are kept in, not filtered out.
 
@@ -99,7 +101,7 @@ Each finding above has a direct answer in the current design.
 
 The last row is why M4 works at the level of individual positions. An earlier line of work scored pre-defined splicing events, which can only grade sites that were already known. It is [kept as a parked baseline](event_level/README.md).
 
-The current design is written up in three pages:
+The current design is written up for the first member, M4K-S, in these pages:
 
 | Page | What it covers |
 |---|---|

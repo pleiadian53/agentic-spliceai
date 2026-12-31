@@ -1,17 +1,28 @@
 # M4: splicing under a change in regulatory state
 
-M1, M2 and M3 describe splicing as it stands. M4 describes how it moves: when a splicing regulator is lost, a drug is applied, or the cell is put under stress, which splice sites change their usage, where, and by how much.
+M1, M2 and M3 describe splicing as it stands. M4 describes how it moves: when a splicing regulator is lost, a genetic variant is present, a drug is applied, or the cell is put under stress, which splice sites change their usage, where, and by how much.
 
-M4 is one model that takes the cause of the change as an **input**. It is not a family of models, one per disease. The first cause it is being built for is the knockdown of a splicing regulator, because that is where paired measurements exist.
+M4 is a family of models that take the cause of the change as an **input**. Many different things can change splicing, so there is one member for each kind of cause:
+
+| Member | The kind of cause | What the model is told | State |
+|---|---|---|---|
+| **M4K** | a splicing regulator, usually an RNA-binding protein, is knocked down | which regulator was lost | **being built first**, as **M4K-S** |
+| **M4V** | a genetic variant is present | which bases changed | named; waits for measured per-position labels |
+| **M4D** | a drug is applied | which compound, at what dose | named; not started |
+| others | stress, a disease state, a change of cell type | depends on the cause | the design leaves room for them |
+
+The members share one design and predict the same quantity, the change in usage at each position. They differ in the experiments they learn from and in how the cause is described. Knockdowns come first because that is where splicing has been measured at scale both with and without the cause.
+
+The family is divided by *kind* of cause, not by disease or by gene. Losing TDP-43 and losing PTBP1 are two inputs to the same M4K model, not two models.
 
 ## Where to start
 
 | If you want | Read |
 |---|---|
-| the reasoning behind M4, and the experiment that motivated it | [One conditional model](conditional_design.md) |
+| the reasoning behind M4, and the experiment that motivated it | [Why the cause is an input](conditional_design.md) |
 | what "usage of a splice site" means and how it is measured | [Part 1: how much is a splice site used?](position_level/01_usage_labels.md) |
 | what the model predicts and how it is trained | [Part 2: the model](position_level/02_model_architecture.md) |
-| how the same model would cover drugs or stress | [Supplement 2a: conditioning on any intervention](position_level/02a_general_conditioning.md) |
+| how the same design would extend to drugs or stress | [Supplement 2a: conditioning on any intervention](position_level/02a_general_conditioning.md) |
 | where the data come from and whether they can be trusted | [Supplement 1a: the knockdown data behind the labels](position_level/01a_knockdown_data.md) |
 
 The numbered pages are written to be read in order by someone new to the topic, with the lettered supplements as side reading. Each carries one worked example through, with figures.
@@ -24,7 +35,7 @@ The numbered pages are written to be read in order by someone new to the topic, 
 |---|---|
 | Knockdown data: junction read counts for every knockdown and control sample | done |
 | The label: per-site usage with read counts kept | done: built for all 516 samples, with the builder's checks passing |
-| The model | designed, not yet built |
+| The first model, M4K-S | designed, not yet built |
 
 ## Two levels, and which one is current
 
@@ -38,13 +49,13 @@ The same biology can be asked at two grains, and the grain decides what a model 
 | Answers "which sites, and where" | yes | no: the competing sites must already be known |
 | Status | **current direction** | parked, kept as a measured baseline |
 
-An event table lists the alternative sites somebody already found and tested, so a model trained on it can only grade candidates that were handed to it. The question worth answering comes before that: which splice sites change at all, including sites that no annotation and no event table contains. Only the position level can be asked that, so M4 is the position-level model.
+An event table lists the alternative sites somebody already found and tested, so a model trained on it can only grade candidates that were handed to it. The question worth answering comes before that: which splice sites change at all, including sites that no annotation and no event table contains. Only the position level can be asked that, so M4 is built at the position level.
 
 The event-level work is kept as background and does not characterize M4. Its figures describe a different task. What carries forward from it is practical: the knockdown data, a way of splitting data that keeps shared control samples from leaking between training and test, and the observation that a site near full usage can only fall while a silent one can only rise. The position-level model builds that last point into what it predicts.
 
 ## Names
 
-The kind of change is a letter after M4: **M4K** for a regulator knockdown, **M4V** for a genetic variant, **M4D** for a drug. A suffix says how the model reads its input: `-S` for a model that reads sequence position by position, `-P` for a tabular one. The position-level knockdown model is **M4K-S**.
+The letter after M4 is the kind of cause, as in the table at the top of this page. A suffix says how the model reads its input: `-S` for a model that reads sequence position by position, `-P` for a tabular one. The position-level knockdown model is therefore **M4K-S**, and its counterparts for variants and drugs would be **M4V-S** and **M4D-S**.
 
 ## Pages
 

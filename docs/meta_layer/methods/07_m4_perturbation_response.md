@@ -164,7 +164,7 @@ These pages are written to be read in order by someone new to the topic, each ca
 | Page | What it covers |
 |---|---|
 | [M4 overview](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/README.md) | where to start, and what is done |
-| [One conditional model](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/conditional_design.md) | why the cause is an input, and the experiment that showed what was missing |
+| [Why the cause is an input](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/conditional_design.md) | the design choice every M4 member shares, and the experiment that showed what was missing |
 | [Part 1: how much is a splice site used?](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/01_usage_labels.md) | the label, from one example |
 | [Supplement 1a: the knockdown data](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/01a_knockdown_data.md) | the experiments, how reads are counted, and the checks on the counts |
 | [Part 2: the model](https://github.com/pleiadian53/agentic-spliceai/blob/main/examples/meta_layer/docs/m4/position_level/02_model_architecture.md) | the design, decision by decision |
