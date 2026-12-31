@@ -1,86 +1,66 @@
-# Splice Engine - Base Layer Integration
+# Splice engine
 
-This module provides splice site prediction capabilities by integrating the base layer from the meta-spliceai project.
+The splice engine is the part of the package that predicts splice sites. It holds the base layer, the evidence pipeline, the meta layer and the evaluation code they share.
 
-## Overview
+It is self-contained. Predicting needs this package, a reference genome, an annotation and the weights of a base model, and nothing else has to be installed. The [setup page](../../../docs/SETUP.md) lists the data.
 
-The splice engine enables agentic-spliceai to perform true splice site prediction using state-of-the-art models like SpliceAI and OpenSpliceAI. It wraps the meta-spliceai base layer with a simplified, user-friendly interface.
+## What is in it
 
-## Features
+| Folder | Holds |
+|---|---|
+| `base_layer/` | Loading a base model, scoring a gene, the chunked workflow for whole chromosomes, and the tables a run writes |
+| `features/` | The evidence modalities, the pipeline that adds their columns to a table, and the channels read by the sequence models |
+| `meta_layer/` | The meta models, their training and inference, and variant scoring |
+| `eval/` | Metrics, operating points, gene splits and novel-site ranking, shared by the layers |
+| `resources/` | The registry that resolves a model's genome build, annotation and file paths |
+| `config/` | The settings file (`settings.yaml`) and its loader |
+| `cli/` | The `agentic-spliceai-predict` and `agentic-spliceai-prepare` commands |
+| `meta_models/` | The prediction workflow behind `agentic-spliceai-predict` when it is run without chunking |
+| `agentic_layer/` | Agents that read the engine's outputs and apply splice-specific analysis |
+| `data/`, `utils/` | Sampling and homology helpers; data-frame, device and file utilities |
+| `docs/` | Working notes on the engine's entry points |
 
-- **Multiple Base Models**: Support for SpliceAI (GRCh37) and OpenSpliceAI (GRCh38)
-- **Flexible Interface**: CLI and Python API
-- **Memory Efficient**: Handles large-scale genome analysis
-- **Production Ready**: Robust checkpointing and error handling
+## A first prediction
 
-## Quick Start
-
-### CLI
+From the command line:
 
 ```bash
-# Predict for genes
+# One or more genes, with the default base model (OpenSpliceAI on GRCh38)
 agentic-spliceai-predict --genes BRCA1 TP53
 
-# Predict for chromosome
-agentic-spliceai-predict --chromosomes 21
+# A whole chromosome, in chunks that can be resumed
+agentic-spliceai-predict --chromosomes 21 --chunk-size 500
+
+# The original SpliceAI, on GRCh37
+agentic-spliceai-predict --base-model spliceai --genes BRCA1
 ```
 
-### Python API
+From Python:
 
 ```python
 from agentic_spliceai.splice_engine.api import quick_predict
 
-# Simple prediction
 results = quick_predict(genes=["BRCA1", "TP53"])
-positions = results["positions"]
+positions = results["positions"]   # one row per position scored above 0.1
 ```
 
-## Requirements
+Each base model is paired with the genome build and annotation it was trained on, and the engine resolves those for you: OpenSpliceAI with GRCh38 and MANE, SpliceAI with GRCh37 and Ensembl.
 
-This module requires **meta-spliceai** to be installed:
+## Entry points
 
-```bash
-cd /path/to/meta-spliceai
-mamba activate agentic-spliceai
-pip install -e .
-```
+| Entry point | Use it for |
+|---|---|
+| `agentic-spliceai-predict` | predictions from the command line, for genes or chromosomes |
+| `agentic-spliceai-prepare` | extracting gene sequences and annotated splice sites |
+| `quick_predict()` in `api.py` | a prediction in one call |
+| `SplicePredictionAPI` in `api.py` | the same, as an object that keeps its configuration |
+| `run_base_model_predictions()` | full control over a run |
+| `agentic-spliceai-base` | running any registered base model, including ones that are not SpliceAI or OpenSpliceAI |
 
-## Documentation
+New code that needs a base model should go through the predictor registry behind `agentic-spliceai-base`, which is how a third model is added without changing anything else. [Running a base model](../../../docs/base_layer/01_running_a_base_model.md) describes both routes.
 
-See the comprehensive guide: `docs/base_layer/01_running_a_base_model.md`
+## Further reading
 
-## Module Structure
-
-```
-splice_engine/
-├── __init__.py       # Main API (quick_predict, run_base_model_predictions)
-├── cli.py            # CLI interface (agentic-spliceai-predict)
-├── api.py            # High-level Python API (SplicePredictionAPI)
-└── README.md         # This file
-```
-
-## Entry Points
-
-1. **CLI**: `agentic-spliceai-predict` - Command-line interface
-2. **Simple API**: `quick_predict()` - Quick predictions
-3. **Full API**: `run_base_model_predictions()` - Complete control
-4. **OOP API**: `SplicePredictionAPI` - Object-oriented interface
-
-## Examples
-
-See `/examples/splice_prediction_example.py` for complete examples.
-
-## Integration with Meta-SpliceAI
-
-This module is a thin wrapper around meta-spliceai's base layer:
-
-- **meta-spliceai**: Provides the core prediction engine
-- **agentic-spliceai**: Provides simplified interface and integration
-
-The design follows the base-layer integration guide in the
-[meta-spliceai](https://github.com/pleiadian53/meta-spliceai) repository
-(`docs/base_models/BASE_LAYER_INTEGRATION_GUIDE.md`).
-
-## License
-
-MIT License - Same as parent project
+- [Base layer](../../../docs/base_layer/README.md): what a base model is and how a prediction is computed
+- [Multimodal evidence](../../../docs/multimodal_feature_engineering/README.md): the evidence the meta layer reads
+- [Meta layer](../../../docs/meta_layer/README.md): the four model families and their results
