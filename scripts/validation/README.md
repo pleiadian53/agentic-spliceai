@@ -18,7 +18,7 @@ Tests that both systems produce identical splice site predictions on randomly
 selected genes for **both SpliceAI and OpenSpliceAI**:
 
 ```bash
-cd /Users/pleiadian53/work/agentic-spliceai
+# from the repository root
 mamba activate metaspliceai
 python scripts/validation/test_base_layer_comparison.py
 ```

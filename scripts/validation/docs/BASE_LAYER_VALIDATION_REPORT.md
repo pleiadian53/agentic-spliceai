@@ -180,8 +180,7 @@ Negative strand (-):
 ## How to Run Validation Tests
 
 ```bash
-# Navigate to agentic-spliceai
-cd /Users/pleiadian53/work/agentic-spliceai
+# Run from the root of the agentic-spliceai repository
 
 # Activate environment
 mamba activate metaspliceai

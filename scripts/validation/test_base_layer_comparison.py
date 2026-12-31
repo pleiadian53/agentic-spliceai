@@ -10,10 +10,12 @@ to avoid overwriting production artifacts. It explicitly protects:
     - data/mane/GRCh38/openspliceai_eval/meta_models/ (OpenSpliceAI production)
     - data/ensembl/GRCh37/spliceai_eval/meta_models/ (SpliceAI production)
 
-Usage:
-    cd /Users/pleiadian53/work/agentic-spliceai
+Usage (from the repository root):
     mamba activate metaspliceai
     python scripts/validation/test_base_layer_comparison.py
+
+The comparison needs a checkout of meta-spliceai. It is looked for beside this
+repository; set META_SPLICEAI_ROOT to point somewhere else.
 
 Expected Outcome:
     - Performance metrics should match exactly between both systems
@@ -27,6 +29,7 @@ import random
 import tempfile
 import shutil
 from datetime import datetime
+from pathlib import Path
 from typing import Dict, Any, List, Tuple
 import warnings
 warnings.filterwarnings('ignore')
@@ -37,6 +40,10 @@ import polars as pl
 # =============================================================================
 # CONFIGURATION
 # =============================================================================
+
+# This repository, and the meta-spliceai checkout it is compared against.
+REPO_ROOT = Path(__file__).resolve().parents[2]
+META_SPLICEAI_ROOT = Path(os.environ.get('META_SPLICEAI_ROOT', REPO_ROOT.parent / 'meta-spliceai'))
 
 # Random seed for reproducibility
 # Change this value to test different gene sets
@@ -87,8 +94,8 @@ PROTECTED_DIRS = [
 
 # Checkpoint directories that may need clearing for fresh predictions
 CHECKPOINT_DIRS = {
-    'spliceai': '/Users/pleiadian53/work/meta-spliceai/data/ensembl/spliceai_eval/meta_models',
-    'openspliceai': '/Users/pleiadian53/work/meta-spliceai/data/mane/GRCh38/openspliceai_eval/meta_models',
+    'spliceai': str(META_SPLICEAI_ROOT / 'data/ensembl/spliceai_eval/meta_models'),
+    'openspliceai': str(META_SPLICEAI_ROOT / 'data/mane/GRCh38/openspliceai_eval/meta_models'),
 }
 
 # Gene-to-chromosome mapping for the test gene pool
@@ -201,8 +208,8 @@ def restore_checkpoints(base_model: str) -> int:
 
 def setup_paths():
     """Set up Python paths for both packages."""
-    meta_path = '/Users/pleiadian53/work/meta-spliceai'
-    agentic_path = '/Users/pleiadian53/work/agentic-spliceai/src'
+    meta_path = str(META_SPLICEAI_ROOT)
+    agentic_path = str(REPO_ROOT / 'src')
     
     # Add paths
     if meta_path not in sys.path:
@@ -277,9 +284,9 @@ def run_meta_spliceai(
             
             # Build model-specific paths
             if base_model == 'openspliceai':
-                base_dir = '/Users/pleiadian53/work/meta-spliceai/data/mane/GRCh38/openspliceai_eval'
+                base_dir = str(META_SPLICEAI_ROOT / 'data/mane/GRCh38/openspliceai_eval')
             else:
-                base_dir = '/Users/pleiadian53/work/meta-spliceai/data/ensembl/GRCh37/spliceai_eval'
+                base_dir = str(META_SPLICEAI_ROOT / 'data/ensembl/GRCh37/spliceai_eval')
             
             # Try common locations for meta-spliceai nucleotide scores
             possible_paths = [

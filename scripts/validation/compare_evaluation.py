@@ -1,12 +1,23 @@
 #!/usr/bin/env python
 """Compare evaluation metrics between meta-spliceai and agentic-spliceai."""
 
+import os
 import sys
+from pathlib import Path
+
 import polars as pl
 import numpy as np
 
-# Load the existing test data
-DATA_DIR = '/Users/pleiadian53/work/agentic-spliceai/data/test_runs/openspliceai/20251212_180602_genes_BRCA1_TP53'
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+# The test run to compare. Override with AGENTIC_SPLICEAI_TEST_RUN.
+DATA_DIR = os.environ.get(
+    'AGENTIC_SPLICEAI_TEST_RUN',
+    str(REPO_ROOT / 'data/test_runs/openspliceai/20251212_180602_genes_BRCA1_TP53'),
+)
+# A checkout of meta-spliceai to compare against. Override with META_SPLICEAI_ROOT;
+# by default it is looked for beside this repository.
+META_SPLICEAI_ROOT = os.environ.get('META_SPLICEAI_ROOT', str(REPO_ROOT.parent / 'meta-spliceai'))
 
 nucleotide_scores = pl.read_csv(f'{DATA_DIR}/nucleotide_scores.tsv', separator='\t')
 splice_sites = pl.read_csv(f'{DATA_DIR}/splice_sites_enhanced.tsv', separator='\t')
@@ -69,7 +80,7 @@ print('TESTING META-SPLICEAI EVALUATION')
 print('='*60)
 
 try:
-    sys.path.insert(0, '/Users/pleiadian53/work/meta-spliceai')
+    sys.path.insert(0, META_SPLICEAI_ROOT)
     from meta_spliceai.splice_engine.meta_models.core.enhanced_evaluation import enhanced_evaluate_splice_site_errors
     
     ss = splice_sites.clone()

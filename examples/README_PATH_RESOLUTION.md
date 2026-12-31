@@ -126,7 +126,7 @@ if __name__ == "__main__":
 
 ```bash
 # Set in ~/.zshrc
-export AGENTIC_SPLICEAI_ROOT="/Users/pleiadian53/work/agentic-spliceai"
+export AGENTIC_SPLICEAI_ROOT="/path/to/agentic-spliceai"
 
 # For pod deployments
 export AGENTIC_SPLICEAI_ROOT="/workspace/agentic-spliceai"

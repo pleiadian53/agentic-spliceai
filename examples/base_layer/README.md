@@ -21,8 +21,7 @@
 Demonstrates the complete Phase 1 workflow for a single gene.
 
 ```bash
-# From project root
-cd /Users/pleiadian53/work/agentic-spliceai
+# From the repository root
 python examples/base_layer/01_phase1_prediction.py --gene BRCA1
 python examples/base_layer/01_phase1_prediction.py --gene TP53 --model openspliceai
 
@@ -98,7 +97,7 @@ python examples/base_layer/04_chunked_prediction.py --chromosomes chr19 --genes 
 
 # Absolute/home path — used as-is
 python examples/base_layer/04_chunked_prediction.py --chromosomes chr19 --genes TP53 --chunk-size 100 \
-  --output-dir ~/work/agentic-spliceai/output/chunking_prediction_test
+  --output-dir ~/splice_runs/chunking_prediction_test
 
 ```
 

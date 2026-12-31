@@ -40,7 +40,7 @@ positions = results["positions"]
 This module requires **meta-spliceai** to be installed:
 
 ```bash
-cd /Users/pleiadian53/work/meta-spliceai
+cd /path/to/meta-spliceai
 mamba activate agentic-spliceai
 pip install -e .
 ```
@@ -77,8 +77,9 @@ This module is a thin wrapper around meta-spliceai's base layer:
 - **meta-spliceai**: Provides the core prediction engine
 - **agentic-spliceai**: Provides simplified interface and integration
 
-The design follows the integration guidelines from:
-`/Users/pleiadian53/work/meta-spliceai/docs/base_models/BASE_LAYER_INTEGRATION_GUIDE.md`
+The design follows the base-layer integration guide in the
+[meta-spliceai](https://github.com/pleiadian53/meta-spliceai) repository
+(`docs/base_models/BASE_LAYER_INTEGRATION_GUIDE.md`).
 
 ## License
 
