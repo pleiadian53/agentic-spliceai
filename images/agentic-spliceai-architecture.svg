@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 648" width="860" height="648" role="img" aria-labelledby="t d">
+<title id="t">Agentic-SpliceAI architecture: a shared multimodal trunk with four task heads, under an agentic validation layer</title>
+<desc id="d">Read bottom to top. RNA sequence and six evidence tracks feed a pluggable base layer of splice-site predictors. Their scores join the evidence in one shared multimodal representation, on which four task heads sit: M1 canonical, M2 alternative, M3 novel, M4 perturbation-induced, each asking a different question about the same site. The heads pass candidate sites up to an agentic layer of literature, expression, clinical and structure agents, which sends evidence back down, and the result is a catalog of validated novel isoforms and prioritized targets.</desc>
+<rect width="860" height="648" fill="#ffffff"/>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+
+  <!-- ── output ─────────────────────────────────────────────── -->
+  <rect x="20" y="24" width="820" height="48" rx="10" fill="#fdf1e0" stroke="#b45309" stroke-width="1.6"/>
+  <text x="430" y="54" text-anchor="middle" font-size="15" font-weight="600" fill="#7c3d06">Validated novel isoforms &#183; prioritized targets &#183; reclassified variants</text>
+
+  <!-- agentic -> output -->
+  <path d="M430 104 L430 78" stroke="#0f766e" stroke-width="1.8" fill="none" marker-end="url(#au)"/>
+
+  <!-- ── agentic layer ──────────────────────────────────────── -->
+  <rect x="20" y="104" width="820" height="102" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="40" y="128" font-size="11.5" font-weight="700" fill="#0f766e" letter-spacing="1.3">AGENTIC LAYER</text>
+  <text x="168" y="128" font-size="11.5" fill="#3f6b65">evidence published or measured since the model was trained</text>
+  <g fill="#ffffff" stroke="#5fa89d" stroke-width="1.2">
+    <rect x="44" y="144" width="176" height="44" rx="8"/>
+    <rect x="242" y="144" width="176" height="44" rx="8"/>
+    <rect x="440" y="144" width="176" height="44" rx="8"/>
+    <rect x="638" y="144" width="176" height="44" rx="8"/>
+  </g>
+  <g text-anchor="middle" fill="#0f172a">
+    <text x="132" y="165" font-size="13.5" font-weight="600">Literature</text>
+    <text x="340" y="165" font-size="13.5" font-weight="600">Expression</text>
+    <text x="528" y="165" font-size="13.5" font-weight="600">Clinical</text>
+    <text x="726" y="165" font-size="13.5" font-weight="600">Structure</text>
+  </g>
+  <g text-anchor="middle" fill="#64748b" font-size="11">
+    <text x="132" y="180">PubMed, preprints</text>
+    <text x="340" y="180">GTEx, ENCODE, TCGA</text>
+    <text x="528" y="180">ClinVar, SpliceVarDB</text>
+    <text x="726" y="180">AlphaFold, Foldseek</text>
+  </g>
+
+  <!-- meta <-> agentic -->
+  <path d="M330 246 L330 212" stroke="#6d4bbd" stroke-width="1.8" fill="none" marker-end="url(#am)"/>
+  <text x="322" y="232" text-anchor="end" font-size="11.5" fill="#5b4a8a">candidate sites</text>
+  <path d="M560 206 L560 240" stroke="#0f766e" stroke-width="1.8" fill="none" stroke-dasharray="5 4" marker-end="url(#ad)"/>
+  <text x="572" y="232" font-size="11.5" fill="#3f6b65">evidence, re-scored</text>
+
+  <!-- ── meta layer ─────────────────────────────────────────── -->
+  <rect x="20" y="246" width="820" height="186" rx="10" fill="#f1ecfb" stroke="#6d4bbd" stroke-width="1.6"/>
+  <text x="40" y="270" font-size="11.5" font-weight="700" fill="#6d4bbd" letter-spacing="1.3">META LAYER</text>
+  <text x="152" y="270" font-size="11.5" fill="#5b4a8a">one representation, four questions</text>
+
+  <rect x="44" y="282" width="770" height="36" rx="8" fill="#ffffff" stroke="#9880cf" stroke-width="1.3"/>
+  <text x="429" y="305" text-anchor="middle" font-size="13" fill="#0f172a">shared multimodal representation &#8212; sequence with nine evidence modalities</text>
+
+  <g stroke="#6d4bbd" stroke-width="1.3">
+    <rect x="44" y="334" width="176" height="56" rx="8" fill="#eef1fc"/>
+    <rect x="242" y="334" width="176" height="56" rx="8" fill="#e8e6fa"/>
+    <rect x="440" y="334" width="176" height="56" rx="8" fill="#e1daf7"/>
+    <rect x="638" y="334" width="176" height="56" rx="8" fill="#dad0f4"/>
+  </g>
+  <g text-anchor="middle" fill="#0f172a">
+    <text x="132" y="356" font-size="14" font-weight="700">M1</text>
+    <text x="340" y="356" font-size="14" font-weight="700">M2</text>
+    <text x="528" y="356" font-size="14" font-weight="700">M3</text>
+    <text x="726" y="356" font-size="14" font-weight="700">M4</text>
+  </g>
+  <g text-anchor="middle" fill="#334155" font-size="11.5">
+    <text x="132" y="375">canonical sites</text>
+    <text x="340" y="375">alternative sites</text>
+    <text x="528" y="375">novel sites</text>
+    <text x="726" y="375">perturbation-induced</text>
+  </g>
+  <line x1="44" y1="410" x2="814" y2="410" stroke="#9880cf" stroke-width="1.4"/>
+  <rect x="268" y="400" width="324" height="19" fill="#f1ecfb"/>
+  <text x="430" y="414" text-anchor="middle" font-size="11" fill="#5b4a8a">each head asks a different question about the same site</text>
+
+  <!-- base -> meta -->
+  <path d="M430 464 L430 438" stroke="#2f6f9f" stroke-width="1.8" fill="none" marker-end="url(#ab)"/>
+
+  <!-- ── base layer ─────────────────────────────────────────── -->
+  <rect x="20" y="464" width="820" height="80" rx="10" fill="#eaf2f9" stroke="#2f6f9f" stroke-width="1.6"/>
+  <text x="40" y="488" font-size="11.5" font-weight="700" fill="#2f6f9f" letter-spacing="1.3">BASE LAYER</text>
+  <text x="140" y="488" font-size="11.5" fill="#3d5f7a">any predictor meeting the per-nucleotide three-class protocol</text>
+  <g fill="#ffffff" stroke="#6d9cc2" stroke-width="1.2">
+    <rect x="44" y="498" width="176" height="32" rx="8"/>
+    <rect x="242" y="498" width="176" height="32" rx="8"/>
+    <rect x="440" y="498" width="176" height="32" rx="8"/>
+    <rect x="638" y="498" width="176" height="32" rx="8" stroke-dasharray="5 4"/>
+  </g>
+  <g text-anchor="middle" font-size="12.5" fill="#0f172a">
+    <text x="132" y="519">SpliceAI</text>
+    <text x="340" y="519">OpenSpliceAI</text>
+    <text x="528" y="519">SpliceBERT head</text>
+    <text x="726" y="519" fill="#64748b">the next one</text>
+  </g>
+
+  <!-- inputs -> base -->
+  <path d="M430 576 L430 550" stroke="#64748b" stroke-width="1.8" fill="none" marker-end="url(#ai)"/>
+
+  <!-- ── inputs ─────────────────────────────────────────────── -->
+  <rect x="20" y="576" width="820" height="52" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="430" y="598" text-anchor="middle" font-size="13" font-weight="600" fill="#0f172a">RNA sequence</text>
+  <text x="430" y="617" text-anchor="middle" font-size="11.5" fill="#475569">conservation &#183; chromatin accessibility &#183; histone marks &#183; RNA-seq junctions &#183; RBP binding &#183; genomic context</text>
+</g>
+<defs>
+  <marker id="au" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#0f766e"/></marker>
+  <marker id="am" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#6d4bbd"/></marker>
+  <marker id="ad" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#0f766e"/></marker>
+  <marker id="ab" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#2f6f9f"/></marker>
+  <marker id="ai" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#64748b"/></marker>
+  <marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#9880cf"/></marker>
+</defs>
+</svg>

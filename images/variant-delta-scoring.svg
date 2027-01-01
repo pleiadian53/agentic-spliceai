@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" width="860" height="300" role="img" aria-labelledby="t d">
+<title id="t">Scoring a variant: the model is run on the reference and on the alternate sequence</title>
+<desc id="d">Three rows along the same stretch of sequence. Reference: one donor site scoring 0.95. Alternate, with one nucleotide changed: that site drops to 0.20 and a new one appears nearby at 0.60. Difference: minus 0.75 at the first site, a loss, and plus 0.60 at the second, a gain. A shaded window of 50 nucleotides either side of the variant contains both, and the variant's score is the largest change inside it, 0.75.</desc>
+<rect width="860" height="300" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">SCORING A VARIANT: REFERENCE AGAINST ALTERNATE</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<rect x="280" y="58" width="300" height="214" rx="6" fill="#f8fafc" />
+<text x="430" y="286" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >the scoring window: 50 nucleotides either side of the variant</text>
+<line x1="430" y1="58" x2="430" y2="272" stroke="#e74c3c" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="430" y="52" font-size="10.5" fill="#b3291b" font-weight="700" text-anchor="middle" >the variant</text>
+<text x="24" y="106" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >reference</text>
+<text x="24" y="120" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >donor score along the sequence</text>
+<line x1="200" y1="126" x2="836" y2="126" stroke="#94a3b8" stroke-width="1.2" />
+<line x1="380" y1="126" x2="380" y2="78.5" stroke="#3572a5" stroke-width="5" />
+<text x="380" y="72.5" font-size="10" fill="#2a5a85" font-weight="700" text-anchor="middle" >0.95</text>
+<text x="24" y="172" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >alternate</text>
+<text x="24" y="186" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >donor score along the sequence</text>
+<line x1="200" y1="192" x2="836" y2="192" stroke="#94a3b8" stroke-width="1.2" />
+<line x1="380" y1="192" x2="380" y2="182.0" stroke="#3572a5" stroke-width="5" />
+<text x="380" y="176.0" font-size="10" fill="#2a5a85" font-weight="700" text-anchor="middle" >0.20</text>
+<line x1="520" y1="192" x2="520" y2="162.0" stroke="#3572a5" stroke-width="5" />
+<text x="520" y="156.0" font-size="10" fill="#2a5a85" font-weight="700" text-anchor="middle" >0.60</text>
+<text x="24" y="232" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >difference</text>
+<text x="24" y="246" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >alternate minus reference</text>
+<line x1="200" y1="246" x2="836" y2="246" stroke="#94a3b8" stroke-width="1.2" />
+<line x1="380" y1="246" x2="380" y2="268" stroke="#f39c12" stroke-width="5" />
+<text x="370" y="265" font-size="10" fill="#0f172a" font-weight="700" text-anchor="end" >−0.75  a site is lost</text>
+<line x1="520" y1="246" x2="520" y2="228" stroke="#27ae60" stroke-width="5" />
+<text x="530" y="238" font-size="10" fill="#0f172a" font-weight="700" text-anchor="start" >+0.60  a site is gained</text>
+<text x="836" y="76" font-size="11" fill="#0f172a" font-weight="700" text-anchor="end" >the variant's score: 0.75</text>
+<text x="836" y="91" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="end" >the largest change in the window</text>
+</g>
+</svg>

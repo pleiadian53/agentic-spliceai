@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 386" width="860" height="386" role="img" aria-labelledby="t d">
+<title id="t">Donor against acceptor at one position</title>
+<desc id="d">Two panels with the same four neighbour bars. Left: the acceptor score at the position, 0.80, stands 0.70 above the neighbours' average of 0.10. Right: the donor score at the same position, 0.02, lies 0.08 below it. The type signal difference is minus 0.08 minus 0.70, which is minus 0.78: the position is acceptor-like.</desc>
+<rect width="860" height="386" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">BETWEEN THE TWO SITE TYPES: DONOR AGAINST ACCEPTOR</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<rect x="24" y="56" width="400" height="256" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+<text x="40" y="80" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >The acceptor score here</text>
+<text x="40" y="96" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >against the neighbours</text>
+<line x1="54" y1="268" x2="374" y2="268" stroke="#94a3b8" stroke-width="1.1" />
+<rect x="64" y="258.5" width="44" height="9.5" rx="2" fill="#cbd5e1" />
+<text x="86" y="284" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >−2</text>
+<text x="86" y="299" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >0.05</text>
+<rect x="126" y="249.0" width="44" height="19.0" rx="2" fill="#cbd5e1" />
+<text x="148" y="284" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >−1</text>
+<text x="148" y="299" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >0.10</text>
+<rect x="188" y="116.0" width="44" height="152.0" rx="2" fill="#e74c3c" />
+<text x="210" y="284" font-size="10" fill="#0f172a" font-weight="700" text-anchor="middle" >here</text>
+<text x="210" y="299" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="middle" >0.80</text>
+<rect x="250" y="230.0" width="44" height="38.0" rx="2" fill="#cbd5e1" />
+<text x="272" y="284" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >+1</text>
+<text x="272" y="299" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >0.20</text>
+<rect x="312" y="258.5" width="44" height="9.5" rx="2" fill="#cbd5e1" />
+<text x="334" y="284" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >+2</text>
+<text x="334" y="299" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >0.05</text>
+<line x1="54" y1="249.0" x2="374" y2="249.0" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="5 4"/>
+<line x1="242" y1="249.0" x2="242" y2="116.0" stroke="#b3291b" stroke-width="1.8" />
+<path d="M 237.5 122.0 L 242 116.0 L 246.5 122.0" fill="none" stroke="#b3291b" stroke-width="1.8"/>
+<text x="408" y="150" font-size="10" fill="#64748b" font-weight="400" text-anchor="end" >signal strength</text>
+<text x="408" y="170" font-size="17" fill="#b3291b" font-weight="700" text-anchor="end" >+0.70</text>
+<text x="408" y="188" font-size="10" fill="#64748b" font-weight="400" text-anchor="end" >0.80 − 0.10</text>
+<rect x="436" y="56" width="400" height="256" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+<text x="452" y="80" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >The donor score here</text>
+<text x="452" y="96" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >against the same neighbours</text>
+<line x1="466" y1="268" x2="786" y2="268" stroke="#94a3b8" stroke-width="1.1" />
+<rect x="476" y="258.5" width="44" height="9.5" rx="2" fill="#cbd5e1" />
+<text x="498" y="284" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >−2</text>
+<text x="498" y="299" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >0.05</text>
+<rect x="538" y="249.0" width="44" height="19.0" rx="2" fill="#cbd5e1" />
+<text x="560" y="284" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >−1</text>
+<text x="560" y="299" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >0.10</text>
+<rect x="600" y="264.2" width="44" height="3.8000000000000003" rx="2" fill="#3572a5" />
+<text x="622" y="284" font-size="10" fill="#0f172a" font-weight="700" text-anchor="middle" >here</text>
+<text x="622" y="299" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="middle" >0.02</text>
+<rect x="662" y="230.0" width="44" height="38.0" rx="2" fill="#cbd5e1" />
+<text x="684" y="284" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >+1</text>
+<text x="684" y="299" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >0.20</text>
+<rect x="724" y="258.5" width="44" height="9.5" rx="2" fill="#cbd5e1" />
+<text x="746" y="284" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >+2</text>
+<text x="746" y="299" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" >0.05</text>
+<line x1="466" y1="249.0" x2="786" y2="249.0" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="5 4"/>
+<line x1="654" y1="249.0" x2="654" y2="264.2" stroke="#2a5a85" stroke-width="1.8" />
+<path d="M 649.5 258.2 L 654 264.2 L 658.5 258.2" fill="none" stroke="#2a5a85" stroke-width="1.8"/>
+<text x="820" y="150" font-size="10" fill="#64748b" font-weight="400" text-anchor="end" >signal strength</text>
+<text x="820" y="170" font-size="17" fill="#2a5a85" font-weight="700" text-anchor="end" >−0.08</text>
+<text x="820" y="188" font-size="10" fill="#64748b" font-weight="400" text-anchor="end" >0.02 − 0.10</text>
+<rect x="24" y="326" width="812" height="44" rx="8" fill="#f1f5f9" />
+<text x="40" y="353" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >type signal difference</text>
+<text x="196" y="353" font-size="11" fill="#475569" font-weight="400" text-anchor="start" >donor signal strength − acceptor signal strength  =  (−0.08) − (+0.70)  =</text>
+<text x="660" y="353" font-size="14" fill="#0f172a" font-weight="700" text-anchor="start" >−0.78</text>
+<text x="820" y="353" font-size="11" fill="#b3291b" font-weight="700" text-anchor="end" >acceptor-like</text>
+</g>
+</svg>

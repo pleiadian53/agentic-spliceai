@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 312" width="860" height="312" role="img" aria-labelledby="t d">
+<title id="t">How data moves between the layers</title>
+<desc id="d">Genomic resources feed the base layer, where one registered model scores every nucleotide as donor, acceptor or neither. Those scores go two ways: straight to the meta layer, and into the evidence step, which combines them with measured tracks (conservation, chromatin, junction reads, RBP binding) and produces feature tables and channels. The meta layer refines the scores with that evidence. Its refined scores are read directly by the Lab UI, variant analysis and novel site ranking, and are passed to the agentic layer, which is planned and drawn dashed, with a dashed arrow back to the meta layer for new evidence and retraining.</desc>
+<rect width="860" height="312" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">HOW DATA MOVES BETWEEN THE LAYERS</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<rect x="24" y="84" width="150" height="88" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+<text x="36" y="106" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >Genomic resources</text>
+<text x="36" y="124" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >reference genome</text>
+<text x="36" y="138" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >annotation</text>
+<text x="36" y="152" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >model weights</text>
+<rect x="214" y="84" width="170" height="88" rx="8" fill="#fffbeb" stroke="#d4a514" stroke-width="1.4" />
+<text x="226" y="106" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >Base layer</text>
+<text x="226" y="124" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >one registered model scores</text>
+<text x="226" y="138" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >every nucleotide: donor,</text>
+<text x="226" y="152" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >acceptor or neither</text>
+<rect x="424" y="84" width="190" height="88" rx="8" fill="#f3f7fb" stroke="#3572a5" stroke-width="1.4" />
+<text x="436" y="106" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >Meta layer</text>
+<text x="436" y="124" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >refines the scores with</text>
+<text x="436" y="138" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >evidence; four model families,</text>
+<text x="436" y="152" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >one per question about a site</text>
+<rect x="654" y="84" width="182" height="88" rx="8" fill="#f6f0fb" stroke="#8e5bbf" stroke-width="1.4" stroke-dasharray="5 4"/>
+<text x="666" y="106" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >Agentic layer</text>
+<text x="666" y="124" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >checks candidates against</text>
+<text x="666" y="138" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >literature and data</text>
+<text x="666" y="152" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >(planned)</text>
+<rect x="24" y="216" width="150" height="74" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+<text x="36" y="238" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >Measured tracks</text>
+<text x="36" y="256" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >conservation, chromatin,</text>
+<text x="36" y="270" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >junction reads, RBP binding</text>
+<rect x="214" y="216" width="170" height="74" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4" />
+<text x="226" y="238" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >Evidence</text>
+<text x="226" y="256" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >feature tables per position,</text>
+<text x="226" y="270" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >channels along a sequence</text>
+<rect x="654" y="216" width="182" height="74" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4" />
+<text x="666" y="238" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >Read directly by</text>
+<text x="666" y="256" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >the Lab UI, variant analysis,</text>
+<text x="666" y="270" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >novel site ranking</text>
+<path d="M 174 128 L 212 128" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M 384 128 L 422 128" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M 614 128 L 652 128" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M 174 253 L 212 253" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M 299 172 L 299 214" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M 384 253 L 500 253 L 500 174" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M 560 172 L 560 253 L 652 253" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<text x="305" y="198" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >scores</text>
+<text x="392" y="246" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >evidence</text>
+<text x="568" y="246" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >refined scores</text>
+<path d="M 745 84 L 745 62 L 519 62 L 519 82" stroke="#8e5bbf" stroke-width="1.4" fill="none" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="632" y="56" font-size="9.5" fill="#8e5bbf" font-weight="600" text-anchor="middle" >new evidence and retraining (planned)</text>
+</g>
+</svg>

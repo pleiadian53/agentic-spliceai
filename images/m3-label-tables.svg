@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 388" width="860" height="388" role="img" aria-labelledby="t d">
+<title id="t">The five tables built for M3, and which are used for training and which are held out</title>
+<desc id="d">Five rows, each a source, the table built from it and its role. Three tables are used in training: positives from short-read junctions, a mask of already-annotated sites, and candidate labels for M3-R. Two are held out as truth: novel junctions from long reads (D1) and cryptic sites from disease studies (D2). An arrow marks that a truth site is never used as a training negative.</desc>
+<rect width="860" height="388" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker><marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#e74c3c"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">FIVE TABLES: THREE FOR TRAINING, TWO KEPT ASIDE AS TRUTH</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<rect x="280" y="54" width="556" height="164" rx="8" fill="#f3f7fb" stroke="#b6cbe0" stroke-width="1.1" />
+<text x="824" y="70" font-size="9.5" fill="#2a5a85" font-weight="700" text-anchor="end" letter-spacing="0.9">USED IN TRAINING</text>
+<rect x="280" y="252" width="556" height="116" rx="8" fill="#f0f7f3" stroke="#a9d9bd" stroke-width="1.1" />
+<text x="824" y="268" font-size="9.5" fill="#1e7e45" font-weight="700" text-anchor="end" letter-spacing="0.9">HELD OUT AS TRUTH</text>
+<rect x="24" y="76" width="232" height="40" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+<text x="36" y="93" font-size="11" fill="#0f172a" font-weight="700" text-anchor="start" >Short-read junctions</text>
+<text x="36" y="107" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >SpliceVault, plus GTEx junctions</text>
+<path d="M 256 96 L 290 96" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="292" y="76" width="214" height="40" rx="6" fill="#ffffff" stroke="#3572a5" stroke-width="1.4" />
+<text x="304" y="100" font-size="10.2" fill="#0f172a" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">positives_pooled.parquet</text>
+<text x="522" y="93" font-size="11" fill="#0f172a" font-weight="700" text-anchor="start" >Positives for M3-S</text>
+<text x="522" y="107" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >novel sites with read support</text>
+<rect x="24" y="122" width="232" height="40" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+<text x="36" y="139" font-size="11" fill="#0f172a" font-weight="700" text-anchor="start" >Existing annotation</text>
+<text x="36" y="153" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >GENCODE and RefSeq, combined</text>
+<path d="M 256 142 L 290 142" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="292" y="122" width="214" height="40" rx="6" fill="#ffffff" stroke="#3572a5" stroke-width="1.4" />
+<text x="304" y="146" font-size="10.2" fill="#0f172a" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">annotation_mask.parquet</text>
+<text x="522" y="139" font-size="11" fill="#0f172a" font-weight="700" text-anchor="start" >Known sites, set aside</text>
+<text x="522" y="153" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >skipped in the loss; removed from calls</text>
+<rect x="24" y="168" width="232" height="40" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+<text x="36" y="185" font-size="11" fill="#0f172a" font-weight="700" text-anchor="start" >Feature tables from Stage 3</text>
+<text x="36" y="199" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >positions the base model proposes</text>
+<path d="M 256 188 L 290 188" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="292" y="168" width="214" height="40" rx="6" fill="#ffffff" stroke="#3572a5" stroke-width="1.4" />
+<text x="304" y="192" font-size="10.2" fill="#0f172a" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">candidate_labels.parquet</text>
+<text x="522" y="185" font-size="11" fill="#0f172a" font-weight="700" text-anchor="start" >Real or artifact, for M3-R</text>
+<text x="522" y="199" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >negatives matched on base score</text>
+<rect x="24" y="274" width="232" height="40" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+<text x="36" y="291" font-size="11" fill="#0f172a" font-weight="700" text-anchor="start" >Long-read transcripts</text>
+<text x="36" y="305" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >ENCODE, full-length reads</text>
+<path d="M 256 294 L 290 294" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="292" y="274" width="214" height="40" rx="6" fill="#ffffff" stroke="#27ae60" stroke-width="1.4" />
+<text x="304" y="298" font-size="10.2" fill="#0f172a" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">longread_truth_novel.parquet</text>
+<text x="522" y="291" font-size="11" fill="#0f172a" font-weight="700" text-anchor="start" >Truth set D1</text>
+<text x="522" y="305" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >novel junctions seen in long reads</text>
+<rect x="24" y="320" width="232" height="40" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+<text x="36" y="337" font-size="11" fill="#0f172a" font-weight="700" text-anchor="start" >Disease catalogs</text>
+<text x="36" y="351" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >SF3B1, knockdowns, TDP-43</text>
+<path d="M 256 340 L 290 340" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="292" y="320" width="214" height="40" rx="6" fill="#ffffff" stroke="#27ae60" stroke-width="1.4" />
+<text x="304" y="344" font-size="10.2" fill="#0f172a" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">disease_anchors.parquet</text>
+<text x="522" y="337" font-size="11" fill="#0f172a" font-weight="700" text-anchor="start" >Truth set D2</text>
+<text x="522" y="351" font-size="9.8" fill="#64748b" font-weight="400" text-anchor="start" >cryptic sites from disease studies</text>
+<path d="M 399 252 L 399 222" stroke="#e74c3c" stroke-width="1.6" fill="none" marker-end="url(#r)"/>
+<text x="412" y="240" font-size="10.8" fill="#b3291b" font-weight="700" text-anchor="start" >a truth site is never used as a training negative</text>
+</g>
+</svg>

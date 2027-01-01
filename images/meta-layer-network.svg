@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 372" width="860" height="372" role="img" aria-labelledby="t d">
+<title id="t">The meta-layer network: two encoders, a fusion stage and a blend with the base model's scores</title>
+<desc id="d">Three inputs arrive with one value per nucleotide: the DNA sequence, the evidence channels and the base model's scores. A sequence encoder of eight dilated convolution blocks reads the DNA with 400 bases of context. A signal encoder of four blocks reads the base scores and evidence channels together. A fusion stage of four blocks combines the two and produces three numbers per position. Those are blended with the base model's scores, which also reach the blend directly as a prior, using a learned weight and a learned temperature, to give refined donor, acceptor and neither scores.</desc>
+<rect width="860" height="372" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">THE NETWORK, ONCE</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<text x="24" y="66" font-size="11" fill="#64748b" font-weight="400" text-anchor="start" >Inputs, one value per nucleotide</text>
+<text x="262" y="66" font-size="11" fill="#64748b" font-weight="400" text-anchor="start" >Two encoders</text>
+<text x="506" y="66" font-size="11" fill="#64748b" font-weight="400" text-anchor="start" >Combine, then blend</text>
+<rect x="24" y="82" width="184" height="48" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+<text x="116.0" y="102.0" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="middle" >DNA sequence</text>
+<text x="116.0" y="118.0" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >4 channels (A, C, G, T)</text>
+<rect x="24" y="186" width="184" height="48" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+<text x="116.0" y="206.0" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="middle" >Evidence channels</text>
+<text x="116.0" y="222.0" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >9 channels (7 for M3-S)</text>
+<rect x="24" y="246" width="184" height="48" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3" />
+<text x="116.0" y="266.0" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="middle" >Base model scores</text>
+<text x="116.0" y="282.0" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >3 channels</text>
+<rect x="262" y="74" width="190" height="64" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+<text x="357.0" y="94.0" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="middle" >Sequence encoder</text>
+<text x="357.0" y="110.0" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >8 dilated convolution blocks</text>
+<text x="357.0" y="125.0" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >sees 400 bases of context</text>
+<rect x="262" y="200" width="190" height="80" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+<text x="357.0" y="228.0" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="middle" >Signal encoder</text>
+<text x="357.0" y="244.0" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >4 convolution blocks</text>
+<text x="357.0" y="259.0" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >scores and evidence together</text>
+<rect x="506" y="128" width="150" height="64" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+<text x="581.0" y="148.0" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="middle" >Fusion</text>
+<text x="581.0" y="164.0" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >4 convolution blocks</text>
+<text x="581.0" y="179.0" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >3 numbers per position: z</text>
+<rect x="506" y="256" width="150" height="64" rx="5" fill="#eef4fa" stroke="#3572a5" stroke-width="1.3" />
+<text x="581.0" y="276.0" font-size="11.5" fill="#2a5a85" font-weight="700" text-anchor="middle" >Blend</text>
+<text x="581.0" y="292.0" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >learned weight &#945;</text>
+<text x="581.0" y="307.0" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >learned temperature T</text>
+<rect x="700" y="256" width="136" height="64" rx="5" fill="#eef4fa" stroke="#3572a5" stroke-width="1.3" />
+<text x="768.0" y="276.0" font-size="11.5" fill="#2a5a85" font-weight="700" text-anchor="middle" >Refined scores</text>
+<text x="768.0" y="292.0" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >donor, acceptor,</text>
+<text x="768.0" y="307.0" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >neither</text>
+<path d="M 208 106 L 262 106" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M 208 210 L 262 226" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M 208 270 L 262 256" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M 452 106 L 506 148" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M 452 240 L 506 174" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M 581 192 L 581 256" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<path d="M 656 288 L 700 288" stroke="#3572a5" stroke-width="1.5" fill="none" marker-end="url(#b)"/>
+<path d="M 116 294 L 116 352 L 581 352 L 581 320" stroke="#3572a5" stroke-width="1.5" fill="none" marker-end="url(#b)"/>
+<text x="348" y="345" font-size="10.5" fill="#2a5a85" font-weight="400" text-anchor="middle" >the base model's scores also go straight to the blend, as a prior</text>
+</g>
+</svg>

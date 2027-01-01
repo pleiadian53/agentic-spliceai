@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 302" width="860" height="302" role="img" aria-labelledby="t d">
+<title id="t">The base model is a slot: any model that meets the output contract can fill it</title>
+<desc id="d">On the left, four base models: SpliceAI, OpenSpliceAI, which is used for the results in these pages, a predictor built on SpliceBERT embeddings, and a placeholder for any other model. Each feeds the same contract, shown in the middle: for every nucleotide, three probabilities for donor, acceptor and neither that add up to 1, illustrated on a nine-base sequence in which one position is a donor site. On the right are the consumers of that format: the meta layer, evaluation, variant scoring and the Lab UI. Adding a base model does not change anything downstream, though a meta model has to be retrained for a different base model.</desc>
+<rect width="860" height="302" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">THE BASE MODEL IS A SLOT</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<text x="24" y="62" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >Base models</text>
+<text x="300" y="62" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >The contract</text>
+<text x="640" y="62" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >What consumes it</text>
+<rect x="24" y="76" width="216" height="44" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+<text x="36" y="95" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >SpliceAI</text>
+<text x="36" y="111" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >the original sequence model</text>
+<path d="M 240 98 L 300 150" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="24" y="130" width="216" height="44" rx="5" fill="#eef4fa" stroke="#3572a5" stroke-width="1.4" />
+<text x="36" y="149" font-size="11.5" fill="#2a5a85" font-weight="700" text-anchor="start" >OpenSpliceAI</text>
+<text x="36" y="165" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >used for the results in these pages</text>
+<path d="M 240 152 L 300 166" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="24" y="184" width="216" height="44" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+<text x="36" y="203" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >SpliceBERT-derived predictor</text>
+<text x="36" y="219" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >a foundation model plus a classifier</text>
+<path d="M 240 206 L 300 182" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="24" y="238" width="216" height="44" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="5 4"/>
+<text x="36" y="257" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" >Your model</text>
+<text x="36" y="273" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >anything that meets the contract</text>
+<path d="M 240 260 L 300 198" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="300" y="76" width="270" height="206" rx="6" fill="#fffbeb" stroke="#eab308" stroke-width="1.4" />
+<text x="316" y="100" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >For every nucleotide, three probabilities</text>
+<text x="316" y="116" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >that add up to 1</text>
+<text x="392" y="150" font-size="11" fill="#0f172a" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="411" y="150" font-size="11" fill="#0f172a" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="430" y="150" font-size="11" fill="#0f172a" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<rect x="440" y="136" width="18" height="96" rx="3" fill="#fde68a" />
+<text x="449" y="150" font-size="11" fill="#0f172a" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="468" y="150" font-size="11" fill="#0f172a" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="487" y="150" font-size="11" fill="#0f172a" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="506" y="150" font-size="11" fill="#0f172a" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="525" y="150" font-size="11" fill="#0f172a" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="544" y="150" font-size="11" fill="#0f172a" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="316" y="174" font-size="10.5" fill="#475569" font-weight="600" text-anchor="start" >donor</text>
+<text x="392" y="174" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.00</text>
+<text x="411" y="174" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.01</text>
+<text x="430" y="174" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.01</text>
+<text x="449" y="174" font-size="9" fill="#2a5a85" font-weight="700" text-anchor="middle" >.96</text>
+<text x="468" y="174" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.01</text>
+<text x="487" y="174" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.00</text>
+<text x="506" y="174" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.00</text>
+<text x="525" y="174" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.01</text>
+<text x="544" y="174" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.00</text>
+<text x="316" y="196" font-size="10.5" fill="#475569" font-weight="600" text-anchor="start" >acceptor</text>
+<text x="392" y="196" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.01</text>
+<text x="411" y="196" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.00</text>
+<text x="430" y="196" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.02</text>
+<text x="449" y="196" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.00</text>
+<text x="468" y="196" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.00</text>
+<text x="487" y="196" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.01</text>
+<text x="506" y="196" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.00</text>
+<text x="525" y="196" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.00</text>
+<text x="544" y="196" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.01</text>
+<text x="316" y="218" font-size="10.5" fill="#475569" font-weight="600" text-anchor="start" >neither</text>
+<text x="392" y="218" font-size="9" fill="#475569" font-weight="700" text-anchor="middle" >.99</text>
+<text x="411" y="218" font-size="9" fill="#475569" font-weight="700" text-anchor="middle" >.99</text>
+<text x="430" y="218" font-size="9" fill="#475569" font-weight="700" text-anchor="middle" >.97</text>
+<text x="449" y="218" font-size="9" fill="#94a3b8" font-weight="400" text-anchor="middle" >.04</text>
+<text x="468" y="218" font-size="9" fill="#475569" font-weight="700" text-anchor="middle" >.99</text>
+<text x="487" y="218" font-size="9" fill="#475569" font-weight="700" text-anchor="middle" >.99</text>
+<text x="506" y="218" font-size="9" fill="#475569" font-weight="700" text-anchor="middle" >1.0</text>
+<text x="525" y="218" font-size="9" fill="#475569" font-weight="700" text-anchor="middle" >.99</text>
+<text x="544" y="218" font-size="9" fill="#475569" font-weight="700" text-anchor="middle" >.99</text>
+<text x="316" y="254" font-size="10" fill="#8a6d1f" font-weight="400" text-anchor="start" >The highlighted position is a donor site.</text>
+<text x="316" y="270" font-size="10" fill="#8a6d1f" font-weight="400" text-anchor="start" >One table like this per gene, whatever the model.</text>
+<path d="M 570 178 L 640 178" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="640" y="76" width="196" height="206" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3" />
+<rect x="654" y="92" width="168" height="32" rx="5" fill="#f1f5f9" />
+<text x="738" y="112" font-size="11" fill="#475569" font-weight="600" text-anchor="middle" >the meta layer, M1 to M4</text>
+<rect x="654" y="138" width="168" height="32" rx="5" fill="#f1f5f9" />
+<text x="738" y="158" font-size="11" fill="#475569" font-weight="600" text-anchor="middle" >evaluation</text>
+<rect x="654" y="184" width="168" height="32" rx="5" fill="#f1f5f9" />
+<text x="738" y="204" font-size="11" fill="#475569" font-weight="600" text-anchor="middle" >variant scoring</text>
+<rect x="654" y="230" width="168" height="32" rx="5" fill="#f1f5f9" />
+<text x="738" y="250" font-size="11" fill="#475569" font-weight="600" text-anchor="middle" >the Lab UI</text>
+</g>
+</svg>

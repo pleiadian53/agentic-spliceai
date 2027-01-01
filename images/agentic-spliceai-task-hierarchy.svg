@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 524" width="860" height="524" role="img" aria-labelledby="t2 d2">
+<title id="t2">The four questions, drawn on one locus: each head asks something different about the same stretch of RNA</title>
+<desc id="d2">The same four-exon gene is drawn four times. M1 marks the splice sites a curated annotation already contains. M2 adds an alternative acceptor inside an exon, present in a broader annotation but scored low by the base model. M3 adds a cryptic exon sitting in an intron, absent from every annotation and visible only as RNA-seq junction reads. M4 adds a site that is silent in control cells and used only after a regulator is knocked down, so its labels come from experiments rather than annotation. Down the four rows the question sits further from what any annotation records, so the evidence that can answer it gets thinner.</desc>
+<rect width="860" height="524" fill="#ffffff"/>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+
+  <text x="140" y="30" font-size="11.5" font-weight="700" fill="#475569" letter-spacing="1.2">ONE LOCUS, FOUR QUESTIONS</text>
+  <text x="664" y="30" font-size="11.5" font-weight="700" fill="#475569" letter-spacing="1.2">WHAT CAN ANSWER IT</text>
+  <line x1="130" y1="40" x2="840" y2="40" stroke="#e2e8f0" stroke-width="1.4"/>
+
+  <!-- difficulty arrow -->
+  <path d="M112 62 L112 468" stroke="#94a3b8" stroke-width="1.6" fill="none" marker-end="url(#dn)"/>
+  <text x="104" y="265" text-anchor="middle" font-size="11.5" fill="#64748b" transform="rotate(-90 104 265)">further from what any annotation records</text>
+
+  <!-- ══ M1 ══════════════════════════════════════════════════ -->
+  <text x="40" y="96" font-size="15" font-weight="700" fill="#0f172a">M1</text>
+  <text x="40" y="113" font-size="11" fill="#64748b">canonical</text>
+  <g stroke="#94a3b8" stroke-width="1.3" fill="#e2e8f0">
+    <line x1="140" y1="100" x2="630" y2="100" stroke-width="1.6"/>
+    <rect x="140" y="91" width="70" height="18" rx="2"/><rect x="290" y="91" width="60" height="18" rx="2"/>
+    <rect x="430" y="91" width="70" height="18" rx="2"/><rect x="570" y="91" width="60" height="18" rx="2"/>
+  </g>
+  <g stroke-width="2"><line x1="210" y1="86" x2="210" y2="70" stroke="#3572a5"/><line x1="350" y1="86" x2="350" y2="70" stroke="#3572a5"/><line x1="500" y1="86" x2="500" y2="70" stroke="#3572a5"/>
+    <line x1="290" y1="114" x2="290" y2="130" stroke="#e74c3c"/><line x1="430" y1="114" x2="430" y2="130" stroke="#e74c3c"/><line x1="570" y1="114" x2="570" y2="130" stroke="#e74c3c"/></g>
+  <text x="140" y="148" font-size="11.5" fill="#475569">Where are the sites a curated annotation describes? They are written down; the task is to score them sharply.</text>
+  <text x="664" y="100" font-size="12.5" fill="#0f172a">a curated annotation</text>
+  <text x="664" y="116" font-size="11" fill="#64748b">dense, clean labels</text>
+
+  <!-- ══ M2 ══════════════════════════════════════════════════ -->
+  <text x="40" y="206" font-size="15" font-weight="700" fill="#0f172a">M2</text>
+  <text x="40" y="223" font-size="11" fill="#64748b">alternative</text>
+  <g stroke="#cbd5e1" stroke-width="1.3" fill="#f1f5f9">
+    <line x1="140" y1="210" x2="630" y2="210" stroke-width="1.6"/>
+    <rect x="140" y="201" width="70" height="18" rx="2"/><rect x="290" y="201" width="60" height="18" rx="2"/>
+    <rect x="430" y="201" width="70" height="18" rx="2"/><rect x="570" y="201" width="60" height="18" rx="2"/>
+  </g>
+  <g stroke="#cbd5e1" stroke-width="2"><line x1="210" y1="196" x2="210" y2="182"/><line x1="350" y1="196" x2="350" y2="182"/><line x1="500" y1="196" x2="500" y2="182"/>
+    <line x1="290" y1="224" x2="290" y2="238"/><line x1="430" y1="224" x2="430" y2="238"/><line x1="570" y1="224" x2="570" y2="238"/></g>
+  <path d="M350 196 Q 406 168 462 196" stroke="#e74c3c" stroke-width="1.6" fill="none" stroke-dasharray="4 3"/>
+  <line x1="462" y1="224" x2="462" y2="240" stroke="#e74c3c" stroke-width="2.4"/>
+  <circle cx="462" cy="245" r="3.6" fill="#e74c3c"/>
+  <text x="474" y="249" font-size="11.5" font-weight="600" fill="#b3291b">alternative acceptor</text>
+  <text x="140" y="262" font-size="11.5" fill="#475569">Which sites are used in one context and not another? Real, in a broader annotation, and scored low by the base model.</text>
+  <text x="664" y="210" font-size="12.5" fill="#0f172a">a broader annotation</text>
+  <text x="664" y="226" font-size="11" fill="#64748b">sparser, still curated</text>
+
+  <!-- ══ M3 ══════════════════════════════════════════════════ -->
+  <text x="40" y="320" font-size="15" font-weight="700" fill="#0f172a">M3</text>
+  <text x="40" y="337" font-size="11" fill="#64748b">novel</text>
+  <g stroke="#cbd5e1" stroke-width="1.3" fill="#f1f5f9">
+    <line x1="140" y1="324" x2="630" y2="324" stroke-width="1.6"/>
+    <rect x="140" y="315" width="70" height="18" rx="2"/><rect x="290" y="315" width="60" height="18" rx="2"/>
+    <rect x="430" y="315" width="70" height="18" rx="2"/><rect x="570" y="315" width="60" height="18" rx="2"/>
+  </g>
+  <rect x="372" y="315" width="32" height="18" rx="2" fill="#fde9e6" stroke="#e74c3c" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <path d="M350 315 Q 361 294 372 315" stroke="#8e5bbf" stroke-width="1.6" fill="none"/>
+  <path d="M404 315 Q 417 294 430 315" stroke="#8e5bbf" stroke-width="1.6" fill="none"/>
+  <g fill="#8e5bbf"><rect x="344" y="341" width="13" height="7" rx="1.5"/><rect x="360" y="341" width="13" height="7" rx="1.5"/><rect x="400" y="341" width="13" height="7" rx="1.5"/><rect x="416" y="341" width="13" height="7" rx="1.5"/></g>
+  <text x="440" y="348" font-size="11.5" font-weight="600" fill="#6b3f99">RNA-seq reads crossing the new junctions</text>
+  <text x="372" y="308" font-size="11.5" font-weight="600" fill="#b3291b">cryptic exon</text>
+  <text x="140" y="372" font-size="11.5" fill="#475569">What is here that nobody has written down? No annotation holds it, so the reads have to answer.</text>
+  <text x="664" y="324" font-size="12.5" fill="#0f172a">RNA-seq junctions</text>
+  <text x="664" y="340" font-size="11" fill="#64748b">indirect, coverage-dependent</text>
+
+  <!-- ══ M4 ══════════════════════════════════════════════════ -->
+  <text x="40" y="436" font-size="15" font-weight="700" fill="#0f172a">M4</text>
+  <text x="40" y="453" font-size="11" fill="#64748b">perturbation</text>
+  <g stroke="#cbd5e1" stroke-width="1.3" fill="#f1f5f9">
+    <line x1="140" y1="440" x2="630" y2="440" stroke-width="1.6"/>
+    <rect x="140" y="431" width="70" height="18" rx="2"/><rect x="290" y="431" width="60" height="18" rx="2"/>
+    <rect x="430" y="431" width="70" height="18" rx="2"/><rect x="570" y="431" width="60" height="18" rx="2"/>
+  </g>
+  <rect x="372" y="431" width="32" height="18" rx="2" fill="#fde9e6" stroke="#e74c3c" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <path d="M350 431 Q 390 384 430 431" stroke="#94a3b8" stroke-width="1.6" fill="none" stroke-dasharray="4 3"/>
+  <path d="M350 431 Q 361 412 372 431" stroke="#e74c3c" stroke-width="2" fill="none"/>
+  <path d="M404 431 Q 417 412 430 431" stroke="#e74c3c" stroke-width="2" fill="none"/>
+  <text x="338" y="414" text-anchor="end" font-size="11.5" fill="#64748b">in control cells: skipped</text>
+  <text x="442" y="414" font-size="11.5" font-weight="600" fill="#b3291b">after the regulator is lost: used</text>
+  <text x="140" y="486" font-size="11.5" fill="#475569">What changes when the regulatory state changes? No catalogue can say; the answer is a measurement.</text>
+  <text x="664" y="440" font-size="12.5" fill="#0f172a">perturbation experiments</text>
+  <text x="664" y="456" font-size="11" fill="#64748b">few, noisy, condition-specific</text>
+
+  <!-- legend -->
+  <line x1="130" y1="500" x2="840" y2="500" stroke="#e2e8f0" stroke-width="1.4"/>
+  <g font-size="11" fill="#64748b">
+    <line x1="140" y1="515" x2="140" y2="505" stroke="#3572a5" stroke-width="2"/><text x="150" y="516">donor</text>
+    <line x1="208" y1="515" x2="208" y2="505" stroke="#e74c3c" stroke-width="2"/><text x="218" y="516">acceptor</text>
+    <rect x="290" y="505" width="18" height="10" rx="2" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.2"/><text x="314" y="516">exon</text>
+    <rect x="364" y="505" width="18" height="10" rx="2" fill="#fde9e6" stroke="#e74c3c" stroke-width="1.4" stroke-dasharray="3 2"/><text x="388" y="516">what this level adds</text>
+  </g>
+</g>
+<defs><marker id="dn" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#94a3b8"/></marker></defs>
+</svg>

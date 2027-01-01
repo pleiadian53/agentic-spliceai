@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 250" width="860" height="250" role="img" aria-labelledby="t d">
+<title id="t">How a model's output positions map back to genome coordinates on each strand</title>
+<desc id="d">Two panels for a five-nucleotide gene at coordinates 100 to 104. On the forward strand, output index 0 maps to coordinate 100 and index 4 to 104. On the reverse strand the order is mirrored: index 0 maps to 104 and index 4 to 100, because the gene is read from its higher coordinate to its lower one.</desc>
+<rect width="860" height="250" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">FROM THE MODEL'S OUTPUT ORDER BACK TO GENOME COORDINATES</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<text x="40" y="64" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >A gene on the forward strand</text>
+<text x="40" y="80" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >The model reads it left to right.</text>
+<text x="40" y="112" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >what the model returns</text>
+<text x="40" y="196" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >where it belongs on the genome</text>
+<rect x="48" y="120" width="44" height="26" rx="4" fill="#ffffff" stroke="#3572a5" stroke-width="1.3" />
+<text x="70" y="137" font-size="9.6" fill="#0f172a" font-weight="700" text-anchor="middle" >index 0</text>
+<path d="M 70 146 L 70 176" stroke="#3572a5" stroke-width="1.3" fill="none" marker-end="url(#b)"/>
+<rect x="114" y="120" width="44" height="26" rx="4" fill="#ffffff" stroke="#3572a5" stroke-width="1.3" />
+<text x="136" y="137" font-size="9.6" fill="#0f172a" font-weight="700" text-anchor="middle" >index 1</text>
+<path d="M 136 146 L 136 176" stroke="#3572a5" stroke-width="1.3" fill="none" marker-end="url(#b)"/>
+<rect x="180" y="120" width="44" height="26" rx="4" fill="#ffffff" stroke="#3572a5" stroke-width="1.3" />
+<text x="202" y="137" font-size="9.6" fill="#0f172a" font-weight="700" text-anchor="middle" >index 2</text>
+<path d="M 202 146 L 202 176" stroke="#3572a5" stroke-width="1.3" fill="none" marker-end="url(#b)"/>
+<rect x="246" y="120" width="44" height="26" rx="4" fill="#ffffff" stroke="#3572a5" stroke-width="1.3" />
+<text x="268" y="137" font-size="9.6" fill="#0f172a" font-weight="700" text-anchor="middle" >index 3</text>
+<path d="M 268 146 L 268 176" stroke="#3572a5" stroke-width="1.3" fill="none" marker-end="url(#b)"/>
+<rect x="312" y="120" width="44" height="26" rx="4" fill="#ffffff" stroke="#3572a5" stroke-width="1.3" />
+<text x="334" y="137" font-size="9.6" fill="#0f172a" font-weight="700" text-anchor="middle" >index 4</text>
+<path d="M 334 146 L 334 176" stroke="#3572a5" stroke-width="1.3" fill="none" marker-end="url(#b)"/>
+<rect x="48" y="204" width="44" height="26" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+<text x="70" y="221" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">100</text>
+<rect x="114" y="204" width="44" height="26" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+<text x="136" y="221" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">101</text>
+<rect x="180" y="204" width="44" height="26" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+<text x="202" y="221" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">102</text>
+<rect x="246" y="204" width="44" height="26" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+<text x="268" y="221" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">103</text>
+<rect x="312" y="204" width="44" height="26" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+<text x="334" y="221" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">104</text>
+<text x="460" y="64" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >A gene on the reverse strand</text>
+<text x="460" y="80" font-size="10.5" fill="#64748b" font-weight="400" text-anchor="start" >The model reads it right to left.</text>
+<text x="460" y="112" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >what the model returns</text>
+<text x="460" y="196" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >where it belongs on the genome</text>
+<rect x="468" y="120" width="44" height="26" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" />
+<text x="490" y="137" font-size="9.6" fill="#0f172a" font-weight="700" text-anchor="middle" >index 0</text>
+<path d="M 490 146 L 754 176" stroke="#94a3b8" stroke-width="1.3" fill="none" marker-end="url(#a)"/>
+<rect x="534" y="120" width="44" height="26" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" />
+<text x="556" y="137" font-size="9.6" fill="#0f172a" font-weight="700" text-anchor="middle" >index 1</text>
+<path d="M 556 146 L 688 176" stroke="#94a3b8" stroke-width="1.3" fill="none" marker-end="url(#a)"/>
+<rect x="600" y="120" width="44" height="26" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" />
+<text x="622" y="137" font-size="9.6" fill="#0f172a" font-weight="700" text-anchor="middle" >index 2</text>
+<path d="M 622 146 L 622 176" stroke="#94a3b8" stroke-width="1.3" fill="none" marker-end="url(#a)"/>
+<rect x="666" y="120" width="44" height="26" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" />
+<text x="688" y="137" font-size="9.6" fill="#0f172a" font-weight="700" text-anchor="middle" >index 3</text>
+<path d="M 688 146 L 556 176" stroke="#94a3b8" stroke-width="1.3" fill="none" marker-end="url(#a)"/>
+<rect x="732" y="120" width="44" height="26" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" />
+<text x="754" y="137" font-size="9.6" fill="#0f172a" font-weight="700" text-anchor="middle" >index 4</text>
+<path d="M 754 146 L 490 176" stroke="#94a3b8" stroke-width="1.3" fill="none" marker-end="url(#a)"/>
+<rect x="468" y="204" width="44" height="26" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+<text x="490" y="221" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">100</text>
+<rect x="534" y="204" width="44" height="26" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+<text x="556" y="221" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">101</text>
+<rect x="600" y="204" width="44" height="26" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+<text x="622" y="221" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">102</text>
+<rect x="666" y="204" width="44" height="26" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+<text x="688" y="221" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">103</text>
+<rect x="732" y="204" width="44" height="26" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.1" />
+<text x="754" y="221" font-size="10.5" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">104</text>
+<line x1="430" y1="56" x2="430" y2="236" stroke="#e2e8f0" stroke-width="1.2" />
+</g>
+</svg>

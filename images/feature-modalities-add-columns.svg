@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 376" width="860" height="376" role="img" aria-labelledby="t d">
+<title id="t">Each modality adds columns to one table</title>
+<desc id="d">The base model's output table has one row per position. Nine modalities each add columns to it: base scores 43, annotation 3, sequence 3, genomic 4, conservation 9, epigenetic 12, junction 12, RNA-binding proteins 8 and chromatin accessibility 12, for 106 feature columns. On disk the table has 116 columns. A tenth, optional modality adds 8 columns from a foundation model's embeddings.</desc>
+<rect width="860" height="376" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">ONE TABLE, NINE GROUPS OF COLUMNS</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<rect x="24" y="62" width="112" height="300" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+<text x="80" y="82" font-size="11" fill="#0f172a" font-weight="700" text-anchor="middle" >Each row</text>
+<text x="80" y="97" font-size="10" fill="#64748b" font-weight="400" text-anchor="middle" >one position</text>
+<text x="80" y="124" font-size="9.6" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">chrom</text>
+<text x="80" y="141" font-size="9.6" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">position</text>
+<text x="80" y="158" font-size="9.6" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">strand</text>
+<text x="80" y="175" font-size="9.6" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">gene_id</text>
+<text x="80" y="192" font-size="9.6" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">donor_prob</text>
+<text x="80" y="209" font-size="9.6" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">acceptor_prob</text>
+<text x="80" y="226" font-size="9.6" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">neither_prob</text>
+<text x="80" y="262" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="middle" >the base model's</text>
+<text x="80" y="275" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="middle" >output table</text>
+<path d="M 136 212 L 166 212" stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+<rect x="170" y="62" width="245.6" height="26" rx="4" fill="#3572a5" />
+<text x="178" y="79" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="start" >+43</text>
+<text x="425.6" y="74" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">base_scores</text>
+<text x="425.6" y="87" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="start" >the base model's scores, and their local shape</text>
+<rect x="170" y="95" width="37.6" height="26" rx="4" fill="#64748b" />
+<text x="178" y="112" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="start" >+3</text>
+<text x="217.6" y="107" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">annotation</text>
+<text x="217.6" y="120" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="start" >the label: is this an annotated site?</text>
+<rect x="170" y="128" width="37.6" height="26" rx="4" fill="#64748b" />
+<text x="178" y="145" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="start" >+3</text>
+<text x="217.6" y="140" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">sequence</text>
+<text x="217.6" y="153" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="start" >the letters around the position</text>
+<rect x="170" y="161" width="42.8" height="26" rx="4" fill="#64748b" />
+<text x="178" y="178" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="start" >+4</text>
+<text x="222.8" y="173" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">genomic</text>
+<text x="222.8" y="186" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="start" >where in the gene, and GC content</text>
+<rect x="170" y="194" width="68.80000000000001" height="26" rx="4" fill="#27ae60" />
+<text x="178" y="211" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="start" >+9</text>
+<text x="248.8" y="206" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">conservation</text>
+<text x="248.8" y="219" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="start" >how constrained in evolution</text>
+<rect x="170" y="227" width="84.4" height="26" rx="4" fill="#8e5bbf" />
+<text x="178" y="244" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="start" >+12</text>
+<text x="264.4" y="239" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">epigenetic</text>
+<text x="264.4" y="252" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="start" >histone marks</text>
+<rect x="170" y="260" width="84.4" height="26" rx="4" fill="#3572a5" />
+<text x="178" y="277" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="start" >+12</text>
+<text x="264.4" y="272" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">junction</text>
+<text x="264.4" y="285" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="start" >RNA-seq reads spliced here</text>
+<rect x="170" y="293" width="63.6" height="26" rx="4" fill="#e74c3c" />
+<text x="178" y="310" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="start" >+8</text>
+<text x="243.6" y="305" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">rbp_eclip</text>
+<text x="243.6" y="318" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="start" >RNA-binding proteins bound</text>
+<rect x="170" y="326" width="84.4" height="26" rx="4" fill="#d4a514" />
+<text x="178" y="343" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="start" >+12</text>
+<text x="264.4" y="338" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">chrom_access</text>
+<text x="264.4" y="351" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="start" >open chromatin</text>
+<line x1="690" y1="62" x2="690" y2="356" stroke="#e2e8f0" stroke-width="1.2" />
+<text x="706" y="100" font-size="30" fill="#0f172a" font-weight="700" text-anchor="start" >106</text>
+<text x="706" y="120" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >feature columns</text>
+<text x="706" y="160" font-size="22" fill="#475569" font-weight="700" text-anchor="start" >116</text>
+<text x="706" y="178" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >columns on disk,</text>
+<text x="706" y="192" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >with keys and the</text>
+<text x="706" y="206" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >three raw scores</text>
+<text x="706" y="250" font-size="22" fill="#475569" font-weight="700" text-anchor="start" >+8</text>
+<text x="706" y="268" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >optional columns</text>
+<text x="706" y="282" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >from a foundation</text>
+<text x="706" y="296" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >model's embeddings</text>
+</g>
+</svg>

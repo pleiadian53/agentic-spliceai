@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 468" width="860" height="468" role="img" aria-labelledby="t d">
+<title id="t">Zooming in on the base model's scores</title>
+<desc id="d">Top: the base model's score along TARDBP, with ten tall spikes at the reference splice sites. Two positions are enlarged. A strong donor at chr1:11,013,965 scores 0.999 with neighbours below 0.001. A weak look-alike at chr1:11,013,012 scores 0.055, also with neighbours below 0.001. Below: the seven groups of columns computed from these numbers, 43 in total.</desc>
+<rect width="860" height="468" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">ZOOMING IN ON ONE ROW: THE BASE MODEL'S SCORES</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<text x="40" y="64" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >TARDBP: the base model's score at every position of the gene</text>
+<line x1="40" y1="112" x2="820" y2="112" stroke="#94a3b8" stroke-width="1.2" />
+<line x1="45.40738432777691" y1="112" x2="45.40738432777691" y2="80.46000000000001" stroke="#3572a5" stroke-width="2.2" />
+<line x1="104.52406916965259" y1="112" x2="104.52406916965259" y2="74.646" stroke="#e74c3c" stroke-width="2.2" />
+<line x1="119.65259386197226" y1="112" x2="119.65259386197226" y2="74.038" stroke="#3572a5" stroke-width="2.2" />
+<line x1="294.57236329646366" y1="112" x2="294.57236329646366" y2="74.076" stroke="#e74c3c" stroke-width="2.2" />
+<line x1="304.4757750428416" y1="112" x2="304.4757750428416" y2="74.076" stroke="#3572a5" stroke-width="2.2" />
+<line x1="409.34257672534665" y1="112" x2="409.34257672534665" y2="74.038" stroke="#e74c3c" stroke-width="2.2" />
+<line x1="417.84857454432154" y1="112" x2="417.84857454432154" y2="74.038" stroke="#3572a5" stroke-width="2.2" />
+<line x1="512.3866645894999" y1="112" x2="512.3866645894999" y2="74.114" stroke="#e74c3c" stroke-width="2.2" />
+<line x1="522.7153762268266" y1="112" x2="522.7153762268266" y2="74.076" stroke="#3572a5" stroke-width="2.2" />
+<line x1="615.3699953263748" y1="112" x2="615.3699953263748" y2="75.9" stroke="#e74c3c" stroke-width="2.2" />
+<line x1="61.75105156566443" y1="112" x2="61.75105156566443" y2="109.9252" stroke="#3572a5" stroke-width="2.2" />
+<rect x="680" y="54" width="10" height="3" rx="1" fill="#3572a5" />
+<text x="694" y="59" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >donor</text>
+<rect x="740" y="54" width="10" height="3" rx="1" fill="#e74c3c" />
+<text x="754" y="59" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >acceptor</text>
+<rect x="114.65259386197226" y="72" width="10" height="44" rx="2" fill="none" stroke="#475569" stroke-width="1" />
+<text x="119.65259386197226" y="128" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="middle" >a</text>
+<rect x="24" y="140" width="400" height="206" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+<circle cx="50" cy="160" r="9" fill="#0f172a"/>
+<text x="50" y="164" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle" >a</text>
+<text x="66" y="164" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >A strong donor</text>
+<text x="40" y="184" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >chr1:11,013,965 and the two positions on each side</text>
+<line x1="44" y1="300" x2="260" y2="300" stroke="#94a3b8" stroke-width="1.1" />
+<rect x="52" y="298.8" width="32" height="1.2" rx="2" fill="#b6c8da" />
+<text x="68" y="293.8" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >&lt;0.001</text>
+<text x="68" y="316" font-size="12" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="68" y="332" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >−2</text>
+<rect x="94" y="298.8" width="32" height="1.2" rx="2" fill="#b6c8da" />
+<text x="110" y="293.8" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >&lt;0.001</text>
+<text x="110" y="316" font-size="12" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="110" y="332" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >−1</text>
+<rect x="136" y="200.13" width="32" height="99.87" rx="2" fill="#3572a5" />
+<text x="152" y="195.13" font-size="9.5" fill="#0f172a" font-weight="700" text-anchor="middle" >0.999</text>
+<text x="152" y="316" font-size="12" fill="#0f172a" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="152" y="332" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >here</text>
+<rect x="178" y="298.8" width="32" height="1.2" rx="2" fill="#b6c8da" />
+<text x="194" y="293.8" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >&lt;0.001</text>
+<text x="194" y="316" font-size="12" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="194" y="332" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >+1</text>
+<rect x="220" y="298.8" width="32" height="1.2" rx="2" fill="#b6c8da" />
+<text x="236" y="293.8" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >&lt;0.001</text>
+<text x="236" y="316" font-size="12" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="236" y="332" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >+2</text>
+<text x="280" y="212" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >score</text>
+<text x="280" y="226" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >0.999</text>
+<text x="280" y="242" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >above its neighbours</text>
+<text x="280" y="256" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >+0.999</text>
+<text x="280" y="272" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >splice against neither</text>
+<text x="280" y="286" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >+6.6</text>
+<text x="280" y="302" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >uncertainty</text>
+<text x="280" y="316" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >0.01</text>
+<rect x="56.75105156566443" y="72" width="10" height="44" rx="2" fill="none" stroke="#475569" stroke-width="1" />
+<text x="61.75105156566443" y="128" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="middle" >b</text>
+<rect x="436" y="140" width="400" height="206" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />
+<circle cx="462" cy="160" r="9" fill="#0f172a"/>
+<text x="462" y="164" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle" >b</text>
+<text x="478" y="164" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >A weak look-alike</text>
+<text x="452" y="184" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >chr1:11,013,012 and the two positions on each side</text>
+<line x1="456" y1="300" x2="672" y2="300" stroke="#94a3b8" stroke-width="1.1" />
+<rect x="464" y="298.8" width="32" height="1.2" rx="2" fill="#b6c8da" />
+<text x="480" y="293.8" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >&lt;0.001</text>
+<text x="480" y="316" font-size="12" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">C</text>
+<text x="480" y="332" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >−2</text>
+<rect x="506" y="298.8" width="32" height="1.2" rx="2" fill="#b6c8da" />
+<text x="522" y="293.8" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >&lt;0.001</text>
+<text x="522" y="316" font-size="12" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="522" y="332" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >−1</text>
+<rect x="548" y="294.54" width="32" height="5.46" rx="2" fill="#3572a5" />
+<text x="564" y="289.54" font-size="9.5" fill="#0f172a" font-weight="700" text-anchor="middle" >0.055</text>
+<text x="564" y="316" font-size="12" fill="#0f172a" font-weight="700" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">G</text>
+<text x="564" y="332" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >here</text>
+<rect x="590" y="298.8" width="32" height="1.2" rx="2" fill="#b6c8da" />
+<text x="606" y="293.8" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >&lt;0.001</text>
+<text x="606" y="316" font-size="12" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">T</text>
+<text x="606" y="332" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >+1</text>
+<rect x="632" y="298.8" width="32" height="1.2" rx="2" fill="#b6c8da" />
+<text x="648" y="293.8" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >&lt;0.001</text>
+<text x="648" y="316" font-size="12" fill="#475569" font-weight="400" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">A</text>
+<text x="648" y="332" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="middle" >+2</text>
+<text x="692" y="212" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >score</text>
+<text x="692" y="226" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >0.055</text>
+<text x="692" y="242" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >above its neighbours</text>
+<text x="692" y="256" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >+0.055</text>
+<text x="692" y="272" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >splice against neither</text>
+<text x="692" y="286" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >−2.9</text>
+<text x="692" y="302" font-size="9.5" fill="#64748b" font-weight="400" text-anchor="start" >uncertainty</text>
+<text x="692" y="316" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start" >0.21</text>
+<text x="24" y="376" font-size="11" fill="#0f172a" font-weight="700" text-anchor="start" >43 columns are computed from these numbers</text>
+<rect x="24" y="388" width="196" height="28" rx="6" fill="#fffbeb" stroke="#d4a514" stroke-width="1" />
+<text x="34" y="406" font-size="10" fill="#0f172a" font-weight="400" text-anchor="start" >the three scores</text>
+<text x="210" y="406" font-size="11" fill="#0f172a" font-weight="700" text-anchor="end" >3</text>
+<rect x="228" y="388" width="196" height="28" rx="6" fill="#fffbeb" stroke="#d4a514" stroke-width="1" />
+<text x="238" y="406" font-size="10" fill="#0f172a" font-weight="400" text-anchor="start" >scores of the neighbours</text>
+<text x="414" y="406" font-size="11" fill="#0f172a" font-weight="700" text-anchor="end" >4</text>
+<rect x="432" y="388" width="196" height="28" rx="6" fill="#fffbeb" stroke="#d4a514" stroke-width="1" />
+<text x="442" y="406" font-size="10" fill="#0f172a" font-weight="400" text-anchor="start" >the three scores compared</text>
+<text x="618" y="406" font-size="11" fill="#0f172a" font-weight="700" text-anchor="end" >7</text>
+<rect x="636" y="388" width="196" height="28" rx="6" fill="#fffbeb" stroke="#d4a514" stroke-width="1" />
+<text x="646" y="406" font-size="10" fill="#0f172a" font-weight="400" text-anchor="start" >the neighbourhood summarised</text>
+<text x="822" y="406" font-size="11" fill="#0f172a" font-weight="700" text-anchor="end" >3</text>
+<rect x="24" y="424" width="196" height="28" rx="6" fill="#fffbeb" stroke="#d4a514" stroke-width="1" />
+<text x="34" y="442" font-size="10" fill="#0f172a" font-weight="400" text-anchor="start" >shape of the donor peak</text>
+<text x="210" y="442" font-size="11" fill="#0f172a" font-weight="700" text-anchor="end" >11</text>
+<rect x="228" y="424" width="196" height="28" rx="6" fill="#fffbeb" stroke="#d4a514" stroke-width="1" />
+<text x="238" y="442" font-size="10" fill="#0f172a" font-weight="400" text-anchor="start" >shape of the acceptor peak</text>
+<text x="414" y="442" font-size="11" fill="#0f172a" font-weight="700" text-anchor="end" >11</text>
+<rect x="432" y="424" width="196" height="28" rx="6" fill="#fffbeb" stroke="#d4a514" stroke-width="1" />
+<text x="442" y="442" font-size="10" fill="#0f172a" font-weight="400" text-anchor="start" >donor against acceptor</text>
+<text x="618" y="442" font-size="11" fill="#0f172a" font-weight="700" text-anchor="end" >4</text>
+</g>
+</svg>

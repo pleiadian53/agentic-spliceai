@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 232" width="860" height="232" role="img" aria-labelledby="t d">
+<title id="t">The same calls scored against two answer keys</title>
+<desc id="d">For the gene TARDBP at threshold 0.9. Scored against MANE, the base model finds 9 of 10 sites and the meta model finds 10 but has 19 calls counted as false. Scored against Ensembl, the base model finds 9 of 32 and misses 23, while the meta model finds 29, misses 3 and has no false calls.</desc>
+<rect width="860" height="232" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">THE SAME CALLS FOR ONE GENE, SCORED AGAINST TWO ANSWER KEYS</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<text x="24" y="64" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >Scored against MANE</text>
+<text x="24" y="80" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >10 sites: one transcript</text>
+<text x="24" y="115" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >Base</text>
+<rect x="70" y="98" width="76.5" height="24" rx="2" fill="#27ae60" />
+<text x="108.25" y="114" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle" >9</text>
+<rect x="148.5" y="98" width="8.5" height="24" rx="2" fill="#f39c12" />
+<text x="152.75" y="114" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle" >1</text>
+<text x="70" y="135" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="start" >9 found · 1 missed · 0 false</text>
+<text x="24" y="159" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >Meta</text>
+<rect x="70" y="142" width="85.0" height="24" rx="2" fill="#27ae60" />
+<text x="112.5" y="158" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle" >10</text>
+<rect x="157.0" y="142" width="161.5" height="24" rx="2" fill="#e74c3c" />
+<text x="237.75" y="158" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle" >19</text>
+<text x="70" y="179" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="start" >10 found · 0 missed · 19 false</text>
+<text x="442" y="64" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start" >Scored against Ensembl</text>
+<text x="442" y="80" font-size="10" fill="#64748b" font-weight="400" text-anchor="start" >32 sites: all transcripts</text>
+<text x="442" y="115" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >Base</text>
+<rect x="488" y="98" width="76.5" height="24" rx="2" fill="#27ae60" />
+<text x="526.25" y="114" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle" >9</text>
+<rect x="566.5" y="98" width="195.5" height="24" rx="2" fill="#f39c12" />
+<text x="664.25" y="114" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle" >23</text>
+<text x="488" y="135" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="start" >9 found · 23 missed · 0 false</text>
+<text x="442" y="159" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start" >Meta</text>
+<rect x="488" y="142" width="246.5" height="24" rx="2" fill="#27ae60" />
+<text x="611.25" y="158" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle" >29</text>
+<rect x="736.5" y="142" width="25.5" height="24" rx="2" fill="#f39c12" />
+<text x="749.25" y="158" font-size="10.5" fill="#ffffff" font-weight="700" text-anchor="middle" >3</text>
+<text x="488" y="179" font-size="9.6" fill="#64748b" font-weight="400" text-anchor="start" >29 found · 3 missed · 0 false</text>
+<line x1="430" y1="56" x2="430" y2="196" stroke="#e2e8f0" stroke-width="1.2" />
+<rect x="24" y="206" width="12" height="12" rx="2" fill="#27ae60" />
+<text x="42" y="216" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >found</text>
+<rect x="134" y="206" width="12" height="12" rx="2" fill="#f39c12" />
+<text x="152" y="216" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >missed</text>
+<rect x="244" y="206" width="12" height="12" rx="2" fill="#e74c3c" />
+<text x="262" y="216" font-size="10" fill="#475569" font-weight="400" text-anchor="start" >counted as false</text>
+</g>
+</svg>

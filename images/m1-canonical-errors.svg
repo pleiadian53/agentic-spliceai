@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 366" width="860" height="366" role="img" aria-labelledby="t d">
+<title id="t">M1-S against the base model on canonical splice sites</title>
+<desc id="d">Two panels. On the left, PR-AUC on canonical sites rises from 0.982 to 0.991 against a ceiling of 1.0, so there is little headroom left on this task. On the right, the errors each model makes when it runs at its own best-F1 threshold: false positives fall from 4,672 to 3,092 and missed sites fall from 5,556 to 2,787, so the meta layer removes about half the misses while also making fewer false calls.</desc>
+<rect width="860" height="366" fill="#ffffff"/>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" letter-spacing="1.1">CANONICAL SITES, 5,459 HELD-OUT GENES</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4"/>
+
+<!-- LEFT: PR-AUC near the ceiling -->
+<text x="24" y="70" font-size="13" fill="#0f172a" font-weight="700">Little headroom left</text>
+<text x="24" y="87" font-size="11" fill="#64748b">macro PR-AUC, against all 365 million positions</text>
+
+<line x1="130" y1="300" x2="370" y2="300" stroke="#94a3b8" stroke-width="1.3"/>
+<line x1="130" y1="120" x2="130" y2="300" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="122" y="304" font-size="10" fill="#94a3b8" text-anchor="end">0.90</text>
+<text x="122" y="214" font-size="10" fill="#94a3b8" text-anchor="end">0.95</text>
+<line x1="130" y1="210" x2="370" y2="210" stroke="#f1f5f9" stroke-width="1.1"/>
+<text x="122" y="124" font-size="10" fill="#94a3b8" text-anchor="end">1.00</text>
+<line x1="130" y1="120" x2="370" y2="120" stroke="#e2e8f0" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="366" y="114" font-size="10" fill="#94a3b8" text-anchor="end">perfect</text>
+
+<rect x="170" y="152.4" width="70" height="147.6" rx="2" fill="#94a3b8"/>
+<text x="205" y="144" font-size="15" fill="#475569" font-weight="700" text-anchor="middle">0.982</text>
+<text x="205" y="322" font-size="11.5" fill="#475569" text-anchor="middle">base model</text>
+
+<rect x="280" y="120.6" width="70" height="179.4" rx="2" fill="#3572a5"/>
+<text x="315" y="144" font-size="15" fill="#ffffff" font-weight="700" text-anchor="middle">0.991</text>
+<text x="315" y="322" font-size="11.5" fill="#2a5a85" font-weight="600" text-anchor="middle">M1-S</text>
+
+
+<line x1="420" y1="60" x2="420" y2="350" stroke="#e2e8f0" stroke-width="1.4"/>
+
+<!-- RIGHT: errors -->
+<text x="452" y="70" font-size="13" fill="#0f172a" font-weight="700">Where the gain actually shows up</text>
+<text x="452" y="87" font-size="11" fill="#64748b">errors, each model at its own best-F1 threshold</text>
+
+<line x1="540" y1="300" x2="820" y2="300" stroke="#94a3b8" stroke-width="1.3"/>
+<line x1="540" y1="130" x2="540" y2="300" stroke="#cbd5e1" stroke-width="1.1"/>
+<text x="532" y="304" font-size="10" fill="#94a3b8" text-anchor="end">0</text>
+<text x="532" y="219" font-size="10" fill="#94a3b8" text-anchor="end">3,000</text>
+<line x1="540" y1="215" x2="820" y2="215" stroke="#f1f5f9" stroke-width="1.1"/>
+<text x="532" y="134" font-size="10" fill="#94a3b8" text-anchor="end">6,000</text>
+
+<rect x="580" y="167.5" width="52" height="132.5" rx="2" fill="#94a3b8"/>
+<text x="606" y="159" font-size="12.5" fill="#475569" font-weight="700" text-anchor="middle">4,672</text>
+<rect x="640" y="212.4" width="52" height="87.6" rx="2" fill="#3572a5"/>
+<text x="666" y="204" font-size="12.5" fill="#2a5a85" font-weight="700" text-anchor="middle">3,092</text>
+<text x="636" y="322" font-size="11.5" fill="#475569" text-anchor="middle">false calls</text>
+
+<rect x="716" y="142.6" width="52" height="157.4" rx="2" fill="#94a3b8"/>
+<text x="742" y="134" font-size="12.5" fill="#475569" font-weight="700" text-anchor="middle">5,556</text>
+<rect x="776" y="221" width="52" height="79" rx="2" fill="#3572a5"/>
+<text x="802" y="212" font-size="12.5" fill="#2a5a85" font-weight="700" text-anchor="middle">2,787</text>
+<text x="772" y="322" font-size="11.5" fill="#475569" text-anchor="middle">missed sites</text>
+
+<rect x="540" y="338" width="14" height="10" rx="2" fill="#94a3b8"/>
+<text x="560" y="347" font-size="10.5" fill="#64748b">base model</text>
+<rect x="640" y="338" width="14" height="10" rx="2" fill="#3572a5"/>
+<text x="660" y="347" font-size="10.5" fill="#64748b">M1-S</text>
+</g>
+</svg>

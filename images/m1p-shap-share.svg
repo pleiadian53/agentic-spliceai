@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 150" width="860" height="150" role="img" aria-labelledby="t d">
+<title id="t">M1-P: how much of the decision each kind of evidence carries</title>
+<desc id="d">One bar divided by share of SHAP importance: base scores 71.5 percent, junction reads 12.6, gene position and GC content 5.0, conservation 4.4, histone marks 3.7, and chromatin accessibility with RBP binding 2.7.</desc>
+<rect width="860" height="150" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3572a5"/></marker></defs>
+<g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif">
+<text x="24" y="30" font-size="11.5" fill="#475569" font-weight="700" text-anchor="start" letter-spacing="1.1">M1-P: SHARE OF THE DECISION CARRIED BY EACH KIND OF EVIDENCE</text>
+<line x1="24" y1="40" x2="836" y2="40" stroke="#e2e8f0" stroke-width="1.4" />
+<rect x="24.0" y="62" width="581.2" height="34" rx="3" fill="#d4a514" stroke="#ffffff" stroke-width="1.2" />
+<text x="314.58058058058054" y="84" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="middle" >base scores 71.5%</text>
+<rect x="605.2" y="62" width="102.4" height="34" rx="3" fill="#27ae60" stroke="#ffffff" stroke-width="1.2" />
+<text x="656.3683683683682" y="84" font-size="11.5" fill="#ffffff" font-weight="700" text-anchor="middle" >junction reads 12.6%</text>
+<rect x="707.6" y="62" width="40.6" height="34" rx="3" fill="#64748b" stroke="#ffffff" stroke-width="1.2" />
+<rect x="748.2" y="62" width="35.8" height="34" rx="3" fill="#3572a5" stroke="#ffffff" stroke-width="1.2" />
+<rect x="784.0" y="62" width="30.1" height="34" rx="3" fill="#8e5bbf" stroke="#ffffff" stroke-width="1.2" />
+<rect x="814.1" y="62" width="21.9" height="34" rx="3" fill="#cbd5e1" stroke="#ffffff" stroke-width="1.2" />
+<rect x="24" y="118" width="11" height="11" rx="2" fill="#27ae60" />
+<text x="41" y="128" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >junction reads 12.6%</text>
+<rect x="180" y="118" width="11" height="11" rx="2" fill="#64748b" />
+<text x="197" y="128" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >gene position and GC 5.0%</text>
+<rect x="336" y="118" width="11" height="11" rx="2" fill="#3572a5" />
+<text x="353" y="128" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >conservation 4.4%</text>
+<rect x="492" y="118" width="11" height="11" rx="2" fill="#8e5bbf" />
+<text x="509" y="128" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >histone marks 3.7%</text>
+<rect x="648" y="118" width="11" height="11" rx="2" fill="#cbd5e1" />
+<text x="665" y="128" font-size="10.5" fill="#475569" font-weight="400" text-anchor="start" >accessibility and RBP 2.7%</text>
+</g>
+</svg>
